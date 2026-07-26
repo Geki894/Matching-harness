@@ -59,7 +59,7 @@ export function NetworkHero() {
   }, []);
 
   const toggleMotion = () => {
-    if (isReducedMotion) return;
+    if (isReducedMotion || heroFailed) return;
     setMotionMode((current) =>
       current === "animated" ? "paused" : "animated",
     );
@@ -87,14 +87,16 @@ export function NetworkHero() {
           className="motion-control"
           type="button"
           onClick={toggleMotion}
-          disabled={isReducedMotion}
+          disabled={isReducedMotion || heroFailed}
           aria-live="polite"
         >
-          {isReducedMotion || motionMode === "static"
-            ? "Hiển thị tĩnh"
-            : motionMode === "paused"
-              ? "Phát lại mô phỏng"
-              : "Tạm dừng mô phỏng"}
+          {heroFailed
+            ? "Mô phỏng tạm dừng do lỗi hiển thị"
+            : isReducedMotion || motionMode === "static"
+              ? "Hiển thị tĩnh"
+              : motionMode === "paused"
+                ? "Phát lại mô phỏng"
+                : "Tạm dừng mô phỏng"}
         </button>
       </div>
 

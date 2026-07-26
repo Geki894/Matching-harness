@@ -30,6 +30,43 @@ function hasClientDirective(content) {
   return /^\s*["']use client["'];/.test(content);
 }
 
+const importPattern = /(?:from\s*|import\s*\()["'](\.{1,2}\/[^"']+)["']/g;
+const moduleExtensions = [".ts", ".tsx", ".js", ".jsx", ".mjs"];
+
+async function resolveRelativeImport(fromFile, request) {
+  const base = path.resolve(path.dirname(fromFile), request);
+  const candidates = [
+    base,
+    ...moduleExtensions.map((extension) => `${base}${extension}`),
+    ...moduleExtensions.map((extension) =>
+      path.join(base, `index${extension}`),
+    ),
+  ];
+  for (const candidate of candidates) {
+    if (
+      await stat(candidate)
+        .then(() => true)
+        .catch(() => false)
+    )
+      return candidate;
+  }
+  return null;
+}
+
+async function inspectClientGraph(entry, matches, visited = new Set()) {
+  if (visited.has(entry)) return;
+  visited.add(entry);
+  const content = await readFile(entry, "utf8");
+  for (const pattern of forbidden) {
+    if (pattern.test(content))
+      matches.push(`${path.relative(root, entry)} matches ${pattern}`);
+  }
+  for (const request of content.matchAll(importPattern)) {
+    const target = await resolveRelativeImport(entry, request[1]);
+    if (target) await inspectClientGraph(target, matches, visited);
+  }
+}
+
 async function inspect(files, matches, clientOnly = false) {
   for (const file of files) {
     const content = await readFile(file, "utf8");
@@ -48,7 +85,12 @@ const sourceFiles = (
     walk(path.join(root, "apps", "web", "src")),
   ])
 ).flat();
-await inspect(sourceFiles, matches, true);
+const clientEntries = [];
+for (const file of sourceFiles) {
+  if (hasClientDirective(await readFile(file, "utf8")))
+    clientEntries.push(file);
+}
+for (const entry of clientEntries) await inspectClientGraph(entry, matches);
 
 const probe = process.env.MENTOR_BOOKING_CLIENT_SCAN_PROBE;
 if (probe) {
@@ -76,5 +118,5 @@ if (matches.length) {
 }
 
 console.log(
-  `Client secret scan passed for ${sourceFiles.length} source files${sourceOnly ? " (client source boundary)" : " and the production client bundle"}.`,
+  `Client secret scan passed for ${clientEntries.length} client entry points${sourceOnly ? " (including transitive local imports)" : " and the production client bundle"}.`,
 );

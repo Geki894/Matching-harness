@@ -25,5 +25,8 @@ describe("landing design foundation", () => {
     ]);
     expect(isLandingStateKey("loi")).toBe(true);
     expect(isLandingStateKey("provider_raw_error")).toBe(false);
+    expect(isLandingStateKey("constructor")).toBe(false);
+    expect(isLandingStateKey("toString")).toBe(false);
+    expect(isLandingStateKey("__proto__")).toBe(false);
   });
 });

@@ -27,8 +27,10 @@ jobs:
         if: ${{ hashFiles('**/*.csproj') != '' }}
         with:
           dotnet-version: "8.0.x"
+      - name: Install locked JavaScript dependencies
+        run: npm ci
       - name: Install pinned browser for Playwright
-        run: npx playwright install --with-deps chromium
+        run: npx --no-install playwright install --with-deps chromium
       - name: Assert pinned toolchain and run configured Geki gates
         run: |
           node --version
