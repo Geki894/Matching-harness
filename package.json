@@ -1,0 +1,42 @@
+{
+  "name": "mentor-booking",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@11.5.1",
+  "engines": {
+    "node": "24.7.x",
+    "npm": "11.5.x"
+  },
+  "workspaces": [
+    "apps/*"
+  ],
+  "overrides": {
+    "postcss": "8.5.23",
+    "sharp": "0.35.3",
+    "next": {
+      "postcss": "8.5.23",
+      "sharp": "0.35.3"
+    }
+  },
+  "scripts": {
+    "dev": "npm --workspace @mentor-booking/web run dev",
+    "format": "prettier --write package.json tsconfig.json apps/web tests playwright.config.ts supabase .github",
+    "format:check": "prettier --check package.json tsconfig.json apps/web tests playwright.config.ts supabase .github",
+    "lint": "npm --workspace @mentor-booking/web run lint",
+    "typecheck": "npm --workspace @mentor-booking/web run typecheck",
+    "build": "npm --workspace @mentor-booking/web run build",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "vitest run tests/integration",
+    "test:api": "vitest run tests/api",
+    "test:security": "node tests/architecture/client-secret-scan.mjs",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.12.1",
+    "@playwright/test": "1.62.0",
+    "@types/node": "26.1.1",
+    "prettier": "3.9.6",
+    "typescript": "6.0.3",
+    "vitest": "4.1.10"
+  }
+}
