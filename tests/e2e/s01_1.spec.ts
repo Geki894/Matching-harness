@@ -33,14 +33,58 @@ test("S01.1-AC2: landing desktop có CTA, landmark và role chooser bằng tiế
 test("S01.1-AC2: runtime failure và trạng thái lỗi có fallback rõ ràng", async ({
   page,
 }) => {
-  await page.goto("/?hero=tinh&trang-thai=loi");
+  await page.addInitScript(() => {
+    window.__MENTOR_BOOKING_FORCE_HERO_FAILURE__ = true;
+  });
+  await page.goto("/?trang-thai=loi");
   await expect(page.getByTestId("hero-network")).toHaveAttribute(
     "data-motion",
     "static",
   );
+  await expect(page.getByTestId("hero-network")).toHaveAttribute(
+    "data-fallback",
+    "hero-failure",
+  );
   await expect(page.locator("aside[role='alert']")).toContainText(
     "Không thể tải dữ liệu",
   );
+});
+
+test("S01.1-AC2: five Vietnamese state fixtures expose an announced notice", async ({
+  page,
+}) => {
+  const states = [
+    "dangTai",
+    "trong",
+    "loi",
+    "khongCoQuyen",
+    "hetHanHoacGiamCap",
+  ];
+  for (const state of states) {
+    await page.goto(`/?trang-thai=${state}`);
+    await expect(page.locator(".state-notice")).toBeVisible();
+    await expect(page.locator(".state-notice")).toHaveText(/.+/);
+  }
+});
+
+test("S01.1-AC2: keyboard focus and 200% zoom keep the desktop journey usable", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("link", { name: /Mentor Booking/ }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Vấn đề" })).toBeFocused();
+  await expect(page.locator(":focus")).toHaveCSS("outline-style", "solid");
+  // 200% browser zoom on a 1366px canvas yields an effective 683px CSS viewport.
+  await page.setViewportSize({ width: 683, height: 384 });
+  const width = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    viewportWidth: window.innerWidth,
+  }));
+  expect(width.scrollWidth).toBeLessThanOrEqual(width.viewportWidth);
 });
 
 test.describe("S01.1-AC2: reduced motion", () => {

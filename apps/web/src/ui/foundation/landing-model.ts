@@ -60,5 +60,5 @@ export type LandingStateKey = keyof typeof landingStates;
 export function isLandingStateKey(
   value: string | null,
 ): value is LandingStateKey {
-  return Boolean(value && value in landingStates);
+  return Boolean(value && Object.hasOwn(landingStates, value));
 }

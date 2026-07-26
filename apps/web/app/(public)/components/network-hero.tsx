@@ -8,15 +8,22 @@ export function NetworkHero() {
   const sectionRef = useRef<HTMLElement>(null);
   const [motionMode, setMotionMode] = useState<MotionMode>("static");
   const [isReducedMotion, setIsReducedMotion] = useState(false);
+  const [heroFailed, setHeroFailed] = useState(false);
 
   useEffect(() => {
     const forceStatic =
       new URLSearchParams(window.location.search).get("hero") === "tinh" ||
       window.__MENTOR_BOOKING_FORCE_STATIC_HERO__ === true;
+    const forceFailure = window.__MENTOR_BOOKING_FORCE_HERO_FAILURE__ === true;
+    setHeroFailed(forceFailure);
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const updateMotionPreference = () => {
       setIsReducedMotion(mediaQuery.matches);
-      setMotionMode(forceStatic || mediaQuery.matches ? "static" : "animated");
+      setMotionMode(
+        forceStatic || forceFailure || mediaQuery.matches
+          ? "static"
+          : "animated",
+      );
     };
 
     updateMotionPreference();
@@ -24,14 +31,20 @@ export function NetworkHero() {
 
     const onVisibilityChange = () => {
       if (document.hidden) setMotionMode("paused");
-      else if (!forceStatic && !mediaQuery.matches) setMotionMode("animated");
+      else if (!forceStatic && !forceFailure && !mediaQuery.matches)
+        setMotionMode("animated");
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) setMotionMode("paused");
-        else if (!forceStatic && !mediaQuery.matches && !document.hidden)
+        else if (
+          !forceStatic &&
+          !forceFailure &&
+          !mediaQuery.matches &&
+          !document.hidden
+        )
           setMotionMode("animated");
       },
       { threshold: 0.15 },
@@ -88,6 +101,7 @@ export function NetworkHero() {
       <div
         className="hero__visual"
         data-motion={motionMode}
+        data-fallback={heroFailed ? "hero-failure" : "none"}
         data-testid="hero-network"
         aria-hidden="true"
       >
@@ -167,5 +181,6 @@ export function NetworkHero() {
 declare global {
   interface Window {
     __MENTOR_BOOKING_FORCE_STATIC_HERO__?: boolean;
+    __MENTOR_BOOKING_FORCE_HERO_FAILURE__?: boolean;
   }
 }

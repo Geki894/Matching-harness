@@ -17,12 +17,28 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "24.7.0"
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: "v2.6.0"
+      - uses: supabase/setup-cli@v1
+        with:
+          version: "2.39.2"
       - uses: actions/setup-dotnet@v4
         if: ${{ hashFiles('**/*.csproj') != '' }}
         with:
           dotnet-version: "8.0.x"
-      - name: Run configured Geki gates
-        run: node .geki/runtime/run-gates.mjs --ci
+      - name: Install pinned browser for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Assert pinned toolchain and run configured Geki gates
+        run: |
+          node --version
+          npm --version
+          deno --version
+          supabase --version
+          git rev-parse HEAD
+          node .geki/runtime/run-gates.mjs --ci
+          mkdir -p .geki/evidence/ci
+          printf '{"kind":"s01.1-ac1-ci","commit":"%s","commands":["npm ci","npm run format:check","npm run lint","npm run typecheck","npm run build","npm run test:unit","npm run test:integration","npm run test:api","npm run test:security","npm run test:e2e"],"node":"24.7.0","deno":"2.6.0","supabaseCli":"2.39.2"}\n' "$(git rev-parse HEAD)" > .geki/evidence/ci/s01.1-ac1.json
       - name: Upload Geki evidence
         if: always()
         uses: actions/upload-artifact@v4

@@ -7,6 +7,10 @@
     "node": "24.7.x",
     "npm": "11.5.x"
   },
+  "toolchain": {
+    "deno": "2.6.0",
+    "supabaseCli": "2.39.2"
+  },
   "workspaces": [
     "apps/*"
   ],
@@ -28,7 +32,7 @@
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:api": "vitest run tests/api",
-    "test:security": "node tests/architecture/client-secret-scan.mjs",
+    "test:security": "node tests/architecture/client-secret-scan.mjs && node tests/architecture/client-secret-scan-negative.mjs",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
