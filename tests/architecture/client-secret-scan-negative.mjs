@@ -29,11 +29,7 @@ await writeFile(
 try {
   const result = spawnSync(
     process.execPath,
-    [
-      process.env.npm_execpath,
-      "run",
-      "build",
-    ],
+    [process.env.npm_execpath, "run", "build"],
     { cwd: root, encoding: "utf8" },
   );
   const output = `${result.stdout}\n${result.stderr}`;
