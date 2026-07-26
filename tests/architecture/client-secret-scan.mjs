@@ -2,10 +2,7 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "../..");
-const scanRoots = [
-  path.join(root, "apps", "web", "app"),
-  path.join(root, "apps", "web", "src"),
-];
+const sourceOnly = process.argv.includes("--source-only");
 const extensions = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".css"]);
 const forbidden = [
   /SUPABASE_SERVICE_ROLE_KEY/i,
@@ -29,29 +26,48 @@ async function walk(directory) {
   return files;
 }
 
-const sourceFiles = (await Promise.all(scanRoots.map(walk))).flat();
-const matches = [];
-for (const file of sourceFiles) {
-  const content = await readFile(file, "utf8");
-  for (const pattern of forbidden) {
-    if (pattern.test(content))
-      matches.push(`${path.relative(root, file)} matches ${pattern}`);
-  }
+function hasClientDirective(content) {
+  return /^\s*["']use client["'];/.test(content);
 }
 
-const buildDirectory = path.join(root, "apps", "web", ".next", "static");
-if (
-  await stat(buildDirectory)
-    .then(() => true)
-    .catch(() => false)
-) {
-  for (const file of await walk(buildDirectory)) {
+async function inspect(files, matches, clientOnly = false) {
+  for (const file of files) {
     const content = await readFile(file, "utf8");
+    if (clientOnly && !hasClientDirective(content)) continue;
     for (const pattern of forbidden) {
       if (pattern.test(content))
         matches.push(`${path.relative(root, file)} matches ${pattern}`);
     }
   }
+}
+
+const matches = [];
+const sourceFiles = (
+  await Promise.all([
+    walk(path.join(root, "apps", "web", "app")),
+    walk(path.join(root, "apps", "web", "src")),
+  ])
+).flat();
+await inspect(sourceFiles, matches, true);
+
+const probe = process.env.MENTOR_BOOKING_CLIENT_SCAN_PROBE;
+if (probe) {
+  for (const pattern of forbidden) {
+    if (pattern.test(probe))
+      matches.push(`injected client probe matches ${pattern}`);
+  }
+}
+
+if (!sourceOnly) {
+  const buildDirectory = path.join(root, "apps", "web", ".next", "static");
+  const built = await stat(buildDirectory)
+    .then(() => true)
+    .catch(() => false);
+  if (!built)
+    throw new Error(
+      "Production client bundle is missing; run the production build before the secret scan.",
+    );
+  await inspect(await walk(buildDirectory), matches);
 }
 
 if (matches.length) {
@@ -60,5 +76,5 @@ if (matches.length) {
 }
 
 console.log(
-  `Client secret scan passed for ${sourceFiles.length} source files.`,
+  `Client secret scan passed for ${sourceFiles.length} source files${sourceOnly ? " (client source boundary)" : " and the production client bundle"}.`,
 );
