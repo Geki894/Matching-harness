@@ -1,0 +1,11 @@
+schema_version: 1
+status: idle
+phase: ready
+story: null
+branch: null
+checkpoint_commit: null
+last_agent: null
+completed: []
+remaining: []
+known_failure: null
+next_action: "Create the approved planning baseline, then explicitly invoke geki-run for a bounded Story scope."

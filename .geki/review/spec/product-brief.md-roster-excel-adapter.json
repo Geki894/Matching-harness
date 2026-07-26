@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-24T13:57:06.389Z",
+  "lens": "roster-excel-adapter",
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": "_bmad-output/product-brief.md",
+    "sha256": "9eb1b81d9b8a179ae435c67a93b9525e0e50386d9c5f6898553ccea28260366c",
+    "bytes": 30173
+  },
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases.",
+    "For every finding include severity, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "2882bbe694c4680ab53fa009bb3cf96a99e0747ae21e9d244131b56bdb41ac5c"
+}

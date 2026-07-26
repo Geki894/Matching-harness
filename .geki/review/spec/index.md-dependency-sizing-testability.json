@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-26T14:03:15.188Z",
+  "lens": "dependency-sizing-testability",
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": "_bmad-output/epics/index.md",
+    "sha256": "e967ea348a9ec55c196d82a7ad15b0ea4e24ada8de7ae8b57bf14e54ee8a0057",
+    "bytes": 21347
+  },
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases.",
+    "For every finding include severity, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "b9c26bac0efe2c6c32d83e26f9776d0956eccf6edadf4e4d9564d2bda279f54d"
+}

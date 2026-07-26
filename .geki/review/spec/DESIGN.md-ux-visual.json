@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-26T12:56:12.608Z",
+  "lens": "ux-visual",
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": "_bmad-output/DESIGN.md",
+    "sha256": "82d74a6ed8855a0874b24eb76911731117ec373213519a793140b9ad3114b11b",
+    "bytes": 9591
+  },
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases.",
+    "For every finding include severity, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "d8102bf073de12f9309506472dd275618d28e6ca3b8b727a96faa02dcaefc87d"
+}

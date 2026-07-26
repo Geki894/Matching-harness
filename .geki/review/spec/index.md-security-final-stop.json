@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-26T14:29:58.333Z",
+  "lens": "security-final-stop",
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": "_bmad-output/epics/index.md",
+    "sha256": "982a3db3e8679d0b4855992189a8f0452e32342b9de7c1bf8c0e8d61a8d501b6",
+    "bytes": 35587
+  },
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases.",
+    "For every finding include severity, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "4b8490a5ce1194cbe7fef61423bf56f05081f30f5ca3c0494f5d0fbdae7d5fb4"
+}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-26T13:38:54.129Z",
+  "lens": "simplicity-testability-observability",
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": "_bmad-output/architecture.md",
+    "sha256": "f618313ce5d1c5da397795d3bd7bac094c4f7e831b50f6ca9a2b04046f7503e3",
+    "bytes": 25280
+  },
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases.",
+    "For every finding include severity, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "f075169faac8f10c8f69c3a8f4a38f50e4705226a797e27955ff905b44cf6e2b"
+}

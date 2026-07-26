@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-24T16:25:37.539Z",
+  "lens": "feedback-enforcement-security",
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": "_bmad-output/product-brief.md",
+    "sha256": "8d27d5cce4b72e56e1e3d7931360b470c8b9779e6aa4e6e609565f5831d835b2",
+    "bytes": 57536
+  },
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases.",
+    "For every finding include severity, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "7f71ab2b390436fb7a20a41a64e88d9b17d2a84fbb24993987526d03888b3c82"
+}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-25T04:21:32.811Z",
+  "lens": "product-ux-authentication",
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": "_bmad-output/product-brief.md",
+    "sha256": "3137a92bdb712ed1e97d89c0ccad0e734c24b41cee60145b260e1ba06c46bffd",
+    "bytes": 111844
+  },
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases.",
+    "For every finding include severity, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "9cec0280cb9d0fb6c318d9adab87fc8d8adceafd50b13968f51e45c3fb56f177"
+}

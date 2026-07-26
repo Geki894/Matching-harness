@@ -1,0 +1,957 @@
+{
+  "schemaVersion": 1,
+  "gekiVersion": "0.1.1",
+  "installId": "4ee4a46d-3cef-493f-832a-69726b9bb404",
+  "updatedAt": "2026-07-26T16:28:55.498Z",
+  "modules": [
+    "core",
+    "dashboard",
+    "planning-bmad",
+    "spec-council",
+    "provisioning",
+    "execution-loop",
+    "testing",
+    "github-ci",
+    "database-postgres",
+    "frontend"
+  ],
+  "files": [
+    {
+      "path": ".agents/skills/geki-correct-course/agents/openai.yaml",
+      "hash": "9607de6d2a28b019252b6600139eb0d09ff387894b9003ee1f6d88b8c44b054a",
+      "module": "planning-bmad",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-correct-course/SKILL.md",
+      "hash": "7a298534e745305b95ef16e3a75137150edec8db4e5e123b4672fd86b91b0a63",
+      "module": "planning-bmad",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-dashboard/agents/openai.yaml",
+      "hash": "5f7dd5c2337782903dbcc53b370f7edab0caddbaca11222f395e1b66fe01d00b",
+      "module": "dashboard",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-dashboard/SKILL.md",
+      "hash": "d2aafc8e6bcde8d665e19bc6f080ed1069c8db38bf23fa74d02b721102291c52",
+      "module": "dashboard",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-database-postgres/agents/openai.yaml",
+      "hash": "19d12e5a6fab3be8041389659a8262229d07d5b94f8e233da78833a14d81f82b",
+      "module": "database-postgres",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-database-postgres/SKILL.md",
+      "hash": "2d7c1b316fea6995f2a4f9067c68829bdf6dc96a05482ea9166c8e65a4465fce",
+      "module": "database-postgres",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-frontend/agents/openai.yaml",
+      "hash": "b0f9412716e907b8032e035d2fd7eb5fb55fa146ccffea34ca0839786649fea2",
+      "module": "frontend",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-frontend/SKILL.md",
+      "hash": "7537ea2628c7b19d0f7a3806ab5c4b4718226daa96c84f3c3c97479ada4ab37a",
+      "module": "frontend",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-help/agents/openai.yaml",
+      "hash": "d97edc1f8819e6e2577b7a58639fc2390aadff5637351645a0a000514f26f474",
+      "module": "core",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-help/references/phase-map.md",
+      "hash": "d44586e793040918eea3f201e989def6997dd9b9d23ac59392687071bf03b277",
+      "module": "core",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-help/SKILL.md",
+      "hash": "da99119a9f24e17c6e43484622675c2c562e0edba68d21fa71264eb41aeee412",
+      "module": "core",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-readiness/agents/openai.yaml",
+      "hash": "72af00b3d1ee6e325996177274868d7b4d1cc5c60b022c17c6ee1e57951c3cd6",
+      "module": "spec-council",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-readiness/references/readiness-gates.md",
+      "hash": "474eb4bc72e38830201359a5544c71a2bd31c657b5ced9066dda38b695ab4dd1",
+      "module": "spec-council",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-readiness/SKILL.md",
+      "hash": "a9ce70e97fdcdca901840902c541a1806719cecf16c9b144bbf38ebfd9a13b18",
+      "module": "spec-council",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-resume/agents/openai.yaml",
+      "hash": "fc4d9de635a2c0e30ec4ba9d84c962e28e5e0cb044507145075611bb891330d6",
+      "module": "execution-loop",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-resume/SKILL.md",
+      "hash": "52cbc418c1c9b3fbe6e5ddfabd155b772227215ab93ef94702ee19a9f0f507fe",
+      "module": "execution-loop",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-review/agents/openai.yaml",
+      "hash": "829597b0c13803fe2de5ad254bf429781294b90f00f2e8263ee918eff0483018",
+      "module": "execution-loop",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-review/SKILL.md",
+      "hash": "b13998852c7bb9e45be99cffd18424409a4e73a02306d2f9c2d9e2ae72027873",
+      "module": "execution-loop",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-run/agents/openai.yaml",
+      "hash": "4051963841d100c65041c3bad552cd0c8076f48abd871a67ff50f47502cb9fba",
+      "module": "execution-loop",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-run/references/execution-loop.md",
+      "hash": "243d0aeafc1ad555cf681398f7d7a7070f8c6324b903d514ad9872b5442ba11a",
+      "module": "execution-loop",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-run/SKILL.md",
+      "hash": "5136c3350b9b410f655690b76a23c49b1720d0a727c6bb130867fca5f1d1156b",
+      "module": "execution-loop",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-spec-review/agents/openai.yaml",
+      "hash": "4df94fd3a0aa49297f07160dfb0d2e86086fcad234323d62c25edf46b7feecb5",
+      "module": "spec-council",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-spec-review/references/review-routing.md",
+      "hash": "b138028f7457f2e7e1c275ebd49d0fd783c33cc6a9175b1b0fcd781939338b24",
+      "module": "spec-council",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-spec-review/SKILL.md",
+      "hash": "31afbdbf711e70bc712a921117747a343ba88df6397515bd17f56f0ed9726142",
+      "module": "spec-council",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-spec/agents/openai.yaml",
+      "hash": "4144290c7563cec106aedecd3ca698b733238bff109c557b3e41920560cf76bb",
+      "module": "planning-bmad",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-spec/references/architecture-policy.md",
+      "hash": "7db8524cd87e529368421a56c8033ff06054c1900673306e64816acdcce2888a",
+      "module": "planning-bmad",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-spec/references/artifact-contract.md",
+      "hash": "2ee53be877577e9ccadd5298da017a82d2980b703762b9b66cf36d8c7181005a",
+      "module": "planning-bmad",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-spec/references/question-batching.md",
+      "hash": "27c0bc1135b6622e33a8b4b10ba8060577122fa569a18083cd798ca84aa67050",
+      "module": "planning-bmad",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-spec/SKILL.md",
+      "hash": "2060eaaab1e0186872b45e01d0818041492cd508d2126c7d48530f76edda1e72",
+      "module": "planning-bmad",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-status/agents/openai.yaml",
+      "hash": "6d2898b0ab9a6cbbdc7da8e75c4a91e54b5cd42416a6d85d363178d20b84c184",
+      "module": "core",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-status/SKILL.md",
+      "hash": "f58bb4961f36fc08d228bbae3221a5aeac3d481848e253043f16ef9181faf726",
+      "module": "core",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-sync/agents/openai.yaml",
+      "hash": "cbe9a0a741470a786c0ce589a6bcaf232eaa893665fdae2f7856c5f6c9d583e0",
+      "module": "provisioning",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-sync/SKILL.md",
+      "hash": "12a19264b7578e566799351a36d548c6505cc5320d45525b8946b54279b42c62",
+      "module": "provisioning",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-testing/agents/openai.yaml",
+      "hash": "517ab3eec8616f7a3dc33a54c4bbd0a663521790cc64ac5522f99e495acf04d6",
+      "module": "testing",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-testing/SKILL.md",
+      "hash": "e0cfb492e16531df8e39d9aaeb644386f15f75b124e31de1e35f917bd3dabbbb",
+      "module": "testing",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-verify/agents/openai.yaml",
+      "hash": "9fcd2dba331dbe3649db43ac0777bc5c7d08251e2e663c8846b16f434b9a1009",
+      "module": "execution-loop",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-verify/SKILL.md",
+      "hash": "981db8e9bf9974bcf98364be5c2f9d0bf017580210b92de8c415d6773cbec747",
+      "module": "execution-loop",
+      "kind": "skill"
+    },
+    {
+      "path": ".geki/architecture.json",
+      "hash": "2ecb23f1550a41f7bd26ebae39cec6149c2d7d137ef70c90a66205558dc85114",
+      "module": "core",
+      "kind": "architecture"
+    },
+    {
+      "path": ".geki/config.json",
+      "hash": "e36fc8cfd79534b6316b4528b904d761b1b968f49107c98c2a32101ba390a3d3",
+      "module": "core",
+      "kind": "config"
+    },
+    {
+      "path": ".geki/distribution/bin/geki.js",
+      "hash": "6732e0e387c1e9b7003035c3be82e39d33fd510ac51fef887be7c4a95460f313",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/LICENSE",
+      "hash": "22dbddd560ed1964dc3113efd0bb7253e1fd9743173f39b9d6943bd512b9e222",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/backend-dotnet/module.json",
+      "hash": "92add5b97fd70998dea124388370553e9423263ff22b599f5f9eca6179e0c6ee",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/backend-dotnet/skills/geki-backend-dotnet/agents/openai.yaml",
+      "hash": "10853ce94e47900ac2a6f269913a919246d99c8b0fc21db19209649e3f619fef",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/backend-dotnet/skills/geki-backend-dotnet/SKILL.md",
+      "hash": "8c34816ab0f4deea3dd8361106707da377f651667a32e39a8092839682b24dfa",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/backend-nestjs/module.json",
+      "hash": "c17939540f8c8d635f359403a89864813311824b0fdef3dcd5363976d03bb708",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/backend-nestjs/skills/geki-backend-nestjs/agents/openai.yaml",
+      "hash": "c3a63e0920928ae3353010514ac8fe825ac274f8c4d09f7feece6d781abd5e38",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/backend-nestjs/skills/geki-backend-nestjs/SKILL.md",
+      "hash": "7ec8792bb14859a9f5b40d43e485939fa3cae0d1d619a91dc96b5ec3215fc448",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/core/module.json",
+      "hash": "e075bc83635ff681340d144753dd7e9f0a20e2f6b19a50f4807971c45572552b",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/core/skills/geki-help/agents/openai.yaml",
+      "hash": "d97edc1f8819e6e2577b7a58639fc2390aadff5637351645a0a000514f26f474",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/core/skills/geki-help/references/phase-map.md",
+      "hash": "d44586e793040918eea3f201e989def6997dd9b9d23ac59392687071bf03b277",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/core/skills/geki-help/SKILL.md",
+      "hash": "da99119a9f24e17c6e43484622675c2c562e0edba68d21fa71264eb41aeee412",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/core/skills/geki-status/agents/openai.yaml",
+      "hash": "6d2898b0ab9a6cbbdc7da8e75c4a91e54b5cd42416a6d85d363178d20b84c184",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/core/skills/geki-status/SKILL.md",
+      "hash": "f58bb4961f36fc08d228bbae3221a5aeac3d481848e253043f16ef9181faf726",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/dashboard/module.json",
+      "hash": "8c9c7a73983cd6a874af0d11b4165026c9a89ef45c9b04c6076b24bf3949d8fc",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/dashboard/skills/geki-dashboard/agents/openai.yaml",
+      "hash": "5f7dd5c2337782903dbcc53b370f7edab0caddbaca11222f395e1b66fe01d00b",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/dashboard/skills/geki-dashboard/SKILL.md",
+      "hash": "d2aafc8e6bcde8d665e19bc6f080ed1069c8db38bf23fa74d02b721102291c52",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/database-postgres/module.json",
+      "hash": "b1dd5c6ddff7b8ace8d387c685e50ce215c73b70bc741c1d14181ee9a77d13b5",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/database-postgres/skills/geki-database-postgres/agents/openai.yaml",
+      "hash": "19d12e5a6fab3be8041389659a8262229d07d5b94f8e233da78833a14d81f82b",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/database-postgres/skills/geki-database-postgres/SKILL.md",
+      "hash": "2d7c1b316fea6995f2a4f9067c68829bdf6dc96a05482ea9166c8e65a4465fce",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/database-sqlserver/module.json",
+      "hash": "d8db3fdfb0122ce0c787bb58cad5eff5272c234bbdf77a4f8fe3b508e130fb79",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/database-sqlserver/skills/geki-database-sqlserver/agents/openai.yaml",
+      "hash": "b98da17a40a201c2590a16285265a59280bc392d79b4cdf86277c19b09b798ca",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/database-sqlserver/skills/geki-database-sqlserver/SKILL.md",
+      "hash": "8f308e081eebe5bdc230ad35f4e6c2c3c7d141ea81ed4f746d82154524a3c66d",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/execution-loop/module.json",
+      "hash": "9e7875446c45aa60ae415ec4a3c579cee0e200a4cebaac472d687e25108356c9",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/execution-loop/skills/geki-resume/agents/openai.yaml",
+      "hash": "fc4d9de635a2c0e30ec4ba9d84c962e28e5e0cb044507145075611bb891330d6",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/execution-loop/skills/geki-resume/SKILL.md",
+      "hash": "52cbc418c1c9b3fbe6e5ddfabd155b772227215ab93ef94702ee19a9f0f507fe",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/execution-loop/skills/geki-review/agents/openai.yaml",
+      "hash": "829597b0c13803fe2de5ad254bf429781294b90f00f2e8263ee918eff0483018",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/execution-loop/skills/geki-review/SKILL.md",
+      "hash": "b13998852c7bb9e45be99cffd18424409a4e73a02306d2f9c2d9e2ae72027873",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/execution-loop/skills/geki-run/agents/openai.yaml",
+      "hash": "4051963841d100c65041c3bad552cd0c8076f48abd871a67ff50f47502cb9fba",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/execution-loop/skills/geki-run/references/execution-loop.md",
+      "hash": "243d0aeafc1ad555cf681398f7d7a7070f8c6324b903d514ad9872b5442ba11a",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/execution-loop/skills/geki-run/SKILL.md",
+      "hash": "5136c3350b9b410f655690b76a23c49b1720d0a727c6bb130867fca5f1d1156b",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/execution-loop/skills/geki-verify/agents/openai.yaml",
+      "hash": "9fcd2dba331dbe3649db43ac0777bc5c7d08251e2e663c8846b16f434b9a1009",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/execution-loop/skills/geki-verify/SKILL.md",
+      "hash": "981db8e9bf9974bcf98364be5c2f9d0bf017580210b92de8c415d6773cbec747",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/frontend/module.json",
+      "hash": "8870e2ed1589a13777b038c61553c87eb6a053bf135f5da35b29610867997d69",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/frontend/skills/geki-frontend/agents/openai.yaml",
+      "hash": "b0f9412716e907b8032e035d2fd7eb5fb55fa146ccffea34ca0839786649fea2",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/frontend/skills/geki-frontend/SKILL.md",
+      "hash": "7537ea2628c7b19d0f7a3806ab5c4b4718226daa96c84f3c3c97479ada4ab37a",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/github-ci/module.json",
+      "hash": "c76890fb132454e08bcf7ae2054d7e0c6e387c16dd251b065f85aaefa8deb861",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/planning-bmad/module.json",
+      "hash": "3314b30a1cfbc2df0549aa5f9af9f1241ab873e4eff35115ec0fd75cc01f6a49",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/planning-bmad/skills/geki-correct-course/agents/openai.yaml",
+      "hash": "9607de6d2a28b019252b6600139eb0d09ff387894b9003ee1f6d88b8c44b054a",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/planning-bmad/skills/geki-correct-course/SKILL.md",
+      "hash": "7a298534e745305b95ef16e3a75137150edec8db4e5e123b4672fd86b91b0a63",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/planning-bmad/skills/geki-spec/agents/openai.yaml",
+      "hash": "4144290c7563cec106aedecd3ca698b733238bff109c557b3e41920560cf76bb",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/planning-bmad/skills/geki-spec/references/architecture-policy.md",
+      "hash": "7db8524cd87e529368421a56c8033ff06054c1900673306e64816acdcce2888a",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/planning-bmad/skills/geki-spec/references/artifact-contract.md",
+      "hash": "2ee53be877577e9ccadd5298da017a82d2980b703762b9b66cf36d8c7181005a",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/planning-bmad/skills/geki-spec/references/question-batching.md",
+      "hash": "27c0bc1135b6622e33a8b4b10ba8060577122fa569a18083cd798ca84aa67050",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/planning-bmad/skills/geki-spec/SKILL.md",
+      "hash": "2060eaaab1e0186872b45e01d0818041492cd508d2126c7d48530f76edda1e72",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/provisioning/module.json",
+      "hash": "6b17710c431355fb6a87043d81c489a13446e532995a71b9d997083796f5c29a",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/provisioning/skills/geki-sync/agents/openai.yaml",
+      "hash": "cbe9a0a741470a786c0ce589a6bcaf232eaa893665fdae2f7856c5f6c9d583e0",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/provisioning/skills/geki-sync/SKILL.md",
+      "hash": "12a19264b7578e566799351a36d548c6505cc5320d45525b8946b54279b42c62",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/render/module.json",
+      "hash": "d9bf4a275c6d0161f0c4fcfab284d828eaedb393c72999bb4d7007058bd0af10",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/spec-council/module.json",
+      "hash": "7118e1ac91ba08b109ae3120b8aa3243f7dcbb740fbcadd19ed88fd4dc6ee0bb",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/spec-council/skills/geki-readiness/agents/openai.yaml",
+      "hash": "72af00b3d1ee6e325996177274868d7b4d1cc5c60b022c17c6ee1e57951c3cd6",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/spec-council/skills/geki-readiness/references/readiness-gates.md",
+      "hash": "474eb4bc72e38830201359a5544c71a2bd31c657b5ced9066dda38b695ab4dd1",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/spec-council/skills/geki-readiness/SKILL.md",
+      "hash": "a9ce70e97fdcdca901840902c541a1806719cecf16c9b144bbf38ebfd9a13b18",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/spec-council/skills/geki-spec-review/agents/openai.yaml",
+      "hash": "4df94fd3a0aa49297f07160dfb0d2e86086fcad234323d62c25edf46b7feecb5",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/spec-council/skills/geki-spec-review/references/review-routing.md",
+      "hash": "b138028f7457f2e7e1c275ebd49d0fd783c33cc6a9175b1b0fcd781939338b24",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/spec-council/skills/geki-spec-review/SKILL.md",
+      "hash": "31afbdbf711e70bc712a921117747a343ba88df6397515bd17f56f0ed9726142",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/testing/module.json",
+      "hash": "e4d10cd42e80b1e0377efd18143964e6302281c7edfb2273092965901303f72a",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/testing/skills/geki-testing/agents/openai.yaml",
+      "hash": "517ab3eec8616f7a3dc33a54c4bbd0a663521790cc64ac5522f99e495acf04d6",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/testing/skills/geki-testing/SKILL.md",
+      "hash": "e0cfb492e16531df8e39d9aaeb644386f15f75b124e31de1e35f917bd3dabbbb",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/package.json",
+      "hash": "da18b4035e3c3db2ebe884b31656e837df70831256ea8632dc9f8595e22eab1b",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/presets/bootstrap.json",
+      "hash": "21be06c828f97d73cb3201402d5994bcd2f4e52496a2f01fbc96204814f63827",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/presets/dotnet-postgres-api.json",
+      "hash": "29d68a0dff240faca201112f384a3934f1c4ad5d396fdc9763664181db379e10",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/presets/fullstack-dotnet.json",
+      "hash": "ec84d0562ed80e75b114c598027e0e66ca0ccd169d9d9ee3856c8e2a27a40026",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/presets/fullstack-nestjs.json",
+      "hash": "8367a7bc47afe76d75c146ea5d13e5d508096d16ee4c04858a12f63d35c129ba",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/presets/nestjs-prisma-postgres.json",
+      "hash": "5e5d7598f3f77ae1689f89710a9f769583590b55bb959b20f8eca411af65a669",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/runtime/checkpoint.mjs",
+      "hash": "79d57bcdc501c38f30353ed4a24b08bdc24eb256dd171b5ef0e682eba46aa0bb",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/runtime/contracts.mjs",
+      "hash": "f2b221ecb7495075297a7da37ec6bcb59b59d53543587c7accc38b648dde1fcc",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/runtime/dashboard.mjs",
+      "hash": "468bb76e2fe0850b16ced3dbec29cb38e8752f88eb7ac45dad048e2fbc6eb4d1",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/runtime/github.mjs",
+      "hash": "9cf99c31720fe1da95c38def14530a6163cd0ae8895428c10a631cca78d6bac6",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/runtime/review-packet.mjs",
+      "hash": "a0f477a18dc663096c1efd71dd9dabc4b6545cc657707b06199c27e731dd11c9",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/runtime/run-gates.mjs",
+      "hash": "c93021f476956c25d8f04079f108325c0597317dfd9647d1d0d0473b7702395b",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/runtime/runtime-version.json",
+      "hash": "aa5b2f0fa91c90d1af767d926fe547d68820982d64934b6245881d34f8693a42",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/runtime/spec-review-packet.mjs",
+      "hash": "879a2d458a9b238d585c5cad1ab8f1be0b3f2b31b6940e78f5e82ef1c25207ba",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/runtime/state.mjs",
+      "hash": "bc421f02bb12ca02cc943bf7e3b53a703ee480979105533717a3fcf32cc597a7",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/src/architecture.mjs",
+      "hash": "d0cefaeb4a005050776972d9a9f5752297c70dd36ba1a9f7b58847dca797652f",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/src/args.mjs",
+      "hash": "bb90334cbd30a620e55cef76567b1d61d0f8846143dee093ee691fe1f056efad",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/src/catalog.mjs",
+      "hash": "41a1d375abde531917e1dccd6ccd765bd20ed0244ed8414ee7ff0bda211c7c04",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/src/cli.mjs",
+      "hash": "b295fabb7a9c21af75f98ddf777a9f74db613c746c27cad774b05ac33521d2e9",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/src/detect.mjs",
+      "hash": "985d9624f854b7f80641574750772bfc9316491e33c486d2f53261ff0a489463",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/src/doctor.mjs",
+      "hash": "7cd1ab227701ccb7e902443372b45b15350d1313ac270c424b435443452dc743",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/src/files.mjs",
+      "hash": "d9a16604a6dad6ede610f80f092fa61176b215d7d0d5cc033a2cb3fc0547a051",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/src/installer.mjs",
+      "hash": "1af505a0c951b51d5b57163f89d9850fe1ac2c21b9b6d1db841b5ae44b4e80ce",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/src/paths.mjs",
+      "hash": "4ab803542749885adffc7b53127c62dd850a2b9f2e6e5833ef34a77a4e46a11f",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/src/prompt.mjs",
+      "hash": "eddd68b947da1341881580c4566b32f1b4514a945021bf553cb7fd0204241e60",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/adapters/antigravity-rule.md",
+      "hash": "af5285c637ee4593a037a24c4a52ded101299ca3ab72b6fccd81923da4a2017f",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/adapters/geki-help-workflow.md",
+      "hash": "a34d3880f9dd9bc4e51ed9a27a4b2e265c7371972956bedc20cd75b66606a729",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/adapters/geki-resume-workflow.md",
+      "hash": "f56fc06e5ede22c47a29c42cfa09386512ec65bd56f9eaec28b1e8f21689ab22",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/adapters/geki-run-workflow.md",
+      "hash": "16a812dd64a778ca4f5d6b86a6b046a0c3d596af506528e98aaf876cec18b049",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/github/geki-quality.yml",
+      "hash": "73df9f0882a9fca8b52553760d6d33a440688772d87dbf766e1be23ae1662d51",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/project/architecture.json",
+      "hash": "835c19be014cfc4b5ff42937a28cb26a2003b942f38f0e96c1a9ab5e4ce1ceca",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/project/config.json",
+      "hash": "fa6447db79e6a2e3550110938e793a85ba1cd9cbbf1d7906bb5c29f20a89fe98",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/project/current-handoff.yaml",
+      "hash": "c3360025d42a8caa0b748d33906caeb04326b7a06c3a9af4cf0a2ed24c0d1ae0",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/project/current-run.json",
+      "hash": "9386f4a03106e31ac90eedc8beb27f600e5fea1f9c880e6a96b4664853cd05b0",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/project/epic-contract.json",
+      "hash": "389a19551e9587cd32eaf6419793018a67915a914c6a9b95b22221a929a1b62b",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/project/gates.json",
+      "hash": "b6e1300ffb9bfef49d7380abd17cc31646e2ecb16eaa3e6744c75e7bdb321a8a",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/project/implementation-review.json",
+      "hash": "e6c080472ab95800fdaf2de43fbc48a8a7d368fc71d5ab3f887b529e58c4331a",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/project/repair-review.json",
+      "hash": "f6ef909a57536b0ec4db31cb100fec7ae093fc78604cd35ada2439b1d121cf4c",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/project/spec-finding.json",
+      "hash": "3298c0190d851665ef3c0ba840ecdf0d9cd4ce17afc385367b28bf9dfe408f96",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/project/story-contract.yaml",
+      "hash": "40cb7259c5179de11be1a25c5daad6ff7722e89c452b008d144855bdacd2cbae",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/THIRD_PARTY_NOTICES.md",
+      "hash": "e8e882f4dd4f67427411d9cb128e661336352cdc16cc18f3e90d986d5df65524",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/third-party-lock.json",
+      "hash": "e8857cac693cc1ec7b53cd7b2034a057ce4deac5a510ad747fc250c1d113a81a",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/gates.json",
+      "hash": "152d9a2ed4d804649c3fc05de9f4bce29501c5236d7f11891df1daa95e03dadc",
+      "module": "core",
+      "kind": "config"
+    },
+    {
+      "path": ".geki/handoff/current.yaml",
+      "hash": "51b8e65e9f8726f4329975694d8ad4e275581b5db81c3f2079beaa4537058b7c",
+      "module": "core",
+      "kind": "handoff"
+    },
+    {
+      "path": ".geki/lock.json",
+      "hash": "a9b72420192a3ac05fc824f81ab70a51ee925bc12cadd61865bdd6aa3b16d1e7",
+      "module": "core",
+      "kind": "lock"
+    },
+    {
+      "path": ".geki/runtime/checkpoint.mjs",
+      "hash": "79d57bcdc501c38f30353ed4a24b08bdc24eb256dd171b5ef0e682eba46aa0bb",
+      "module": "core",
+      "kind": "runtime"
+    },
+    {
+      "path": ".geki/runtime/contracts.mjs",
+      "hash": "f2b221ecb7495075297a7da37ec6bcb59b59d53543587c7accc38b648dde1fcc",
+      "module": "core",
+      "kind": "runtime"
+    },
+    {
+      "path": ".geki/runtime/dashboard.mjs",
+      "hash": "468bb76e2fe0850b16ced3dbec29cb38e8752f88eb7ac45dad048e2fbc6eb4d1",
+      "module": "core",
+      "kind": "runtime"
+    },
+    {
+      "path": ".geki/runtime/github.mjs",
+      "hash": "9cf99c31720fe1da95c38def14530a6163cd0ae8895428c10a631cca78d6bac6",
+      "module": "core",
+      "kind": "runtime"
+    },
+    {
+      "path": ".geki/runtime/review-packet.mjs",
+      "hash": "a0f477a18dc663096c1efd71dd9dabc4b6545cc657707b06199c27e731dd11c9",
+      "module": "core",
+      "kind": "runtime"
+    },
+    {
+      "path": ".geki/runtime/run-gates.mjs",
+      "hash": "c93021f476956c25d8f04079f108325c0597317dfd9647d1d0d0473b7702395b",
+      "module": "core",
+      "kind": "runtime"
+    },
+    {
+      "path": ".geki/runtime/runtime-version.json",
+      "hash": "aa5b2f0fa91c90d1af767d926fe547d68820982d64934b6245881d34f8693a42",
+      "module": "core",
+      "kind": "runtime"
+    },
+    {
+      "path": ".geki/runtime/spec-review-packet.mjs",
+      "hash": "879a2d458a9b238d585c5cad1ab8f1be0b3f2b31b6940e78f5e82ef1c25207ba",
+      "module": "core",
+      "kind": "runtime"
+    },
+    {
+      "path": ".geki/runtime/state.mjs",
+      "hash": "bc421f02bb12ca02cc943bf7e3b53a703ee480979105533717a3fcf32cc597a7",
+      "module": "core",
+      "kind": "runtime"
+    },
+    {
+      "path": ".geki/state/current-run.json",
+      "hash": "3b8ba31bf7b2a24dfc59333afd56609301ecfe75f021430a9b8f1947d5899485",
+      "module": "core",
+      "kind": "state"
+    },
+    {
+      "path": ".geki/state/events.jsonl",
+      "hash": "f7e333b30bcc3c9b638681887598208d22857cb26319369617ea3cd076eeeb5f",
+      "module": "core",
+      "kind": "events"
+    },
+    {
+      "path": ".github/workflows/geki-quality.yml",
+      "hash": "73df9f0882a9fca8b52553760d6d33a440688772d87dbf766e1be23ae1662d51",
+      "module": "github-ci",
+      "kind": "workflow"
+    },
+    {
+      "path": "AGENTS.md",
+      "hash": "1dec450b14f3de6b165ee273ba7793aa48536dce2cf1f36b0a91fedc6b7939fc",
+      "module": "core",
+      "kind": "shared"
+    }
+  ],
+  "lastSnapshot": ".geki/backups/2026-07-26T16-28-55-093Z/snapshot.json"
+}

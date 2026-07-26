@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "commands": [
+    {
+      "id": "dependencies",
+      "command": "npm ci",
+      "required": true
+    },
+    {
+      "id": "format",
+      "command": "npm run format:check",
+      "required": true
+    },
+    {
+      "id": "lint",
+      "command": "npm run lint",
+      "required": true
+    },
+    {
+      "id": "typecheck",
+      "command": "npm run typecheck",
+      "required": true
+    },
+    {
+      "id": "build",
+      "command": "npm run build",
+      "required": true
+    },
+    {
+      "id": "unit",
+      "command": "npm run test:unit",
+      "required": true
+    },
+    {
+      "id": "integration",
+      "command": "npm run test:integration",
+      "required": true
+    },
+    {
+      "id": "api",
+      "command": "npm run test:api",
+      "required": true
+    },
+    {
+      "id": "security",
+      "command": "npm run test:security",
+      "required": true
+    },
+    {
+      "id": "playwright",
+      "command": "npm run test:e2e",
+      "required": true
+    }
+  ],
+  "requiredEvidence": [
+    "format",
+    "lint",
+    "typecheck",
+    "build",
+    "unit",
+    "integration",
+    "api",
+    "security",
+    "independent-review"
+  ],
+  "conditionalEvidence": ["database-migration", "playwright", "github", "sandbox-api", "email"]
+}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-24T13:25:28.499Z",
+  "lens": "authentication-role-security",
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": "_bmad-output/product-brief.md",
+    "sha256": "ae1780749580d0b2b8abf1a66a726b74e722b6e3d8d69c755c29d16e47bbcd4f",
+    "bytes": 17152
+  },
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases.",
+    "For every finding include severity, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "3ee5d12100dc5950905462230055a6ce58071544677b7567bbc508889ec4a702"
+}

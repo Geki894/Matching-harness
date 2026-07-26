@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-26T13:49:55.997Z",
+  "lens": "simplicity-ops-stop",
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": "_bmad-output/architecture.md",
+    "sha256": "69175232f853b87d8279e1af5443f4c56484d907c329e2c2677b7648bcfadb25",
+    "bytes": 43326
+  },
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases.",
+    "For every finding include severity, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "1b664999a2730147e75dbfa829bba73ec70e0fa29e39c41aa5df6a2ea91dad9e"
+}

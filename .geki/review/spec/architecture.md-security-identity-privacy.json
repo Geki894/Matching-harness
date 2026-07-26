@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-26T13:38:53.254Z",
+  "lens": "security-identity-privacy",
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": "_bmad-output/architecture.md",
+    "sha256": "f618313ce5d1c5da397795d3bd7bac094c4f7e831b50f6ca9a2b04046f7503e3",
+    "bytes": 25280
+  },
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases.",
+    "For every finding include severity, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "e86f71e24951dc2addf30819374c899835672df67385b53becb90ce2129195a4"
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "gekiVersion": "0.1.1",
+  "installedAt": "2026-07-26T16:28:55.489Z",
+  "tools": [
+    "codex"
+  ],
+  "modules": {
+    "core": {
+      "version": "0.1.1"
+    },
+    "dashboard": {
+      "version": "0.1.1"
+    },
+    "planning-bmad": {
+      "version": "0.1.1"
+    },
+    "spec-council": {
+      "version": "0.1.1"
+    },
+    "provisioning": {
+      "version": "0.1.1"
+    },
+    "execution-loop": {
+      "version": "0.1.1"
+    },
+    "testing": {
+      "version": "0.1.1"
+    },
+    "github-ci": {
+      "version": "0.1.1"
+    },
+    "database-postgres": {
+      "version": "0.1.1"
+    },
+    "frontend": {
+      "version": "0.1.1"
+    }
+  }
+}

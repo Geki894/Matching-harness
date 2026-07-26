@@ -1,0 +1,27 @@
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+
+# Test and browser artifacts
+playwright-report/
+test-results/
+blob-report/
+
+# Local Geki snapshots and scratch files
+.geki/backups/
+.geki/tmp/
+
+# Local tooling and operating-system files
+.DS_Store
+Thumbs.db
+*.log
+*.local

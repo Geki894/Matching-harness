@@ -1,0 +1,4 @@
+{"id":"9d88979a-fabd-4c6e-9bec-9be3524cab13","type":"GEKI_INSTALLED","at":"2026-07-24T12:13:16.879Z","version":"0.1.0"}
+{"id":"6d8112ca-7396-4302-808a-0928bc0bc51a","type":"PHASE_TRANSITIONED","at":"2026-07-26T16:21:31.177Z","from":"planning","to":"spec-review","status":"active"}
+{"id":"d473336e-4659-49ac-ac03-9a78b626f41d","type":"PHASE_TRANSITIONED","at":"2026-07-26T16:21:31.238Z","from":"spec-review","to":"readiness","status":"active"}
+{"id":"d3b26a50-1c63-4891-8565-951dc321f142","type":"PHASE_TRANSITIONED","at":"2026-07-26T16:21:31.290Z","from":"readiness","to":"ready","status":"idle"}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-26T14:19:04.398Z",
+  "lens": "security-provider-gates-closure",
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": "_bmad-output/epics/index.md",
+    "sha256": "a9c645ce49e88915b8e9c838a6f3ab41e96a9bbd4136a68b58dee669cab841aa",
+    "bytes": 31865
+  },
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases.",
+    "For every finding include severity, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "af4789052f90a8daba390dcdb0b9b0ff8cd4855ab78fb7cda4d83663177de125"
+}

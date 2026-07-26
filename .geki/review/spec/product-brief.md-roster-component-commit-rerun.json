@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-24T14:18:19.018Z",
+  "lens": "roster-component-commit-rerun",
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": "_bmad-output/product-brief.md",
+    "sha256": "d4522d6dbd4057ad8c3f3b53144a8b0d3bec009329e5317ef47eb87094737720",
+    "bytes": 36304
+  },
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases.",
+    "For every finding include severity, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "7649fc74e8ee1ca2dbe47696ccccd46a4ce05ce0fb8c6140bc2efe22b1eb6de9"
+}

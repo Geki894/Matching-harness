@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "status": "approved",
+  "approvedAt": "2026-07-26T16:18:01.221Z",
+  "sourceArtifacts": [
+    {
+      "path": "_bmad-output/product-brief.md",
+      "sha256": "5914de30db7399972178a74c86f9ef2f1707be45627d16f8081c49e29a9ca15d"
+    },
+    {
+      "path": "_bmad-output/brd.md",
+      "sha256": "438ffd23a1de5d7658ab0aeed693f34442eeffee1c3d21a2e9cd71556103c95a"
+    },
+    {
+      "path": "_bmad-output/prd.md",
+      "sha256": "86e3bd64a2b97fcf698a21c41c809245220d35afd91e61ec47db83813b07ebe5"
+    },
+    {
+      "path": "_bmad-output/EXPERIENCE.md",
+      "sha256": "d24dda877a0f4c7769db30eea7182f9c9b83de97491b9781763b80caf54d31df"
+    },
+    {
+      "path": "_bmad-output/DESIGN.md",
+      "sha256": "468b403758e0b8236fc4671de07f28a27509b121ef254b73309d0a7d0b57343e"
+    },
+    {
+      "path": "_bmad-output/architecture.md",
+      "sha256": "1122cd1a4908a97738a2ef6b18524b3b5874a114b6c3e29769495bc0249ba75d"
+    }
+  ],
+  "application": {
+    "runtime": "Node.js active LTS (pinned at scaffold)",
+    "framework": "Next.js App Router",
+    "targetFramework": "TypeScript strict",
+    "architectureStyle": "modular-monolith"
+  },
+  "database": {
+    "engine": "PostgreSQL",
+    "hosting": "supabase",
+    "plan": "free",
+    "orm": "none",
+    "driver": "@supabase/supabase-js via server-only PostgREST/RPC",
+    "migrationTool": "Supabase CLI SQL migrations"
+  },
+  "api": {
+    "style": "rest",
+    "contract": "openapi"
+  },
+  "authentication": {
+    "strategy": "Supabase Auth identity proof plus app-managed opaque context sessions; ordinary email OTP; Admin password and TOTP"
+  },
+  "frontend": {
+    "surface": "fullstack",
+    "framework": "Next.js App Router with React, Tailwind CSS and local Radix/shadcn-style components",
+    "targetViewport": "desktop/laptop 1366x768 and above"
+  },
+  "deployment": {
+    "provider": "Vercel Hobby plus Supabase Free",
+    "completionGate": true
+  },
+  "integrations": {
+    "scheduler": "Supabase Cron to authenticated Edge Function dispatcher",
+    "email": "Brevo Free HTTP API through Supabase Send Email Hook and durable outbox",
+    "calendar": "Google Calendar API central organizer with conditional delegated OAuth fallback",
+    "proposal": "Immutable Google Drive URL declaration; no server fetch"
+  },
+  "requiredIntegrationGates": [
+    "GATE-CAL-01",
+    "GATE-MAIL-01",
+    "GATE-BOM-01"
+  ],
+  "decisions": [
+    {
+      "id": "ADR-001",
+      "choice": "Next.js modular monolith with vertical slices"
+    },
+    {
+      "id": "ADR-002",
+      "choice": "Supabase PostgreSQL, Auth, Cron and thin Edge worker"
+    },
+    {
+      "id": "ADR-003",
+      "choice": "Supabase identity proof plus application session gateway"
+    },
+    {
+      "id": "ADR-004",
+      "choice": "Durable outbox and database-authoritative deadlines"
+    },
+    {
+      "id": "ADR-005",
+      "choice": "Central Google organizer first; delegated OAuth only if gate requires"
+    },
+    {
+      "id": "ADR-006",
+      "choice": "Brevo HTTP API with signed Auth Send Email Hook and shared quota ledger"
+    },
+    {
+      "id": "ADR-007",
+      "choice": "External Drive proposal URL instead of application upload"
+    },
+    {
+      "id": "ADR-008",
+      "choice": "Represent Next.js modular monolith as Geki fullstack frontend provisioning metadata without a separate NestJS backend module"
+    }
+  ]
+}

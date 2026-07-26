@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-26T15:02:16.187Z",
+  "lens": "contract-security-final",
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": "_bmad-output/stories/story-S03.2.md",
+    "sha256": "a8215799d26ca4a45b5c50329c77514778a59a7c2ff835efe7ee1b40c87b1512",
+    "bytes": 7002
+  },
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases.",
+    "For every finding include severity, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "b1af588b18e325e524b1c7c956fb61fa552c20106611b082857168333bbc1477"
+}

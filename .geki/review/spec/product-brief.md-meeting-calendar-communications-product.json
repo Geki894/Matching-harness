@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-25T03:13:56.399Z",
+  "lens": "meeting-calendar-communications-product",
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": "_bmad-output/product-brief.md",
+    "sha256": "38864004f2c181a0d5fde5fe304823ad4bd94d47f418712c3183350c9d3e0943",
+    "bytes": 86743
+  },
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases.",
+    "For every finding include severity, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "70a0e160a33045064a179538cb8405592518bf15321aafdf4587c769e304d15f"
+}

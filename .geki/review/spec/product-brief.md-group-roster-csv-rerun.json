@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-24T13:51:20.543Z",
+  "lens": "group-roster-csv-rerun",
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": "_bmad-output/product-brief.md",
+    "sha256": "79ce2b064422b55878212a83ec3ed49fd0a23e506ae200a5cdaebcb9c00943f6",
+    "bytes": 28433
+  },
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases.",
+    "For every finding include severity, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "209ecd98ae98f4b68b0708690034b980910f801e3ffb9595e06ee8c4ac162a08"
+}

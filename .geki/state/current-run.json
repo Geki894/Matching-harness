@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "phase": "ready",
+  "status": "idle",
+  "scope": {
+    "epics": [],
+    "stories": []
+  },
+  "currentEpic": null,
+  "currentStory": null,
+  "currentGate": null,
+  "branch": null,
+  "lastVerifiedCommit": null,
+  "failure": null,
+  "architectureHash": null,
+  "gatePolicyHash": null,
+  "contractHashes": {
+    "epics": {},
+    "stories": {}
+  },
+  "storyToEpic": {},
+  "storyObligations": {},
+  "epicObligations": {},
+  "storyGates": {},
+  "epicGates": {},
+  "storyStatus": {},
+  "epicBranches": {},
+  "storyVerification": {},
+  "storyIntegration": {},
+  "epicStatus": {},
+  "storyRepairAttempts": {},
+  "pendingClarification": null,
+  "updatedAt": "2026-07-26T16:21:31.288Z"
+}

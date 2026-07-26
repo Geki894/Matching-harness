@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-26T13:06:07.263Z",
+  "lens": "feasibility-accessibility-recheck",
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": "_bmad-output/DESIGN.md",
+    "sha256": "5e43847f94e29213b6aae1c871f63e5a70f014886938c6b59be5697820b098d2",
+    "bytes": 16868
+  },
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases.",
+    "For every finding include severity, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "aa2f5b03cb97d4b61378d29be64db56527211570c227e7331e77fc3b02629a8c"
+}

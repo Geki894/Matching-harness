@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-26T12:45:40.929Z",
+  "lens": "ux-flow",
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": "_bmad-output/prd.md",
+    "sha256": "167adcbc703d1b97ca848637a9b75dfa0b2852bc3b382616ea58aa0190a1af34",
+    "bytes": 39892
+  },
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases.",
+    "For every finding include severity, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "b2955980e152215ccfe7bdda00dde82a7f6ac572003f9e539a17a801cd5644ea"
+}

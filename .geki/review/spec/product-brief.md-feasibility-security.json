@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-26T12:26:04.153Z",
+  "lens": "feasibility-security",
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": "_bmad-output/product-brief.md",
+    "sha256": "2b557e8b49fe0294c3a93c43da7073ec0654e6131cdea16975cd04a71796dadc",
+    "bytes": 163470
+  },
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases.",
+    "For every finding include severity, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "1cb8d674fc976d3e081cacd8b8740f9fc288504a833dcd64123597a006a6030d"
+}
