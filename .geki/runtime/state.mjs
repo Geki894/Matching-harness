@@ -69,6 +69,15 @@ async function workspaceFingerprint() {
   return hash.digest("hex");
 }
 
+function hasImplementationWorkspaceChanges() {
+  const result = spawnSync("git", ["ls-files", "-mo", "--exclude-standard", "-z"], { cwd: root, encoding: "utf8" });
+  if (result.status !== 0) throw new Error("Git repository is required for execution evidence.");
+  return result.stdout
+    .split("\0")
+    .filter(Boolean)
+    .some((file) => !file.replace(/\\/g, "/").startsWith(".geki/"));
+}
+
 function evidenceSupportsGate(id, payload, binding = {}) {
   if (id === "github") return payload?.kind === "epic-github" && payload?.epicId === binding.epic && payload?.state === "MERGED" && payload?.baseRefName === "coding" && Boolean(payload?.headRefOid) && payload?.autoMergeRequest?.kind === "epic-auto-merge-request" && payload.autoMergeRequest.headRefOid === payload.headRefOid && Array.isArray(payload?.requiredChecks) && payload.requiredChecks.length > 0 && payload.requiredChecks.every((check) => check?.bucket === "pass");
   if (id === "independent-review") return payload?.kind === "independent-review" && payload?.storyId === binding.story && payload?.gate === id && payload?.outcome === "passed" && Number(payload?.unresolvedHighCritical || 0) === 0 && Boolean(payload?.reviewerContextId) && Boolean(payload?.reviewedCommit);
@@ -122,7 +131,9 @@ async function validateEvidence(id, entry, binding) {
     const result = spawnSync("git", ["merge-base", "--is-ancestor", entry.evidence.sourceCommit, "HEAD"], { cwd: root });
     if (result.status !== 0) return "evidence commit is not an ancestor of HEAD";
   }
-  if (!entry.evidence.workspaceFingerprint || entry.evidence.workspaceFingerprint !== await workspaceFingerprint()) return "workspace changed since evidence was recorded";
+  const currentCommit = git(["rev-parse", "HEAD"]);
+  const exactCommittedEvidence = entry.evidence.sourceCommit === currentCommit && !hasImplementationWorkspaceChanges();
+  if (!exactCommittedEvidence && (!entry.evidence.workspaceFingerprint || entry.evidence.workspaceFingerprint !== await workspaceFingerprint())) return "workspace changed since evidence was recorded";
   return null;
 }
 
