@@ -4,21 +4,21 @@ export const roleOptions = [
     title: "Đại diện nhóm sinh viên/khởi nghiệp",
     description:
       "Khai báo đề tài, nhu cầu và những khung giờ phù hợp cho cả nhóm.",
-    href: "/dang-nhap/nguoi-dung",
+    href: "/dang-nhap",
   },
   {
     id: "chuyen-mon",
     title: "Mentor hoặc nhà đầu tư",
     description:
       "Nhận đề xuất phù hợp, cân nhắc lịch và chọn hình thức gặp gỡ.",
-    href: "/dang-nhap/nguoi-dung",
+    href: "/dang-nhap",
   },
   {
     id: "quan-tri",
     title: "Cổng quản trị",
     description:
       "Điều phối danh sách, lịch phòng và hỗ trợ các tình huống cần xử lý.",
-    href: "/quan-tri/dang-nhap",
+    href: null,
   },
 ] as const;
 

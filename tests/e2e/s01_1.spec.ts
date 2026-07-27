@@ -68,6 +68,20 @@ test("S01.1-AC2: five Vietnamese state fixtures expose an announced notice", asy
   }
 });
 
+test("S01.1-AC2: các lối vào vai trò không dẫn đến route 404", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator('a.role-card[href="/dang-nhap"]').first().click();
+  await expect(page).toHaveURL(/\/dang-nhap$/);
+  await expect(page.getByRole("heading")).toContainText("OTP");
+
+  await page.goto("/#chon-loi-vao");
+  const adminCard = page.locator("article.role-card--unavailable");
+  await expect(adminCard).toHaveAttribute("aria-disabled", "true");
+  await expect(adminCard).toBeVisible();
+});
+
 test("S01.1-AC2: keyboard focus and 200% zoom keep the desktop journey usable", async ({
   page,
 }) => {

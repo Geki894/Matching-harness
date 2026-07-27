@@ -155,14 +155,27 @@ export default async function LandingPage({ searchParams }: LandingPageProps) {
             </p>
           </div>
           <div className="role-grid">
-            {roleOptions.map((role) => (
-              <a className="role-card" href={role.href} key={role.id}>
-                <span aria-hidden="true">↗</span>
-                <h3>{role.title}</h3>
-                <p>{role.description}</p>
-                <strong>Tiếp tục</strong>
-              </a>
-            ))}
+            {roleOptions.map((role) =>
+              role.href ? (
+                <a className="role-card" href={role.href} key={role.id}>
+                  <span aria-hidden="true">↗</span>
+                  <h3>{role.title}</h3>
+                  <p>{role.description}</p>
+                  <strong>Tiếp tục</strong>
+                </a>
+              ) : (
+                <article
+                  aria-disabled="true"
+                  className="role-card role-card--unavailable"
+                  key={role.id}
+                >
+                  <span aria-hidden="true">•</span>
+                  <h3>{role.title}</h3>
+                  <p>{role.description}</p>
+                  <strong>Đang được chuẩn bị</strong>
+                </article>
+              ),
+            )}
           </div>
         </section>
       </div>
