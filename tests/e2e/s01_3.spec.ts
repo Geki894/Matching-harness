@@ -14,3 +14,16 @@ test("S01.3: trang đăng nhập OTP hiển thị luồng xác minh tiếng Vi�
   await page.getByRole("button", { name: "Gửi mã OTP" }).click();
   await expect(page.getByLabel("Mã xác thực gồm 6 chữ số")).toBeVisible();
 });
+
+test("S01.3: context selector khong suy dien quyen", async ({ page }) => {
+  await page.goto("/dang-nhap?nguCanh=0");
+  await expect(page.getByText("Chưa có ngữ cảnh làm việc")).toBeVisible();
+  await page.goto("/dang-nhap?nguCanh=2");
+  await expect(page.getByText("Chọn ngữ cảnh làm việc")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Nhóm khởi nghiệp A/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Mentor công nghệ/ }),
+  ).toBeVisible();
+});

@@ -1,7 +1,12 @@
 begin;
-select plan(5);
-select is(public.issue_course_otp('leader@example.test', repeat('a',64)), 'ISSUED', 'issues a ten-minute OTP flow');
-select is(public.issue_course_otp('leader@example.test', repeat('b',64)), 'ISSUED', 'new OTP invalidates prior flow');
+select plan(10);
+select is(public.issue_course_otp('leader@example.test', repeat('a',64), repeat('z',64)), 'RESERVATION_DENIED', 'direct provider bypass is denied');
+select is((select count(*) from public.auth_otp_audit where event_type='OTP_ISSUED'), 0::bigint, 'bypass sends zero OTP');
+select ok(public.reserve_course_otp('leader@example.test', repeat('1',64)) is not null, 'creates signed reservation');
+select is(public.issue_course_otp('leader@example.test', repeat('a',64), repeat('1',64)), 'ISSUED', 'issues OTP through reservation');
+select is(public.issue_course_otp('leader@example.test', repeat('b',64), repeat('1',64)), 'RESERVATION_DENIED', 'reservation is single use');
+select ok(public.reserve_course_otp('leader@example.test', repeat('2',64)) is not null, 'creates replacement reservation');
+select is(public.issue_course_otp('leader@example.test', repeat('b',64), repeat('2',64)), 'ISSUED', 'new OTP invalidates prior flow');
 select is(public.verify_course_otp('leader@example.test', repeat('a',64)), 'EXPIRED_OR_INVALID', 'old OTP cannot verify');
 select is(public.verify_course_otp('leader@example.test', repeat('b',64)), 'VERIFIED', 'new OTP verifies once');
 select is(public.verify_course_otp('leader@example.test', repeat('b',64)), 'EXPIRED_OR_INVALID', 'verified OTP cannot replay');
