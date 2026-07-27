@@ -12,7 +12,7 @@ insert into public.role_assignments (id, account_id, role, context_key) values
 
 commit;
 begin;
-select plan(18);
+select plan(20);
 
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000201';
@@ -54,7 +54,23 @@ set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000201';
 select is((select outcome from public.protected_identity_projection(repeat('d', 64), '00000000-0000-0000-0000-000000000101', 'team-a')), 'FORBIDDEN', 'stale authority epoch is forbidden');
 select is(public.protected_session_mutation(repeat('d', 64), '00000000-0000-0000-0000-000000000101', 'team-a', 1), 'FORBIDDEN', 'stale epoch cannot commit a protected mutation');
 select public.create_app_session(repeat('e', 64), '00000000-0000-0000-0000-000000000301', 'team-a');
-select is(public.protected_session_mutation(repeat('e', 64), '00000000-0000-0000-0000-000000000101', 'team-a', 2), 'AUTHORIZED', 'epoch-guarded mutation accepts a current session');
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000201';
+select is(public.protected_session_mutation(repeat('e', 64), '00000000-0000-0000-0000-000000000101', 'team-a', 2), 'AUTHORIZED', 'epoch-guarded mutation commits at its current epoch before later revocation');
+set local role none;
+select dblink_connect('epoch_mutation_first', 'host=host.docker.internal port=54329 dbname=postgres user=supabase_admin password=postgres');
+select dblink_send_query('epoch_mutation_first', $$begin; select pg_advisory_xact_lock(hashtextextended('00000000-0000-0000-0000-000000000101', 0)); select public.bump_authority_epoch('00000000-0000-0000-0000-000000000101'); commit;$$);
+select pg_sleep(0.05);
+select is(dblink_is_busy('epoch_mutation_first'), 1, 'later epoch revocation is waiting on the committed mutation lock');
+commit;
+begin;
+select dblink_get_result('epoch_mutation_first');
+select dblink_disconnect('epoch_mutation_first');
+select ok((select count(*) from public.identity_audit where account_id = '00000000-0000-0000-0000-000000000101' and event_type = 'AUTHORIZED_SESSION_MUTATION' and safe_detail = 'epoch=2') = 1, 'mutation has durable epoch-2 audit evidence before the later epoch bump');
+set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000201';
 select is(public.guard_server_adapter_entrypoint('unapproved-page-handler'), false, 'unapproved server adapter entrypoint is denied');
 set local role service_role;
 select is(public.attempt_server_adapter_raw_read(), 'FORBIDDEN', 'service role raw table read is actually denied and audited');

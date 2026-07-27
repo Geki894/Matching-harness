@@ -145,7 +145,7 @@ begin
       and s.authority_epoch = p_expected_epoch and s.revoked_at is null
       and s.idle_expires_at > now() and s.absolute_expires_at > now()
   ) then
-    insert into identity_audit (account_id, event_type, safe_detail) values (p_requested_account_id, 'AUTHORIZED_SESSION_MUTATION', 'epoch guarded mutation accepted');
+    insert into identity_audit (account_id, event_type, safe_detail) values (p_requested_account_id, 'AUTHORIZED_SESSION_MUTATION', format('epoch=%s', p_expected_epoch));
     return 'AUTHORIZED';
   end if;
   insert into identity_audit (account_id, event_type, safe_detail) values (p_requested_account_id, 'FORBIDDEN_SESSION_MUTATION', 'stale or foreign session rejected');
