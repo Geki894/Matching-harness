@@ -6,12 +6,15 @@ import {
 
 describe("landing shell contract", () => {
   it("keeps the role chooser independent from provider state", () => {
-    expect(
-      roleOptions
-        .filter((role) => role.href)
-        .every((role) => role.href === "/dang-nhap"),
-    ).toBe(true);
-    expect(roleOptions.find((role) => role.id === "quan-tri")?.href).toBeNull();
+    expect(roleOptions.find((role) => role.id === "nhom")?.href).toBe(
+      "/dang-nhap",
+    );
+    expect(roleOptions.find((role) => role.id === "chuyen-mon")?.href).toBe(
+      "/dang-nhap",
+    );
+    expect(roleOptions.find((role) => role.id === "quan-tri")?.href).toBe(
+      "/quan-tri/dang-nhap",
+    );
     expect(landingStates.hetHanHoacGiamCap.description).toContain(
       "đăng nhập lại",
     );

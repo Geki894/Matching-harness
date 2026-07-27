@@ -4,9 +4,22 @@ insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-
 insert into public.role_assignments(id,account_id,role,context_key) values('00000000-0000-0000-0000-000000000803','00000000-0000-0000-0000-000000000801','QUAN_TRI','recovery-admin');
 insert into public.privileged_credentials(account_id,password_hash,totp_secret_hash) values('00000000-0000-0000-0000-000000000801',repeat('a',64),repeat('b',64));
 insert into public.privileged_recovery_codes(account_id,code_hash) values('00000000-0000-0000-0000-000000000801',repeat('c',64));
-select plan(3);
+insert into public.accounts(id,auth_user_id,email) values
+  ('00000000-0000-0000-0000-000000000811','00000000-0000-0000-0000-000000000812','recovery-requester@example.test'),
+  ('00000000-0000-0000-0000-000000000821','00000000-0000-0000-0000-000000000822','recovery-approver@example.test'),
+  ('00000000-0000-0000-0000-000000000831','00000000-0000-0000-0000-000000000832','recovery-member@example.test');
+insert into public.role_assignments(id,account_id,role,context_key) values
+  ('00000000-0000-0000-0000-000000000823','00000000-0000-0000-0000-000000000821','QUAN_TRI','recovery-approver');
+insert into public.assisted_recovery_requests(id,target_account_id,requested_by,reason) values
+  ('00000000-0000-0000-0000-000000000804','00000000-0000-0000-0000-000000000801','00000000-0000-0000-0000-000000000811','Lost device'),
+  ('00000000-0000-0000-0000-000000000805','00000000-0000-0000-0000-000000000801','00000000-0000-0000-0000-000000000811','Lost device'),
+  ('00000000-0000-0000-0000-000000000806','00000000-0000-0000-0000-000000000801','00000000-0000-0000-0000-000000000811','Lost device');
+select plan(6);
 select is(public.recover_privileged_factor('recovery-admin@example.test',repeat('d',64),repeat('e',64)),'FORBIDDEN','invalid recovery code denied');
 select is(public.recover_privileged_factor('recovery-admin@example.test',repeat('c',64),repeat('e',64)),'RECOVERED','unused recovery code rotates factor');
 select is(public.recover_privileged_factor('recovery-admin@example.test',repeat('c',64),repeat('f',64)),'FORBIDDEN','replayed recovery code denied');
+select is(public.approve_assisted_recovery('00000000-0000-0000-0000-000000000804','00000000-0000-0000-0000-000000000821'),'APPROVED','another active admin can approve assisted recovery');
+select is(public.approve_assisted_recovery('00000000-0000-0000-0000-000000000805','00000000-0000-0000-0000-000000000801'),'FORBIDDEN','target cannot approve own assisted recovery');
+select is(public.approve_assisted_recovery('00000000-0000-0000-0000-000000000806','00000000-0000-0000-0000-000000000831'),'FORBIDDEN','non-admin cannot approve assisted recovery');
 select * from finish();
 rollback;
