@@ -3,6 +3,16 @@ id: "S01.3"
 epicId: "E01"
 title: "Landing, provider-neutral OTP và context selector"
 status: approved
+goal: "Provide landing, provider-neutral OTP, and a context selector for verified users."
+requirementIds: ["FR-AUTH-01", "FR-AUTH-02", "FR-AUTH-03"]
+ownedSchemas: ["auth_pending_flows"]
+parallelSafe: false
+evidenceRequirements: ["command.s01_3.ac1.v1", "command.s01_3.ac2.v1", "command.s01_3.ac3.v1"]
+producesGates: []
+sourceArtifacts:
+  - "_bmad-output/product-brief.md#5914de30db7399972178a74c86f9ef2f1707be45627d16f8081c49e29a9ca15d"
+  - "_bmad-output/prd.md#86e3bd64a2b97fcf698a21c41c809245220d35afd91e61ec47db83813b07ebe5"
+  - "_bmad-output/architecture.md#1122cd1a4908a97738a2ef6b18524b3b5874a114b6c3e29769495bc0249ba75d"
 specRevision: "e373d721175f1799c377f1b3e94657bc55edfd3714d3986c8e37d2a14e24fae3"
 architectureRevision: "1122cd1a4908a97738a2ef6b18524b3b5874a114b6c3e29769495bc0249ba75d"
 dependencies:
@@ -45,12 +55,12 @@ affectedSurfaces:
   - "apps/web/src/ui"
   - "supabase"
 ownedPaths:
-  - "apps/web/src/modules/identity/application/s01_3/**"
-  - "apps/web/src/modules/identity/infrastructure/s01_3/**"
-  - "supabase/migrations/*_s01_3_*.sql"
+  - "apps/web/src/modules/identity/application/s01_3/otp-service.ts"
+  - "apps/web/src/modules/identity/infrastructure/s01_3/otp-adapter.ts"
+  - "supabase/migrations/202607270002_s01_3_otp.sql"
   - "supabase/tests/s01_3.sql"
-  - "apps/web/app/(app)/s01_3/**"
-  - "apps/web/src/ui/story-s01_3/**"
+  - "apps/web/app/(app)/dang-nhap/page.tsx"
+  - "apps/web/src/ui/story-s01_3/otp-form.tsx"
   - "tests/e2e/s01_3.spec.ts"
 allowedReadPaths:
   - "apps/web/app/**"
@@ -74,6 +84,8 @@ apiContracts:
   - "command.s01_3.ac2.v1"
   - "command.s01_3.ac3.v1"
 evidenceContracts: []
+migrationRequired: true
+migrationPredecessor: "S01.2"
 dataChanges:
   - "Chỉ thay đổi state/projection được acceptance của S01.3 mô tả."
 uiStates:

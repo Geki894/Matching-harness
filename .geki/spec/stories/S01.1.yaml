@@ -3,6 +3,16 @@ id: "S01.1"
 epicId: "E01"
 title: "Scaffold modular monolith và design foundation"
 status: approved
+goal: "Establish a modular monolith and design foundation for secure, testable identity Stories."
+requirementIds: ["NFR-02", "NFR-03", "NFR-04"]
+ownedSchemas: []
+parallelSafe: false
+evidenceRequirements: ["evidence.s01_1.ac1.v1", "evidence.s01_1.ac2.v1", "evidence.s01_1.ac3.v1"]
+producesGates: []
+sourceArtifacts:
+  - "_bmad-output/product-brief.md#5914de30db7399972178a74c86f9ef2f1707be45627d16f8081c49e29a9ca15d"
+  - "_bmad-output/prd.md#86e3bd64a2b97fcf698a21c41c809245220d35afd91e61ec47db83813b07ebe5"
+  - "_bmad-output/architecture.md#1122cd1a4908a97738a2ef6b18524b3b5874a114b6c3e29769495bc0249ba75d"
 specRevision: "e373d721175f1799c377f1b3e94657bc55edfd3714d3986c8e37d2a14e24fae3"
 architectureRevision: "1122cd1a4908a97738a2ef6b18524b3b5874a114b6c3e29769495bc0249ba75d"
 dependencies: []
@@ -38,13 +48,18 @@ ownedPaths:
   - "package-lock.json"
   - "tsconfig.json"
   - "apps/web/package.json"
-  - "apps/web/next.config.*"
-  - "apps/web/app/(public)/**"
-  - "apps/web/app/(app)/layout.*"
-  - "apps/web/src/ui/foundation/**"
+  - "apps/web/next.config.ts"
+  - "apps/web/app/(public)/page.tsx"
+  - "apps/web/app/(public)/layout.tsx"
+  - "apps/web/app/(public)/globals.css"
+  - "apps/web/app/(public)/components/network-hero.tsx"
+  - "apps/web/app/(public)/components/landing-state-notice.tsx"
+  - "apps/web/app/(app)/layout.tsx"
+  - "apps/web/src/ui/foundation/landing-model.ts"
   - "supabase/config.toml"
-  - ".github/workflows/**"
-  - "tests/architecture/client-secret-scan.*"
+  - ".github/workflows/geki-quality.yml"
+  - "tests/architecture/client-secret-scan.mjs"
+  - "tests/architecture/client-secret-scan-negative.mjs"
   - "tests/e2e/s01_1.spec.ts"
 allowedReadPaths:
   - "apps/web/app/**"
@@ -66,7 +81,8 @@ evidenceContracts:
   - "evidence.s01_1.ac1.v1"
   - "evidence.s01_1.ac2.v1"
   - "evidence.s01_1.ac3.v1"
-dataChanges:
+dataChanges: []
+legacyDataChanges:
   - "Chỉ thay đổi state/projection được acceptance của S01.1 mô tả."
 uiStates:
   - "loading"

@@ -1,34 +1,53 @@
 {
   "schemaVersion": 1,
-  "phase": "ready",
-  "status": "idle",
+  "phase": "executing",
+  "status": "running",
   "scope": {
     "epics": [],
-    "stories": []
+    "stories": [
+      "S01.1"
+    ]
   },
   "currentEpic": null,
-  "currentStory": null,
-  "currentGate": null,
+  "currentStory": "S01.1",
+  "currentGate": "story-contract",
   "branch": null,
   "lastVerifiedCommit": null,
   "failure": null,
-  "architectureHash": null,
-  "gatePolicyHash": null,
+  "architectureHash": "2ecb23f1550a41f7bd26ebae39cec6149c2d7d137ef70c90a66205558dc85114",
+  "gatePolicyHash": "152d9a2ed4d804649c3fc05de9f4bce29501c5236d7f11891df1daa95e03dadc",
   "contractHashes": {
     "epics": {},
-    "stories": {}
+    "stories": {
+      "S01.1": "a31feebe4cd2a9fd61c1f9767a481867bf3580104d44fa04c12cb68fe4cb3e1b"
+    }
   },
   "storyToEpic": {},
-  "storyObligations": {},
+  "storyObligations": {
+    "S01.1": [
+      "playwright"
+    ]
+  },
   "epicObligations": {},
-  "storyGates": {},
+  "storyGates": {
+    "S01.1": {}
+  },
   "epicGates": {},
-  "storyStatus": {},
+  "storyStatus": {
+    "S01.1": "active"
+  },
   "epicBranches": {},
   "storyVerification": {},
   "storyIntegration": {},
   "epicStatus": {},
-  "storyRepairAttempts": {},
+  "storyRepairAttempts": {
+    "S01.1": {}
+  },
   "pendingClarification": null,
-  "updatedAt": "2026-07-26T16:21:31.288Z"
+  "updatedAt": "2026-07-27T05:08:58.648Z",
+  "integrationEpics": [],
+  "epicBranchMode": {},
+  "pendingReview": null,
+  "impactedGates": [],
+  "preflightEvidence": null
 }

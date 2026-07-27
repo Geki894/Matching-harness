@@ -2,3 +2,6 @@
 {"id":"6d8112ca-7396-4302-808a-0928bc0bc51a","type":"PHASE_TRANSITIONED","at":"2026-07-26T16:21:31.177Z","from":"planning","to":"spec-review","status":"active"}
 {"id":"d473336e-4659-49ac-ac03-9a78b626f41d","type":"PHASE_TRANSITIONED","at":"2026-07-26T16:21:31.238Z","from":"spec-review","to":"readiness","status":"active"}
 {"id":"d3b26a50-1c63-4891-8565-951dc321f142","type":"PHASE_TRANSITIONED","at":"2026-07-26T16:21:31.290Z","from":"readiness","to":"ready","status":"idle"}
+{"id":"515d5c8d-13c5-4e9e-a52b-8466221ef5de","type":"PHASE_TRANSITIONED","at":"2026-07-26T16:56:25.039Z","from":"ready","to":"executing","status":"running"}
+{"id":"d65f855f-5917-432c-8a74-1919cdec215d","type":"EXECUTION_STARTED","at":"2026-07-26T16:56:25.047Z","scope":{"epics":[],"stories":["S01.1"]},"explicit":true}
+{"id":"6914fbca-21c7-4720-8061-c4aa783ab801","type":"PLANNING_PROFILE_CONFIRMED","at":"2026-07-27T08:50:44.574Z","profile":{"id":"course-demo","rationale":null,"deadlineDays":null,"teamSize":null,"selectedAt":"2026-07-27T08:50:44.572Z"},"policy":{"documentMode":"unified","uxMode":"unified","reviewMaxRounds":2,"storyContractBatchSize":3,"recommendedCurrentStories":12,"productionHardeningRequired":false}}

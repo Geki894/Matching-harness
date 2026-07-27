@@ -1,40 +1,40 @@
 {
   "schemaVersion": 1,
-  "gekiVersion": "0.1.1",
-  "installedAt": "2026-07-26T16:28:55.489Z",
+  "gekiVersion": "0.3.0",
+  "installedAt": "2026-07-27T05:08:58.655Z",
   "tools": [
     "codex"
   ],
   "modules": {
     "core": {
-      "version": "0.1.1"
+      "version": "0.3.0"
     },
     "dashboard": {
-      "version": "0.1.1"
+      "version": "0.3.0"
     },
     "planning-bmad": {
-      "version": "0.1.1"
+      "version": "0.3.0"
     },
     "spec-council": {
-      "version": "0.1.1"
+      "version": "0.3.0"
     },
     "provisioning": {
-      "version": "0.1.1"
+      "version": "0.3.0"
     },
     "execution-loop": {
-      "version": "0.1.1"
+      "version": "0.3.0"
     },
     "testing": {
-      "version": "0.1.1"
+      "version": "0.3.0"
     },
     "github-ci": {
-      "version": "0.1.1"
+      "version": "0.3.0"
     },
     "database-postgres": {
-      "version": "0.1.1"
+      "version": "0.3.0"
     },
     "frontend": {
-      "version": "0.1.1"
+      "version": "0.3.0"
     }
   }
 }

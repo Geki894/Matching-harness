@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "gekiVersion": "0.1.1",
-  "installId": "4ee4a46d-3cef-493f-832a-69726b9bb404",
-  "updatedAt": "2026-07-26T16:28:55.498Z",
+  "gekiVersion": "0.3.0",
+  "installId": "b78868df-f9fd-4d49-8212-261da570ca75",
+  "updatedAt": "2026-07-27T05:08:58.663Z",
   "modules": [
     "core",
     "dashboard",
@@ -24,19 +24,19 @@
     },
     {
       "path": ".agents/skills/geki-correct-course/SKILL.md",
-      "hash": "7a298534e745305b95ef16e3a75137150edec8db4e5e123b4672fd86b91b0a63",
+      "hash": "3a2a746d86fd59f5f00e305fa22e0a9207e4dff12cb01e3c44b590f84e71bcde",
       "module": "planning-bmad",
       "kind": "skill"
     },
     {
       "path": ".agents/skills/geki-dashboard/agents/openai.yaml",
-      "hash": "5f7dd5c2337782903dbcc53b370f7edab0caddbaca11222f395e1b66fe01d00b",
+      "hash": "b091bdabcf4baa57cae928d7eca0147b2e177b2c73cd5fcf2ad95c8ab93d9365",
       "module": "dashboard",
       "kind": "skill"
     },
     {
       "path": ".agents/skills/geki-dashboard/SKILL.md",
-      "hash": "d2aafc8e6bcde8d665e19bc6f080ed1069c8db38bf23fa74d02b721102291c52",
+      "hash": "cd806b1a3f44ada6fbff431580a389db7d094fe103b72b5afc9ced5acd0c720d",
       "module": "dashboard",
       "kind": "skill"
     },
@@ -72,31 +72,31 @@
     },
     {
       "path": ".agents/skills/geki-help/references/phase-map.md",
-      "hash": "d44586e793040918eea3f201e989def6997dd9b9d23ac59392687071bf03b277",
+      "hash": "e978dc24551371ab049887b5ae7629dadd4c20534ba925dfb66ba0c014cd843d",
       "module": "core",
       "kind": "skill"
     },
     {
       "path": ".agents/skills/geki-help/SKILL.md",
-      "hash": "da99119a9f24e17c6e43484622675c2c562e0edba68d21fa71264eb41aeee412",
+      "hash": "30ebc51edc314a11ea3e97aee0f7f06eb803ed6fe97ae10f24adf42b3f513dba",
       "module": "core",
       "kind": "skill"
     },
     {
       "path": ".agents/skills/geki-readiness/agents/openai.yaml",
-      "hash": "72af00b3d1ee6e325996177274868d7b4d1cc5c60b022c17c6ee1e57951c3cd6",
+      "hash": "a3a9f34baade3c477b6ab7a5ff4c7e18cd5e5d095f8a5ccd1438c72cca561dbc",
       "module": "spec-council",
       "kind": "skill"
     },
     {
       "path": ".agents/skills/geki-readiness/references/readiness-gates.md",
-      "hash": "474eb4bc72e38830201359a5544c71a2bd31c657b5ced9066dda38b695ab4dd1",
+      "hash": "6977fc4469eed1e91a2923cbc6a6dd65428f18060d7ad9c898bc26670e67fb8b",
       "module": "spec-council",
       "kind": "skill"
     },
     {
       "path": ".agents/skills/geki-readiness/SKILL.md",
-      "hash": "a9ce70e97fdcdca901840902c541a1806719cecf16c9b144bbf38ebfd9a13b18",
+      "hash": "3b5016f96dccbbda6893945f86d6878a14342e1424b7b7cdb51772485fd73e6e",
       "module": "spec-council",
       "kind": "skill"
     },
@@ -108,7 +108,7 @@
     },
     {
       "path": ".agents/skills/geki-resume/SKILL.md",
-      "hash": "52cbc418c1c9b3fbe6e5ddfabd155b772227215ab93ef94702ee19a9f0f507fe",
+      "hash": "d49b001dce61b1040cf452638245eeeed23d34f1d421935b4258bd6fe70ff4f0",
       "module": "execution-loop",
       "kind": "skill"
     },
@@ -120,7 +120,7 @@
     },
     {
       "path": ".agents/skills/geki-review/SKILL.md",
-      "hash": "b13998852c7bb9e45be99cffd18424409a4e73a02306d2f9c2d9e2ae72027873",
+      "hash": "b12a4a72297aa020b64651b0c27dd2487cc02c1175a2d731286413e30ad12f74",
       "module": "execution-loop",
       "kind": "skill"
     },
@@ -132,19 +132,19 @@
     },
     {
       "path": ".agents/skills/geki-run/references/execution-loop.md",
-      "hash": "243d0aeafc1ad555cf681398f7d7a7070f8c6324b903d514ad9872b5442ba11a",
+      "hash": "9d59fecb90b81ab43602aec0c747e82cffbc74b1d26c2333ee7b0fb063824118",
       "module": "execution-loop",
       "kind": "skill"
     },
     {
       "path": ".agents/skills/geki-run/SKILL.md",
-      "hash": "5136c3350b9b410f655690b76a23c49b1720d0a727c6bb130867fca5f1d1156b",
+      "hash": "f997176f8af936e798124733d6f74c190cfdc788d2d28aa19c4c7e35a4ef7da3",
       "module": "execution-loop",
       "kind": "skill"
     },
     {
       "path": ".agents/skills/geki-spec-review/agents/openai.yaml",
-      "hash": "4df94fd3a0aa49297f07160dfb0d2e86086fcad234323d62c25edf46b7feecb5",
+      "hash": "557d7ad18f696b6458d9b2e18f7b5edcee2a3ba33ff38e15f684e0d57906beed",
       "module": "spec-council",
       "kind": "skill"
     },
@@ -156,13 +156,13 @@
     },
     {
       "path": ".agents/skills/geki-spec-review/SKILL.md",
-      "hash": "31afbdbf711e70bc712a921117747a343ba88df6397515bd17f56f0ed9726142",
+      "hash": "3e9a65c2aead1a456b59b6fc863411ad638c9897b9296462ebe81f33bc021404",
       "module": "spec-council",
       "kind": "skill"
     },
     {
       "path": ".agents/skills/geki-spec/agents/openai.yaml",
-      "hash": "4144290c7563cec106aedecd3ca698b733238bff109c557b3e41920560cf76bb",
+      "hash": "c91b7e32234f6326a49ce26c50b90841ba3f5166b3c7b51a8a332dabb8345879",
       "module": "planning-bmad",
       "kind": "skill"
     },
@@ -174,7 +174,19 @@
     },
     {
       "path": ".agents/skills/geki-spec/references/artifact-contract.md",
-      "hash": "2ee53be877577e9ccadd5298da017a82d2980b703762b9b66cf36d8c7181005a",
+      "hash": "4e08595749b62020957346ee399db8250afd18d0a89363fc0de821d4390916db",
+      "module": "planning-bmad",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-spec/references/delivery-policy.md",
+      "hash": "f5510f87ba28882accbcbb5276c6067a2fafa30672efe60a6f39ec318bf27a4f",
+      "module": "planning-bmad",
+      "kind": "skill"
+    },
+    {
+      "path": ".agents/skills/geki-spec/references/planning-profiles.md",
+      "hash": "0c0db7b12d6179b0626cb10d8a9721e2d312c38778de1d018067bf0b6447b5ab",
       "module": "planning-bmad",
       "kind": "skill"
     },
@@ -186,19 +198,19 @@
     },
     {
       "path": ".agents/skills/geki-spec/SKILL.md",
-      "hash": "2060eaaab1e0186872b45e01d0818041492cd508d2126c7d48530f76edda1e72",
+      "hash": "7150f2f7ce32f0b84440db1cb9da4025bdb08f8466ca92edc27ffaccc6b35e80",
       "module": "planning-bmad",
       "kind": "skill"
     },
     {
       "path": ".agents/skills/geki-status/agents/openai.yaml",
-      "hash": "6d2898b0ab9a6cbbdc7da8e75c4a91e54b5cd42416a6d85d363178d20b84c184",
+      "hash": "5f60dc2635aaf88017e809f3a37d5e5039b1f592ed08118d2f42f96a732db4d4",
       "module": "core",
       "kind": "skill"
     },
     {
       "path": ".agents/skills/geki-status/SKILL.md",
-      "hash": "f58bb4961f36fc08d228bbae3221a5aeac3d481848e253043f16ef9181faf726",
+      "hash": "b7551d6a55dd70c754b7bc6a6f0d3c1066c570048fb7c2fe9cee5c45fd3f3fd6",
       "module": "core",
       "kind": "skill"
     },
@@ -234,7 +246,7 @@
     },
     {
       "path": ".agents/skills/geki-verify/SKILL.md",
-      "hash": "981db8e9bf9974bcf98364be5c2f9d0bf017580210b92de8c415d6773cbec747",
+      "hash": "a502c030877c2eed66e9b13d84615a8d3cb03b641fd4c3e447cfae0c1cf8539c",
       "module": "execution-loop",
       "kind": "skill"
     },
@@ -246,7 +258,7 @@
     },
     {
       "path": ".geki/config.json",
-      "hash": "e36fc8cfd79534b6316b4528b904d761b1b968f49107c98c2a32101ba390a3d3",
+      "hash": "17dfe5a550c26b91ae6d9e1591f1481ec56ea725aed2175d874ededdbcf656be",
       "module": "core",
       "kind": "config"
     },
@@ -264,7 +276,7 @@
     },
     {
       "path": ".geki/distribution/modules/backend-dotnet/module.json",
-      "hash": "92add5b97fd70998dea124388370553e9423263ff22b599f5f9eca6179e0c6ee",
+      "hash": "7958f1a617976a384daa0b4c9020df9ba225bfe9d0fdc432fbf986bdba1d915d",
       "module": "core",
       "kind": "distribution"
     },
@@ -282,7 +294,7 @@
     },
     {
       "path": ".geki/distribution/modules/backend-nestjs/module.json",
-      "hash": "c17939540f8c8d635f359403a89864813311824b0fdef3dcd5363976d03bb708",
+      "hash": "94420eddd51837672591b5ae6f2847dcbcd639e50de6c961852740ef0e1728ec",
       "module": "core",
       "kind": "distribution"
     },
@@ -300,7 +312,7 @@
     },
     {
       "path": ".geki/distribution/modules/core/module.json",
-      "hash": "e075bc83635ff681340d144753dd7e9f0a20e2f6b19a50f4807971c45572552b",
+      "hash": "06d3912161f30a1418f1e87500ed156978c613ddd7ad80a391ab19070fcda492",
       "module": "core",
       "kind": "distribution"
     },
@@ -312,49 +324,49 @@
     },
     {
       "path": ".geki/distribution/modules/core/skills/geki-help/references/phase-map.md",
-      "hash": "d44586e793040918eea3f201e989def6997dd9b9d23ac59392687071bf03b277",
+      "hash": "e978dc24551371ab049887b5ae7629dadd4c20534ba925dfb66ba0c014cd843d",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/modules/core/skills/geki-help/SKILL.md",
-      "hash": "da99119a9f24e17c6e43484622675c2c562e0edba68d21fa71264eb41aeee412",
+      "hash": "30ebc51edc314a11ea3e97aee0f7f06eb803ed6fe97ae10f24adf42b3f513dba",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/modules/core/skills/geki-status/agents/openai.yaml",
-      "hash": "6d2898b0ab9a6cbbdc7da8e75c4a91e54b5cd42416a6d85d363178d20b84c184",
+      "hash": "5f60dc2635aaf88017e809f3a37d5e5039b1f592ed08118d2f42f96a732db4d4",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/modules/core/skills/geki-status/SKILL.md",
-      "hash": "f58bb4961f36fc08d228bbae3221a5aeac3d481848e253043f16ef9181faf726",
+      "hash": "b7551d6a55dd70c754b7bc6a6f0d3c1066c570048fb7c2fe9cee5c45fd3f3fd6",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/modules/dashboard/module.json",
-      "hash": "8c9c7a73983cd6a874af0d11b4165026c9a89ef45c9b04c6076b24bf3949d8fc",
+      "hash": "7323fe9fb88de149b1cb4a51d17787f7bd769e0a9b7d0d8c3a0836d07ec3ab29",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/modules/dashboard/skills/geki-dashboard/agents/openai.yaml",
-      "hash": "5f7dd5c2337782903dbcc53b370f7edab0caddbaca11222f395e1b66fe01d00b",
+      "hash": "b091bdabcf4baa57cae928d7eca0147b2e177b2c73cd5fcf2ad95c8ab93d9365",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/modules/dashboard/skills/geki-dashboard/SKILL.md",
-      "hash": "d2aafc8e6bcde8d665e19bc6f080ed1069c8db38bf23fa74d02b721102291c52",
+      "hash": "cd806b1a3f44ada6fbff431580a389db7d094fe103b72b5afc9ced5acd0c720d",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/modules/database-postgres/module.json",
-      "hash": "b1dd5c6ddff7b8ace8d387c685e50ce215c73b70bc741c1d14181ee9a77d13b5",
+      "hash": "8c3daf582d46d9882ddad33b56342fd10ef75719732fd5d674727a1030f272a8",
       "module": "core",
       "kind": "distribution"
     },
@@ -372,7 +384,7 @@
     },
     {
       "path": ".geki/distribution/modules/database-sqlserver/module.json",
-      "hash": "d8db3fdfb0122ce0c787bb58cad5eff5272c234bbdf77a4f8fe3b508e130fb79",
+      "hash": "afc534fc3eaa901b67f0a0eb430ad86a106c5b7db6551023f3fb04afc73de74d",
       "module": "core",
       "kind": "distribution"
     },
@@ -390,7 +402,7 @@
     },
     {
       "path": ".geki/distribution/modules/execution-loop/module.json",
-      "hash": "9e7875446c45aa60ae415ec4a3c579cee0e200a4cebaac472d687e25108356c9",
+      "hash": "8aacb345fa29aba00fe35dbc466cf87a3d6ed1495e59c9ac51d037373c79c67e",
       "module": "core",
       "kind": "distribution"
     },
@@ -402,7 +414,7 @@
     },
     {
       "path": ".geki/distribution/modules/execution-loop/skills/geki-resume/SKILL.md",
-      "hash": "52cbc418c1c9b3fbe6e5ddfabd155b772227215ab93ef94702ee19a9f0f507fe",
+      "hash": "d49b001dce61b1040cf452638245eeeed23d34f1d421935b4258bd6fe70ff4f0",
       "module": "core",
       "kind": "distribution"
     },
@@ -414,7 +426,7 @@
     },
     {
       "path": ".geki/distribution/modules/execution-loop/skills/geki-review/SKILL.md",
-      "hash": "b13998852c7bb9e45be99cffd18424409a4e73a02306d2f9c2d9e2ae72027873",
+      "hash": "b12a4a72297aa020b64651b0c27dd2487cc02c1175a2d731286413e30ad12f74",
       "module": "core",
       "kind": "distribution"
     },
@@ -426,13 +438,13 @@
     },
     {
       "path": ".geki/distribution/modules/execution-loop/skills/geki-run/references/execution-loop.md",
-      "hash": "243d0aeafc1ad555cf681398f7d7a7070f8c6324b903d514ad9872b5442ba11a",
+      "hash": "9d59fecb90b81ab43602aec0c747e82cffbc74b1d26c2333ee7b0fb063824118",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/modules/execution-loop/skills/geki-run/SKILL.md",
-      "hash": "5136c3350b9b410f655690b76a23c49b1720d0a727c6bb130867fca5f1d1156b",
+      "hash": "f997176f8af936e798124733d6f74c190cfdc788d2d28aa19c4c7e35a4ef7da3",
       "module": "core",
       "kind": "distribution"
     },
@@ -444,13 +456,13 @@
     },
     {
       "path": ".geki/distribution/modules/execution-loop/skills/geki-verify/SKILL.md",
-      "hash": "981db8e9bf9974bcf98364be5c2f9d0bf017580210b92de8c415d6773cbec747",
+      "hash": "a502c030877c2eed66e9b13d84615a8d3cb03b641fd4c3e447cfae0c1cf8539c",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/modules/frontend/module.json",
-      "hash": "8870e2ed1589a13777b038c61553c87eb6a053bf135f5da35b29610867997d69",
+      "hash": "41af70898cc522071967f14a0c5d0f869b8ac28efb0bfc2a12d625207eee66db",
       "module": "core",
       "kind": "distribution"
     },
@@ -468,13 +480,13 @@
     },
     {
       "path": ".geki/distribution/modules/github-ci/module.json",
-      "hash": "c76890fb132454e08bcf7ae2054d7e0c6e387c16dd251b065f85aaefa8deb861",
+      "hash": "e8adc1ed538f0169e2673a9ecb46de020b4f054bd196af08039df389709dc5a2",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/modules/planning-bmad/module.json",
-      "hash": "3314b30a1cfbc2df0549aa5f9af9f1241ab873e4eff35115ec0fd75cc01f6a49",
+      "hash": "aa0a5c667b800495f4433661717daa089cfa9491455afaab02a967105f3f7839",
       "module": "core",
       "kind": "distribution"
     },
@@ -486,13 +498,13 @@
     },
     {
       "path": ".geki/distribution/modules/planning-bmad/skills/geki-correct-course/SKILL.md",
-      "hash": "7a298534e745305b95ef16e3a75137150edec8db4e5e123b4672fd86b91b0a63",
+      "hash": "3a2a746d86fd59f5f00e305fa22e0a9207e4dff12cb01e3c44b590f84e71bcde",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/modules/planning-bmad/skills/geki-spec/agents/openai.yaml",
-      "hash": "4144290c7563cec106aedecd3ca698b733238bff109c557b3e41920560cf76bb",
+      "hash": "c91b7e32234f6326a49ce26c50b90841ba3f5166b3c7b51a8a332dabb8345879",
       "module": "core",
       "kind": "distribution"
     },
@@ -504,7 +516,19 @@
     },
     {
       "path": ".geki/distribution/modules/planning-bmad/skills/geki-spec/references/artifact-contract.md",
-      "hash": "2ee53be877577e9ccadd5298da017a82d2980b703762b9b66cf36d8c7181005a",
+      "hash": "4e08595749b62020957346ee399db8250afd18d0a89363fc0de821d4390916db",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/planning-bmad/skills/geki-spec/references/delivery-policy.md",
+      "hash": "f5510f87ba28882accbcbb5276c6067a2fafa30672efe60a6f39ec318bf27a4f",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/modules/planning-bmad/skills/geki-spec/references/planning-profiles.md",
+      "hash": "0c0db7b12d6179b0626cb10d8a9721e2d312c38778de1d018067bf0b6447b5ab",
       "module": "core",
       "kind": "distribution"
     },
@@ -516,13 +540,13 @@
     },
     {
       "path": ".geki/distribution/modules/planning-bmad/skills/geki-spec/SKILL.md",
-      "hash": "2060eaaab1e0186872b45e01d0818041492cd508d2126c7d48530f76edda1e72",
+      "hash": "7150f2f7ce32f0b84440db1cb9da4025bdb08f8466ca92edc27ffaccc6b35e80",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/modules/provisioning/module.json",
-      "hash": "6b17710c431355fb6a87043d81c489a13446e532995a71b9d997083796f5c29a",
+      "hash": "3c853b701eae6adaad81fe986ee9ea95d9dc2c312087b325d814dc3db37d8119",
       "module": "core",
       "kind": "distribution"
     },
@@ -540,37 +564,37 @@
     },
     {
       "path": ".geki/distribution/modules/render/module.json",
-      "hash": "d9bf4a275c6d0161f0c4fcfab284d828eaedb393c72999bb4d7007058bd0af10",
+      "hash": "61acd1fed1ba89948380b702ad13559bf9e5ea99b6c25793d1eb0a0755b7b92f",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/modules/spec-council/module.json",
-      "hash": "7118e1ac91ba08b109ae3120b8aa3243f7dcbb740fbcadd19ed88fd4dc6ee0bb",
+      "hash": "ee9b0e2309b8dfd33f67acb804f5a080a98e7f449d88d3fcf330da8132ebfbbc",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/modules/spec-council/skills/geki-readiness/agents/openai.yaml",
-      "hash": "72af00b3d1ee6e325996177274868d7b4d1cc5c60b022c17c6ee1e57951c3cd6",
+      "hash": "a3a9f34baade3c477b6ab7a5ff4c7e18cd5e5d095f8a5ccd1438c72cca561dbc",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/modules/spec-council/skills/geki-readiness/references/readiness-gates.md",
-      "hash": "474eb4bc72e38830201359a5544c71a2bd31c657b5ced9066dda38b695ab4dd1",
+      "hash": "6977fc4469eed1e91a2923cbc6a6dd65428f18060d7ad9c898bc26670e67fb8b",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/modules/spec-council/skills/geki-readiness/SKILL.md",
-      "hash": "a9ce70e97fdcdca901840902c541a1806719cecf16c9b144bbf38ebfd9a13b18",
+      "hash": "3b5016f96dccbbda6893945f86d6878a14342e1424b7b7cdb51772485fd73e6e",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/modules/spec-council/skills/geki-spec-review/agents/openai.yaml",
-      "hash": "4df94fd3a0aa49297f07160dfb0d2e86086fcad234323d62c25edf46b7feecb5",
+      "hash": "557d7ad18f696b6458d9b2e18f7b5edcee2a3ba33ff38e15f684e0d57906beed",
       "module": "core",
       "kind": "distribution"
     },
@@ -582,13 +606,13 @@
     },
     {
       "path": ".geki/distribution/modules/spec-council/skills/geki-spec-review/SKILL.md",
-      "hash": "31afbdbf711e70bc712a921117747a343ba88df6397515bd17f56f0ed9726142",
+      "hash": "3e9a65c2aead1a456b59b6fc863411ad638c9897b9296462ebe81f33bc021404",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/modules/testing/module.json",
-      "hash": "e4d10cd42e80b1e0377efd18143964e6302281c7edfb2273092965901303f72a",
+      "hash": "a7bffdb75595354e0ec46d777ec61c0b05c941eea3d6cab5c2ef93ee99790b03",
       "module": "core",
       "kind": "distribution"
     },
@@ -606,7 +630,7 @@
     },
     {
       "path": ".geki/distribution/package.json",
-      "hash": "da18b4035e3c3db2ebe884b31656e837df70831256ea8632dc9f8595e22eab1b",
+      "hash": "696a42f194fa008bfb943ab2c1768a1c32f85cbe6bef9dd70d3fef466115b144",
       "module": "core",
       "kind": "distribution"
     },
@@ -641,62 +665,116 @@
       "kind": "distribution"
     },
     {
+      "path": ".geki/distribution/runtime/architecture-check.mjs",
+      "hash": "16803f9b086258761ee741b800a1a57b1873ffe397e17d8caa650e4dcee449ee",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
       "path": ".geki/distribution/runtime/checkpoint.mjs",
-      "hash": "79d57bcdc501c38f30353ed4a24b08bdc24eb256dd171b5ef0e682eba46aa0bb",
+      "hash": "74b8a31fbdd0b59c27236ae6290ef495239be87dd83e8ac7f31ba01cb98bbd22",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/runtime/contract-compiler.mjs",
+      "hash": "c01166df5d34196d62a67b63260a5c5346bddcfb60bac73d625fcf69d4c06ce9",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/runtime/contracts.mjs",
-      "hash": "f2b221ecb7495075297a7da37ec6bcb59b59d53543587c7accc38b648dde1fcc",
+      "hash": "ce99379d52cc98254d17aa8eeb4a210868cedd1e0fca3927d31625edab7ec499",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/runtime/dashboard.mjs",
-      "hash": "468bb76e2fe0850b16ced3dbec29cb38e8752f88eb7ac45dad048e2fbc6eb4d1",
+      "hash": "de23bd49cdaa5481edfcd58bed55dd2a6f807113da3c81d285949197e55c3627",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/runtime/dependency-audit.mjs",
+      "hash": "fa64cf6311554d55fb0762e1c279eea1d04b369547cb6cf365e54ff6cdd7c80e",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/runtime/execution-preflight.mjs",
+      "hash": "7b9601744e4b9b36048f64719af3e9efaebf39767ed94d98168340de547caaa8",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/runtime/findings.mjs",
+      "hash": "5f9231a29d00473dc4acf318ff3d2a50b18ad7f3023285edb8cca5bd15339979",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/runtime/gate-input.mjs",
+      "hash": "995095216239c7080b93c2f051ca54f5c0945ff3e58485088fc052191e60260d",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/runtime/github.mjs",
-      "hash": "9cf99c31720fe1da95c38def14530a6163cd0ae8895428c10a631cca78d6bac6",
+      "hash": "a6b89f77a99ea88155b5c75bfb1d805f06bae9f9d13fc17c2e5d6ad216011063",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/runtime/planning.mjs",
+      "hash": "7bba9fb3e0f9291f8cdad0a288e3f67d52d7f0681a2b4d4edd58d53328d869f4",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/runtime/project-context.mjs",
+      "hash": "21f2e99e33974b7aa5f1337ee119f71278fd1f7076d27e206df454e3931301c0",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/runtime/review-packet.mjs",
-      "hash": "a0f477a18dc663096c1efd71dd9dabc4b6545cc657707b06199c27e731dd11c9",
+      "hash": "3878b4dc519ecea5670ab5e8bd8b7df83ec5bc26b3c9f940e79718c191a66d5e",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/runtime/run-gates.mjs",
-      "hash": "c93021f476956c25d8f04079f108325c0597317dfd9647d1d0d0473b7702395b",
+      "hash": "e24fd76ffb4decd81d53d63be1446eee05670a88edefcc12ddb81178d3d35bb6",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/runtime/runtime-version.json",
-      "hash": "aa5b2f0fa91c90d1af767d926fe547d68820982d64934b6245881d34f8693a42",
+      "hash": "52bd63965291b91e1b94ad786197eacab94cad2b1a614a5a1ea6826dfc649fbb",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/runtime/spec-review-packet.mjs",
-      "hash": "879a2d458a9b238d585c5cad1ab8f1be0b3f2b31b6940e78f5e82ef1c25207ba",
+      "hash": "c91afa49e10343500c9a6cfe9e8b52dfd46e3f54024fd07820b281e989e9af2b",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/runtime/spec-validator.mjs",
+      "hash": "7765d20bb7a58b949a4fbed327aad273a11ce93d874a27fd1362be85e5aeffbd",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/runtime/state.mjs",
-      "hash": "bc421f02bb12ca02cc943bf7e3b53a703ee480979105533717a3fcf32cc597a7",
+      "hash": "cf6d95351aac3b3ebe98f2fab203df8e695519cbf1df328b162e883a9e06ce56",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/src/architecture.mjs",
-      "hash": "d0cefaeb4a005050776972d9a9f5752297c70dd36ba1a9f7b58847dca797652f",
+      "hash": "715c962e20587127c9ddc1928f8d23c07413dab8ce921b9e6b466abb295d83cc",
       "module": "core",
       "kind": "distribution"
     },
@@ -714,7 +792,7 @@
     },
     {
       "path": ".geki/distribution/src/cli.mjs",
-      "hash": "b295fabb7a9c21af75f98ddf777a9f74db613c746c27cad774b05ac33521d2e9",
+      "hash": "8159008ec91de77368e1c496162c17e10d1a8f5e5b212d2070b19b418c23c79e",
       "module": "core",
       "kind": "distribution"
     },
@@ -726,7 +804,7 @@
     },
     {
       "path": ".geki/distribution/src/doctor.mjs",
-      "hash": "7cd1ab227701ccb7e902443372b45b15350d1313ac270c424b435443452dc743",
+      "hash": "231e9601d43ca653df02c7f7daa8d2e0f5501a71a72b435ef5a3c1753f13d126",
       "module": "core",
       "kind": "distribution"
     },
@@ -738,13 +816,13 @@
     },
     {
       "path": ".geki/distribution/src/installer.mjs",
-      "hash": "1af505a0c951b51d5b57163f89d9850fe1ac2c21b9b6d1db841b5ae44b4e80ce",
+      "hash": "28d43de29ef1e291ab537b2930ca4f4351c5be7de4f7a6cd3f0950deebbd4e21",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/src/paths.mjs",
-      "hash": "4ab803542749885adffc7b53127c62dd850a2b9f2e6e5833ef34a77a4e46a11f",
+      "hash": "4d5459687c6df5e6dbc277560b7205597d12b39afb2f6144ae47c455e77157c9",
       "module": "core",
       "kind": "distribution"
     },
@@ -756,7 +834,7 @@
     },
     {
       "path": ".geki/distribution/templates/adapters/antigravity-rule.md",
-      "hash": "af5285c637ee4593a037a24c4a52ded101299ca3ab72b6fccd81923da4a2017f",
+      "hash": "6f9def4520ed901726215d314b21ff57348d26dda9f0718ca97e51ae1e0aa53c",
       "module": "core",
       "kind": "distribution"
     },
@@ -792,25 +870,43 @@
     },
     {
       "path": ".geki/distribution/templates/project/config.json",
-      "hash": "fa6447db79e6a2e3550110938e793a85ba1cd9cbbf1d7906bb5c29f20a89fe98",
+      "hash": "9d3ef9508e9d132811bf821017d8cf068dd90b726649eb35a649620b554a53ae",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/templates/project/current-handoff.yaml",
-      "hash": "c3360025d42a8caa0b748d33906caeb04326b7a06c3a9af4cf0a2ed24c0d1ae0",
+      "hash": "bd42effab150751498d5c1fd3ca7f8244fee09051fc1cf4a3256a7519c741308",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/templates/project/current-run.json",
-      "hash": "9386f4a03106e31ac90eedc8beb27f600e5fea1f9c880e6a96b4664853cd05b0",
+      "hash": "b7ab188519b74f95733c9412dfb49d792360a198a219840a9a0dff4ebd26e82d",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/project/decisions.json",
+      "hash": "995ae6ea1953ff5f8fc2aa561dad9f43a86f7fb6cfc5b37d0e6f5481577c6dae",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/project/delivery-slice.json",
+      "hash": "5ba2020a10fb680e254f2bdbf96f835f57f0408787033f02819f95a356aa7ba3",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/templates/project/epic-contract.json",
       "hash": "389a19551e9587cd32eaf6419793018a67915a914c6a9b95b22221a929a1b62b",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/project/finding-registry.json",
+      "hash": "fe6516b38aed7403416a337f403713aa4635c04eef01c0335f9eaa4792ae998e",
       "module": "core",
       "kind": "distribution"
     },
@@ -822,7 +918,13 @@
     },
     {
       "path": ".geki/distribution/templates/project/implementation-review.json",
-      "hash": "e6c080472ab95800fdaf2de43fbc48a8a7d368fc71d5ab3f887b529e58c4331a",
+      "hash": "a958613c7f3465a7a80ebdb0636f5e0dd4226a6bea37884cbd0c6080cca75a96",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/project/planning.json",
+      "hash": "4cfe7d2a559c44cd83561552d24d6338a2231e730db067575beaddbda5afcacb",
       "module": "core",
       "kind": "distribution"
     },
@@ -834,13 +936,19 @@
     },
     {
       "path": ".geki/distribution/templates/project/spec-finding.json",
-      "hash": "3298c0190d851665ef3c0ba840ecdf0d9cd4ce17afc385367b28bf9dfe408f96",
+      "hash": "03ca5224910ed4874d279b94a470fbd165506c97cc3081cc62ea58c0c3527a91",
       "module": "core",
       "kind": "distribution"
     },
     {
       "path": ".geki/distribution/templates/project/story-contract.yaml",
-      "hash": "40cb7259c5179de11be1a25c5daad6ff7722e89c452b008d144855bdacd2cbae",
+      "hash": "1e3d569a8eec8f7ef6a7fae22d2e0bbf1c5d6e2aeee7dbfaab6f73602a35a485",
+      "module": "core",
+      "kind": "distribution"
+    },
+    {
+      "path": ".geki/distribution/templates/project/toolchain-policy.json",
+      "hash": "53a5c0ab4cab09a85fe4b09aa67bccb7215c00f7cf01b0fb1c5f59894e5f8a69",
       "module": "core",
       "kind": "distribution"
     },
@@ -857,6 +965,12 @@
       "kind": "distribution"
     },
     {
+      "path": ".geki/findings/registry.json",
+      "hash": "fe6516b38aed7403416a337f403713aa4635c04eef01c0335f9eaa4792ae998e",
+      "module": "core",
+      "kind": "finding-registry"
+    },
+    {
       "path": ".geki/gates.json",
       "hash": "152d9a2ed4d804649c3fc05de9f4bce29501c5236d7f11891df1daa95e03dadc",
       "module": "core",
@@ -870,75 +984,153 @@
     },
     {
       "path": ".geki/lock.json",
-      "hash": "a9b72420192a3ac05fc824f81ab70a51ee925bc12cadd61865bdd6aa3b16d1e7",
+      "hash": "f8faf4f18a864b04499d7fe1037ccc372322dd2e6477436626832585b9e893ba",
       "module": "core",
       "kind": "lock"
     },
     {
+      "path": ".geki/planning/decisions.json",
+      "hash": "995ae6ea1953ff5f8fc2aa561dad9f43a86f7fb6cfc5b37d0e6f5481577c6dae",
+      "module": "core",
+      "kind": "decisions"
+    },
+    {
+      "path": ".geki/planning/delivery-slice.json",
+      "hash": "5ba2020a10fb680e254f2bdbf96f835f57f0408787033f02819f95a356aa7ba3",
+      "module": "core",
+      "kind": "delivery-slice"
+    },
+    {
+      "path": ".geki/runtime/architecture-check.mjs",
+      "hash": "16803f9b086258761ee741b800a1a57b1873ffe397e17d8caa650e4dcee449ee",
+      "module": "core",
+      "kind": "runtime"
+    },
+    {
       "path": ".geki/runtime/checkpoint.mjs",
-      "hash": "79d57bcdc501c38f30353ed4a24b08bdc24eb256dd171b5ef0e682eba46aa0bb",
+      "hash": "74b8a31fbdd0b59c27236ae6290ef495239be87dd83e8ac7f31ba01cb98bbd22",
+      "module": "core",
+      "kind": "runtime"
+    },
+    {
+      "path": ".geki/runtime/contract-compiler.mjs",
+      "hash": "c01166df5d34196d62a67b63260a5c5346bddcfb60bac73d625fcf69d4c06ce9",
       "module": "core",
       "kind": "runtime"
     },
     {
       "path": ".geki/runtime/contracts.mjs",
-      "hash": "f2b221ecb7495075297a7da37ec6bcb59b59d53543587c7accc38b648dde1fcc",
+      "hash": "ce99379d52cc98254d17aa8eeb4a210868cedd1e0fca3927d31625edab7ec499",
       "module": "core",
       "kind": "runtime"
     },
     {
       "path": ".geki/runtime/dashboard.mjs",
-      "hash": "468bb76e2fe0850b16ced3dbec29cb38e8752f88eb7ac45dad048e2fbc6eb4d1",
+      "hash": "de23bd49cdaa5481edfcd58bed55dd2a6f807113da3c81d285949197e55c3627",
+      "module": "core",
+      "kind": "runtime"
+    },
+    {
+      "path": ".geki/runtime/dependency-audit.mjs",
+      "hash": "fa64cf6311554d55fb0762e1c279eea1d04b369547cb6cf365e54ff6cdd7c80e",
+      "module": "core",
+      "kind": "runtime"
+    },
+    {
+      "path": ".geki/runtime/execution-preflight.mjs",
+      "hash": "7b9601744e4b9b36048f64719af3e9efaebf39767ed94d98168340de547caaa8",
+      "module": "core",
+      "kind": "runtime"
+    },
+    {
+      "path": ".geki/runtime/findings.mjs",
+      "hash": "5f9231a29d00473dc4acf318ff3d2a50b18ad7f3023285edb8cca5bd15339979",
+      "module": "core",
+      "kind": "runtime"
+    },
+    {
+      "path": ".geki/runtime/gate-input.mjs",
+      "hash": "995095216239c7080b93c2f051ca54f5c0945ff3e58485088fc052191e60260d",
       "module": "core",
       "kind": "runtime"
     },
     {
       "path": ".geki/runtime/github.mjs",
-      "hash": "9cf99c31720fe1da95c38def14530a6163cd0ae8895428c10a631cca78d6bac6",
+      "hash": "a6b89f77a99ea88155b5c75bfb1d805f06bae9f9d13fc17c2e5d6ad216011063",
+      "module": "core",
+      "kind": "runtime"
+    },
+    {
+      "path": ".geki/runtime/planning.mjs",
+      "hash": "7bba9fb3e0f9291f8cdad0a288e3f67d52d7f0681a2b4d4edd58d53328d869f4",
+      "module": "core",
+      "kind": "runtime"
+    },
+    {
+      "path": ".geki/runtime/project-context.mjs",
+      "hash": "21f2e99e33974b7aa5f1337ee119f71278fd1f7076d27e206df454e3931301c0",
       "module": "core",
       "kind": "runtime"
     },
     {
       "path": ".geki/runtime/review-packet.mjs",
-      "hash": "a0f477a18dc663096c1efd71dd9dabc4b6545cc657707b06199c27e731dd11c9",
+      "hash": "3878b4dc519ecea5670ab5e8bd8b7df83ec5bc26b3c9f940e79718c191a66d5e",
       "module": "core",
       "kind": "runtime"
     },
     {
       "path": ".geki/runtime/run-gates.mjs",
-      "hash": "c93021f476956c25d8f04079f108325c0597317dfd9647d1d0d0473b7702395b",
+      "hash": "e24fd76ffb4decd81d53d63be1446eee05670a88edefcc12ddb81178d3d35bb6",
       "module": "core",
       "kind": "runtime"
     },
     {
       "path": ".geki/runtime/runtime-version.json",
-      "hash": "aa5b2f0fa91c90d1af767d926fe547d68820982d64934b6245881d34f8693a42",
+      "hash": "52bd63965291b91e1b94ad786197eacab94cad2b1a614a5a1ea6826dfc649fbb",
       "module": "core",
       "kind": "runtime"
     },
     {
       "path": ".geki/runtime/spec-review-packet.mjs",
-      "hash": "879a2d458a9b238d585c5cad1ab8f1be0b3f2b31b6940e78f5e82ef1c25207ba",
+      "hash": "c91afa49e10343500c9a6cfe9e8b52dfd46e3f54024fd07820b281e989e9af2b",
+      "module": "core",
+      "kind": "runtime"
+    },
+    {
+      "path": ".geki/runtime/spec-validator.mjs",
+      "hash": "7765d20bb7a58b949a4fbed327aad273a11ce93d874a27fd1362be85e5aeffbd",
       "module": "core",
       "kind": "runtime"
     },
     {
       "path": ".geki/runtime/state.mjs",
-      "hash": "bc421f02bb12ca02cc943bf7e3b53a703ee480979105533717a3fcf32cc597a7",
+      "hash": "cf6d95351aac3b3ebe98f2fab203df8e695519cbf1df328b162e883a9e06ce56",
       "module": "core",
       "kind": "runtime"
     },
     {
       "path": ".geki/state/current-run.json",
-      "hash": "3b8ba31bf7b2a24dfc59333afd56609301ecfe75f021430a9b8f1947d5899485",
+      "hash": "41f3fdd6354089ff1a7d602ab14f4f6d3e2aafcc1c9f06994f198007a4920beb",
       "module": "core",
       "kind": "state"
     },
     {
       "path": ".geki/state/events.jsonl",
-      "hash": "f7e333b30bcc3c9b638681887598208d22857cb26319369617ea3cd076eeeb5f",
+      "hash": "cb2fe04cb6fa2cf7b0f2bf72189dab9b69e5d5d49379a250d611d3d4376d0920",
       "module": "core",
       "kind": "events"
+    },
+    {
+      "path": ".geki/state/planning.json",
+      "hash": "c6c4312a8630cf891195611cbbc1df6c5a3c1ba5f150cecda0509c9a306453b7",
+      "module": "core",
+      "kind": "planning-state"
+    },
+    {
+      "path": ".geki/toolchain-policy.json",
+      "hash": "53a5c0ab4cab09a85fe4b09aa67bccb7215c00f7cf01b0fb1c5f59894e5f8a69",
+      "module": "core",
+      "kind": "config"
     },
     {
       "path": ".github/workflows/geki-quality.yml",
@@ -948,10 +1140,10 @@
     },
     {
       "path": "AGENTS.md",
-      "hash": "1dec450b14f3de6b165ee273ba7793aa48536dce2cf1f36b0a91fedc6b7939fc",
+      "hash": "013b3a2ad12cead73748748dfec000f3bbde773aa945bd9214d06f084497669a",
       "module": "core",
       "kind": "shared"
     }
   ],
-  "lastSnapshot": ".geki/backups/2026-07-26T16-28-55-093Z/snapshot.json"
+  "lastSnapshot": ".geki/backups/2026-07-27T05-08-58-336Z/snapshot.json"
 }

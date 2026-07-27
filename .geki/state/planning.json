@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "phase": "planning",
+  "stage": "discovery",
+  "status": "active",
+  "profile": {
+    "id": "course-demo",
+    "rationale": null,
+    "deadlineDays": null,
+    "teamSize": null,
+    "selectedAt": "2026-07-27T08:50:44.572Z"
+  },
+  "policy": {
+    "documentMode": "unified",
+    "uxMode": "unified",
+    "reviewMaxRounds": 2,
+    "storyContractBatchSize": 3,
+    "recommendedCurrentStories": 12,
+    "productionHardeningRequired": false
+  },
+  "artifacts": {},
+  "reviewCheckpoints": {},
+  "pendingDecisions": [],
+  "nextAction": "Continue batched discovery under the confirmed delivery profile.",
+  "updatedAt": "2026-07-27T08:50:44.572Z"
+}

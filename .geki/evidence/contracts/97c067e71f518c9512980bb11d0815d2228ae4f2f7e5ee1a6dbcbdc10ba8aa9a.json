@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "kind": "contract-compilation",
+  "mode": "execution",
+  "createdAt": "2026-07-27T08:47:40.619Z",
+  "scope": {
+    "stories": [
+      "S01.1",
+      "S01.2",
+      "S01.3",
+      "S01.4",
+      "S01.5",
+      "S01.6",
+      "S01.7",
+      "S01.8",
+      "S01.9"
+    ]
+  },
+  "inputHash": "97c067e71f518c9512980bb11d0815d2228ae4f2f7e5ee1a6dbcbdc10ba8aa9a",
+  "outcome": "failed",
+  "errors": [
+    ".geki/spec/stories/S01.1.yaml: missing required key goal",
+    ".geki/spec/stories/S01.1.yaml: missing required key requirementIds",
+    ".geki/spec/stories/S01.1.yaml: missing required key ownedSchemas",
+    ".geki/spec/stories/S01.1.yaml: missing required key parallelSafe",
+    ".geki/spec/stories/S01.1.yaml: missing required key evidenceRequirements",
+    ".geki/spec/stories/S01.1.yaml: missing required key producesGates",
+    ".geki/spec/stories/S01.1.yaml: missing required key sourceArtifacts",
+    ".geki/spec/stories/S01.1.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/next.config.*)",
+    ".geki/spec/stories/S01.1.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/app/(public)/**)",
+    ".geki/spec/stories/S01.1.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/app/(app)/layout.*)",
+    ".geki/spec/stories/S01.1.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/ui/foundation/**)",
+    ".geki/spec/stories/S01.1.yaml: wildcard is forbidden in dependency/ownership fields (.github/workflows/**)",
+    ".geki/spec/stories/S01.1.yaml: wildcard is forbidden in dependency/ownership fields (tests/architecture/client-secret-scan.*)",
+    ".geki/spec/stories/S01.1.yaml: approved Story needs goal",
+    ".geki/spec/stories/S01.1.yaml: approved Story needs evidenceRequirements",
+    ".geki/spec/stories/S01.1.yaml: approved Story needs sourceArtifacts",
+    ".geki/spec/stories/S01.2.yaml: missing required key goal",
+    ".geki/spec/stories/S01.2.yaml: missing required key requirementIds",
+    ".geki/spec/stories/S01.2.yaml: missing required key ownedSchemas",
+    ".geki/spec/stories/S01.2.yaml: missing required key parallelSafe",
+    ".geki/spec/stories/S01.2.yaml: missing required key evidenceRequirements",
+    ".geki/spec/stories/S01.2.yaml: missing required key producesGates",
+    ".geki/spec/stories/S01.2.yaml: missing required key sourceArtifacts",
+    ".geki/spec/stories/S01.2.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/modules/identity/application/s01_2/**)",
+    ".geki/spec/stories/S01.2.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/modules/identity/infrastructure/s01_2/**)",
+    ".geki/spec/stories/S01.2.yaml: wildcard is forbidden in dependency/ownership fields (supabase/migrations/*_s01_2_*.sql)",
+    ".geki/spec/stories/S01.2.yaml: approved Story needs goal",
+    ".geki/spec/stories/S01.2.yaml: approved Story needs evidenceRequirements",
+    ".geki/spec/stories/S01.2.yaml: approved Story needs sourceArtifacts",
+    ".geki/spec/stories/S01.3.yaml: missing required key goal",
+    ".geki/spec/stories/S01.3.yaml: missing required key requirementIds",
+    ".geki/spec/stories/S01.3.yaml: missing required key ownedSchemas",
+    ".geki/spec/stories/S01.3.yaml: missing required key parallelSafe",
+    ".geki/spec/stories/S01.3.yaml: missing required key evidenceRequirements",
+    ".geki/spec/stories/S01.3.yaml: missing required key producesGates",
+    ".geki/spec/stories/S01.3.yaml: missing required key sourceArtifacts",
+    ".geki/spec/stories/S01.3.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/modules/identity/application/s01_3/**)",
+    ".geki/spec/stories/S01.3.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/modules/identity/infrastructure/s01_3/**)",
+    ".geki/spec/stories/S01.3.yaml: wildcard is forbidden in dependency/ownership fields (supabase/migrations/*_s01_3_*.sql)",
+    ".geki/spec/stories/S01.3.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/app/(app)/s01_3/**)",
+    ".geki/spec/stories/S01.3.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/ui/story-s01_3/**)",
+    ".geki/spec/stories/S01.3.yaml: approved Story needs goal",
+    ".geki/spec/stories/S01.3.yaml: approved Story needs evidenceRequirements",
+    ".geki/spec/stories/S01.3.yaml: approved Story needs sourceArtifacts",
+    ".geki/spec/stories/S01.4.yaml: missing required key goal",
+    ".geki/spec/stories/S01.4.yaml: missing required key requirementIds",
+    ".geki/spec/stories/S01.4.yaml: missing required key ownedSchemas",
+    ".geki/spec/stories/S01.4.yaml: missing required key parallelSafe",
+    ".geki/spec/stories/S01.4.yaml: missing required key evidenceRequirements",
+    ".geki/spec/stories/S01.4.yaml: missing required key producesGates",
+    ".geki/spec/stories/S01.4.yaml: missing required key sourceArtifacts",
+    ".geki/spec/stories/S01.4.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/modules/identity/application/s01_4/**)",
+    ".geki/spec/stories/S01.4.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/modules/identity/infrastructure/s01_4/**)",
+    ".geki/spec/stories/S01.4.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/app/(app)/s01_4/**)",
+    ".geki/spec/stories/S01.4.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/ui/story-s01_4/**)",
+    ".geki/spec/stories/S01.4.yaml: approved Story needs goal",
+    ".geki/spec/stories/S01.4.yaml: approved Story needs evidenceRequirements",
+    ".geki/spec/stories/S01.4.yaml: approved Story needs sourceArtifacts",
+    ".geki/spec/stories/S01.5.yaml: missing required key goal",
+    ".geki/spec/stories/S01.5.yaml: missing required key requirementIds",
+    ".geki/spec/stories/S01.5.yaml: missing required key ownedSchemas",
+    ".geki/spec/stories/S01.5.yaml: missing required key parallelSafe",
+    ".geki/spec/stories/S01.5.yaml: missing required key evidenceRequirements",
+    ".geki/spec/stories/S01.5.yaml: missing required key producesGates",
+    ".geki/spec/stories/S01.5.yaml: missing required key sourceArtifacts",
+    ".geki/spec/stories/S01.5.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/modules/identity/application/s01_5/**)",
+    ".geki/spec/stories/S01.5.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/modules/identity/infrastructure/s01_5/**)",
+    ".geki/spec/stories/S01.5.yaml: wildcard is forbidden in dependency/ownership fields (supabase/migrations/*_s01_5_*.sql)",
+    ".geki/spec/stories/S01.5.yaml: approved Story needs goal",
+    ".geki/spec/stories/S01.5.yaml: approved Story needs evidenceRequirements",
+    ".geki/spec/stories/S01.5.yaml: approved Story needs sourceArtifacts",
+    ".geki/spec/stories/S01.6.yaml: missing required key goal",
+    ".geki/spec/stories/S01.6.yaml: missing required key requirementIds",
+    ".geki/spec/stories/S01.6.yaml: missing required key ownedSchemas",
+    ".geki/spec/stories/S01.6.yaml: missing required key parallelSafe",
+    ".geki/spec/stories/S01.6.yaml: missing required key evidenceRequirements",
+    ".geki/spec/stories/S01.6.yaml: missing required key producesGates",
+    ".geki/spec/stories/S01.6.yaml: missing required key sourceArtifacts",
+    ".geki/spec/stories/S01.6.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/modules/identity/application/s01_6/**)",
+    ".geki/spec/stories/S01.6.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/modules/identity/infrastructure/s01_6/**)",
+    ".geki/spec/stories/S01.6.yaml: wildcard is forbidden in dependency/ownership fields (supabase/migrations/*_s01_6_*.sql)",
+    ".geki/spec/stories/S01.6.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/app/(app)/s01_6/**)",
+    ".geki/spec/stories/S01.6.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/ui/story-s01_6/**)",
+    ".geki/spec/stories/S01.6.yaml: approved Story needs goal",
+    ".geki/spec/stories/S01.6.yaml: approved Story needs evidenceRequirements",
+    ".geki/spec/stories/S01.6.yaml: approved Story needs sourceArtifacts",
+    ".geki/spec/stories/S01.7.yaml: missing required key goal",
+    ".geki/spec/stories/S01.7.yaml: missing required key requirementIds",
+    ".geki/spec/stories/S01.7.yaml: missing required key ownedSchemas",
+    ".geki/spec/stories/S01.7.yaml: missing required key parallelSafe",
+    ".geki/spec/stories/S01.7.yaml: missing required key evidenceRequirements",
+    ".geki/spec/stories/S01.7.yaml: missing required key producesGates",
+    ".geki/spec/stories/S01.7.yaml: missing required key sourceArtifacts",
+    ".geki/spec/stories/S01.7.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/modules/identity/application/s01_7/**)",
+    ".geki/spec/stories/S01.7.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/modules/identity/infrastructure/s01_7/**)",
+    ".geki/spec/stories/S01.7.yaml: wildcard is forbidden in dependency/ownership fields (supabase/migrations/*_s01_7_*.sql)",
+    ".geki/spec/stories/S01.7.yaml: approved Story needs goal",
+    ".geki/spec/stories/S01.7.yaml: approved Story needs evidenceRequirements",
+    ".geki/spec/stories/S01.7.yaml: approved Story needs sourceArtifacts",
+    ".geki/spec/stories/S01.8.yaml: missing required key goal",
+    ".geki/spec/stories/S01.8.yaml: missing required key requirementIds",
+    ".geki/spec/stories/S01.8.yaml: missing required key ownedSchemas",
+    ".geki/spec/stories/S01.8.yaml: missing required key parallelSafe",
+    ".geki/spec/stories/S01.8.yaml: missing required key evidenceRequirements",
+    ".geki/spec/stories/S01.8.yaml: missing required key producesGates",
+    ".geki/spec/stories/S01.8.yaml: missing required key sourceArtifacts",
+    ".geki/spec/stories/S01.8.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/modules/identity/application/s01_8/**)",
+    ".geki/spec/stories/S01.8.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/modules/identity/infrastructure/s01_8/**)",
+    ".geki/spec/stories/S01.8.yaml: wildcard is forbidden in dependency/ownership fields (supabase/migrations/*_s01_8_*.sql)",
+    ".geki/spec/stories/S01.8.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/app/(app)/s01_8/**)",
+    ".geki/spec/stories/S01.8.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/ui/story-s01_8/**)",
+    ".geki/spec/stories/S01.8.yaml: approved Story needs goal",
+    ".geki/spec/stories/S01.8.yaml: approved Story needs evidenceRequirements",
+    ".geki/spec/stories/S01.8.yaml: approved Story needs sourceArtifacts",
+    ".geki/spec/stories/S01.9.yaml: missing required key goal",
+    ".geki/spec/stories/S01.9.yaml: missing required key requirementIds",
+    ".geki/spec/stories/S01.9.yaml: missing required key ownedSchemas",
+    ".geki/spec/stories/S01.9.yaml: missing required key parallelSafe",
+    ".geki/spec/stories/S01.9.yaml: missing required key evidenceRequirements",
+    ".geki/spec/stories/S01.9.yaml: missing required key producesGates",
+    ".geki/spec/stories/S01.9.yaml: missing required key sourceArtifacts",
+    ".geki/spec/stories/S01.9.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/modules/identity/application/s01_9/**)",
+    ".geki/spec/stories/S01.9.yaml: wildcard is forbidden in dependency/ownership fields (apps/web/src/modules/identity/infrastructure/s01_9/**)",
+    ".geki/spec/stories/S01.9.yaml: wildcard is forbidden in dependency/ownership fields (supabase/migrations/*_s01_9_*.sql)",
+    ".geki/spec/stories/S01.9.yaml: approved Story needs goal",
+    ".geki/spec/stories/S01.9.yaml: approved Story needs evidenceRequirements",
+    ".geki/spec/stories/S01.9.yaml: approved Story needs sourceArtifacts",
+    "Story S01.1: evidenceRequirements is required",
+    "Story S01.2: evidenceRequirements is required",
+    "Story S01.3: evidenceRequirements is required",
+    "Story S01.4: evidenceRequirements is required",
+    "Story S01.5: evidenceRequirements is required",
+    "Story S01.6: evidenceRequirements is required",
+    "Story S01.7: evidenceRequirements is required",
+    "Story S01.8: evidenceRequirements is required",
+    "Story S01.9: evidenceRequirements is required"
+  ],
+  "compiled": [
+    {
+      "id": "S01.1",
+      "epicId": "E01",
+      "dependencies": []
+    },
+    {
+      "id": "S01.2",
+      "epicId": "E01",
+      "dependencies": [
+        "S01.1"
+      ]
+    },
+    {
+      "id": "S01.3",
+      "epicId": "E01",
+      "dependencies": [
+        "S01.2"
+      ]
+    },
+    {
+      "id": "S01.4",
+      "epicId": "E01",
+      "dependencies": [
+        "S01.2",
+        "S01.3"
+      ]
+    },
+    {
+      "id": "S01.5",
+      "epicId": "E01",
+      "dependencies": [
+        "S01.3",
+        "S01.4"
+      ]
+    },
+    {
+      "id": "S01.6",
+      "epicId": "E01",
+      "dependencies": [
+        "S01.4",
+        "S01.5"
+      ]
+    },
+    {
+      "id": "S01.7",
+      "epicId": "E01",
+      "dependencies": [
+        "S01.2"
+      ]
+    },
+    {
+      "id": "S01.8",
+      "epicId": "E01",
+      "dependencies": [
+        "S01.2",
+        "S01.7"
+      ]
+    },
+    {
+      "id": "S01.9",
+      "epicId": "E01",
+      "dependencies": [
+        "S01.7",
+        "S01.8"
+      ]
+    }
+  ]
+}

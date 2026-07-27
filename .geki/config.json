@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "gekiVersion": "0.1.1",
+  "gekiVersion": "0.3.0",
   "tools": [
     "codex"
   ],
@@ -42,5 +42,11 @@
     "github-ci",
     "database-postgres",
     "frontend"
-  ]
+  ],
+  "planning": {
+    "requireProfileConfirmation": true,
+    "adaptiveArtifacts": true,
+    "justInTimeStoryContracts": true,
+    "reviewMaxRounds": 2
+  }
 }

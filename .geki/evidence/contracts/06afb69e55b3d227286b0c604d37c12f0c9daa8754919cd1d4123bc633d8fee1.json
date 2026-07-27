@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "kind": "contract-compilation",
+  "mode": "review",
+  "createdAt": "2026-07-27T08:52:30.370Z",
+  "scope": {
+    "stories": [
+      "S01.1",
+      "S01.2",
+      "S01.3"
+    ]
+  },
+  "inputHash": "06afb69e55b3d227286b0c604d37c12f0c9daa8754919cd1d4123bc633d8fee1",
+  "outcome": "failed",
+  "errors": [
+    ".geki/spec/stories/S01.1.yaml: wildcard is forbidden in dependency/ownership fields (.github/workflows/**)",
+    ".geki/spec/stories/S01.1.yaml: wildcard is forbidden in dependency/ownership fields (tests/architecture/client-secret-scan.*)"
+  ],
+  "compiled": [
+    {
+      "id": "S01.1",
+      "epicId": "E01",
+      "dependencies": []
+    },
+    {
+      "id": "S01.2",
+      "epicId": "E01",
+      "dependencies": [
+        "S01.1"
+      ]
+    },
+    {
+      "id": "S01.3",
+      "epicId": "E01",
+      "dependencies": [
+        "S01.2"
+      ]
+    }
+  ]
+}

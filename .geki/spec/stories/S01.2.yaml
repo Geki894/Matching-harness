@@ -3,6 +3,16 @@ id: "S01.2"
 epicId: "E01"
 title: "Identity schema, opaque app sessions và protected RPC boundary"
 status: approved
+goal: "Create identity schema, opaque application sessions, and an authorized RPC boundary."
+requirementIds: ["FR-AUTH-04", "FR-AUTH-05", "FR-AUTH-06", "FR-AUTH-07", "FR-AUTH-08"]
+ownedSchemas: ["accounts", "app_sessions", "role_assignments", "active_contexts", "authority_epochs"]
+parallelSafe: false
+evidenceRequirements: ["invariant.s01_2.ac1.v1", "invariant.s01_2.ac2.v1", "invariant.s01_2.ac3.v1", "invariant.s01_2.ac4.v1"]
+producesGates: []
+sourceArtifacts:
+  - "_bmad-output/product-brief.md#5914de30db7399972178a74c86f9ef2f1707be45627d16f8081c49e29a9ca15d"
+  - "_bmad-output/prd.md#86e3bd64a2b97fcf698a21c41c809245220d35afd91e61ec47db83813b07ebe5"
+  - "_bmad-output/architecture.md#1122cd1a4908a97738a2ef6b18524b3b5874a114b6c3e29769495bc0249ba75d"
 specRevision: "e373d721175f1799c377f1b3e94657bc55edfd3714d3986c8e37d2a14e24fae3"
 architectureRevision: "1122cd1a4908a97738a2ef6b18524b3b5874a114b6c3e29769495bc0249ba75d"
 dependencies:
@@ -44,9 +54,9 @@ affectedSurfaces:
   - "apps/web/src/ui"
   - "supabase"
 ownedPaths:
-  - "apps/web/src/modules/identity/application/s01_2/**"
-  - "apps/web/src/modules/identity/infrastructure/s01_2/**"
-  - "supabase/migrations/*_s01_2_*.sql"
+  - "apps/web/src/modules/identity/application/s01_2/session-service.ts"
+  - "apps/web/src/modules/identity/infrastructure/s01_2/session-repository.ts"
+  - "supabase/migrations/202607270001_s01_2_identity.sql"
   - "supabase/tests/s01_2.sql"
 allowedReadPaths:
   - "apps/web/app/**"
@@ -75,6 +85,8 @@ apiContracts:
   - "invariant.s01_2.ac3.v1"
   - "invariant.s01_2.ac4.v1"
 evidenceContracts: []
+migrationRequired: true
+migrationPredecessor: "S01.1"
 dataChanges:
   - "Chỉ thay đổi state/projection được acceptance của S01.2 mô tả."
 uiStates: []

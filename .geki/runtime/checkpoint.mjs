@@ -2,10 +2,13 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { controlPath, resolveProjectContext } from "./project-context.mjs";
 
-const root = process.cwd();
-const stateFile = path.join(root, ".geki", "state", "current-run.json");
-const handoffFile = path.join(root, ".geki", "handoff", "current.yaml");
+const context = resolveProjectContext();
+const root = context.workspaceRoot;
+const stateFile = controlPath(context, "state", "current-run.json");
+const planningFile = controlPath(context, "state", "planning.json");
+const handoffFile = controlPath(context, "handoff", "current.yaml");
 const args = process.argv.slice(2);
 const flag = (name, fallback = undefined) => {
   const index = args.indexOf(`--${name}`);
@@ -14,6 +17,8 @@ const flag = (name, fallback = undefined) => {
 };
 
 const state = JSON.parse(await fs.readFile(stateFile, "utf8"));
+let planning = {};
+try { planning = JSON.parse(await fs.readFile(planningFile, "utf8")); } catch {}
 const git = (...gitArgs) => execFileSync("git", gitArgs, { cwd: root, encoding: "utf8" }).trim();
 const branch = git("branch", "--show-current");
 let commit = git("rev-parse", "HEAD");
@@ -31,9 +36,13 @@ const shouldCommit = Boolean(flag("commit", false));
 const content = `schema_version: 1
 status: ${yamlString(state.status)}
 phase: ${yamlString(state.phase)}
+planning_profile: ${yamlString(planning.profile?.id || null)}
+planning_stage: ${yamlString(planning.stage || null)}
 epic: ${yamlString(state.currentEpic)}
 story: ${yamlString(state.currentStory)}
 branch: ${yamlString(branch)}
+workspace: ${yamlString(root)}
+control_root: ${yamlString(context.controlRoot)}
 checkpoint_commit: ${yamlString(shouldCommit ? "SELF" : commit)}
 last_agent: ${yamlString(flag("agent", "unknown"))}
 completed:
