@@ -18,13 +18,15 @@ insert into public.role_assignments(id,account_id,role,context_key) values ('000
 commit;
 
 begin;
-select plan(25);
+select plan(26);
 select is(public.issue_course_otp('otp-fixture@example.test', repeat('a',64), repeat('z',64)), 'RESERVATION_DENIED', 'direct provider bypass is denied');
 select is((select count(*) from public.auth_otp_audit where email='otp-fixture@example.test' and event_type='OTP_ISSUED'), 0::bigint, 'bypass sends zero OTP');
 select ok(public.reserve_course_otp('otp-fixture@example.test', repeat('1',64)) is not null, 'creates signed reservation');
 select is(public.issue_course_otp('otp-fixture@example.test', repeat('a',64), repeat('1',64)), 'ISSUED', 'issues OTP through reservation');
 select is(public.issue_course_otp('otp-fixture@example.test', repeat('b',64), repeat('1',64)), 'RESERVATION_DENIED', 'reservation is single use');
 select ok(public.reserve_course_otp('otp-fixture@example.test', repeat('2',64)) is not null, 'creates replacement reservation');
+select is(public.issue_course_otp('otp-fixture@example.test', repeat('b',64), repeat('2',64)), 'RESEND_TOO_SOON', 'resend is throttled for at least 60 seconds');
+update public.auth_pending_flows set created_at=clock_timestamp() - interval '61 seconds' where email='otp-fixture@example.test';
 select is(public.issue_course_otp('otp-fixture@example.test', repeat('b',64), repeat('2',64)), 'ISSUED', 'new OTP invalidates prior flow');
 select is((public.verify_course_otp('otp-fixture@example.test', repeat('a',64), repeat('3',64))->>'outcome'), 'EXPIRED_OR_INVALID', 'old OTP cannot verify');
 select is((public.verify_course_otp('otp-fixture@example.test', repeat('b',64), repeat('3',64))->>'outcome'), 'VERIFIED', 'new OTP verifies once');
@@ -42,6 +44,7 @@ select is((public.create_ordinary_session_from_proof((select id from public.veri
 select is((public.create_ordinary_session_from_proof((select id from public.verified_login_proofs where email='session-fixture@example.test'), repeat('d',64), '00000000-0000-0000-0000-000000000604', repeat('e',64))->>'outcome'), 'FORBIDDEN', 'verified proof cannot issue a session for another account');
 select is((public.create_ordinary_session_from_proof((select id from public.verified_login_proofs where email='session-fixture@example.test'), repeat('d',64), '00000000-0000-0000-0000-000000000601', repeat('e',64))->>'outcome'), 'AUTHORIZED', 'verified proof issues one opaque session for its own role');
 select is((public.create_ordinary_session_from_proof((select id from public.verified_login_proofs where email='session-fixture@example.test'), repeat('d',64), '00000000-0000-0000-0000-000000000601', repeat('f',64))->>'outcome'), 'FORBIDDEN', 'verified proof cannot issue a second session');
+update public.auth_pending_flows set created_at=clock_timestamp() - interval '61 seconds' where email='session-fixture@example.test';
 select ok(public.reserve_course_otp('session-fixture@example.test', repeat('5',64)) is not null, 'expiry fixture receives reservation');
 select is(public.issue_course_otp('session-fixture@example.test', repeat('f',64), repeat('5',64)), 'ISSUED', 'expiry fixture OTP is issued');
 select is((public.verify_course_otp('session-fixture@example.test', repeat('f',64), repeat('6',64))->>'outcome'), 'VERIFIED', 'expiry fixture creates a verified proof');

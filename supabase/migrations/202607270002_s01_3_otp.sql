@@ -54,6 +54,9 @@ begin
   end if;
   select count(*) into v_count from public.auth_pending_flows where email=lower(trim(p_email)) and created_at >= clock_timestamp() - interval '60 minutes';
   if v_count >= 5 then return 'RATE_LIMITED'; end if;
+  if exists (select 1 from public.auth_pending_flows where email=lower(trim(p_email)) and created_at > clock_timestamp() - interval '60 seconds') then
+    return 'RESEND_TOO_SOON';
+  end if;
   update public.auth_mail_reservations set consumed_at=clock_timestamp() where nonce_hash=p_nonce_hash;
   update public.auth_pending_flows set invalidated_at=clock_timestamp() where email=lower(trim(p_email)) and consumed_at is null and invalidated_at is null;
   insert into public.auth_pending_flows(email,otp_hash) values(lower(trim(p_email)),p_otp_hash);

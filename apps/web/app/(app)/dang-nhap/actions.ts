@@ -79,10 +79,15 @@ export async function requestOtp(
             ? { demoCode: result.code }
             : {}),
         }
-      : {
-          status: "error",
-          message: "Bạn đã chạm quota OTP. Vui lòng thử lại sau.",
-        };
+      : result.outcome === "RESEND_TOO_SOON"
+        ? {
+            status: "error",
+            message: "Vui lòng chờ ít nhất 60 giây trước khi gửi lại mã OTP.",
+          }
+        : {
+            status: "error",
+            message: "Bạn đã chạm quota OTP. Vui lòng thử lại sau.",
+          };
   } catch {
     return {
       status: "error",
@@ -122,7 +127,10 @@ export async function verifyOtp(
         contexts,
       };
     }
-    if (contexts.length === 1) return issueContextSession(contexts[0].id);
+    if (contexts.length === 1) {
+      const session = await issueContextSession(contexts[0].id);
+      return { ...session, contexts };
+    }
     return {
       status: "verified",
       message: "Email đã được xác minh. Hãy chọn ngữ cảnh làm việc.",
