@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { randomBytes } from "node:crypto";
+import { redirect } from "next/navigation";
 import { verifyPrivilegedLogin } from "../../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
 
 export async function loginQuanTri(_: { message: string }, formData: FormData) {
@@ -10,8 +11,11 @@ export async function loginQuanTri(_: { message: string }, formData: FormData) {
     .toLowerCase();
   const password = String(formData.get("password") ?? "");
   const totp = String(formData.get("totp") ?? "");
-  if (!email || !password || !/^\d{6}$/.test(totp))
+
+  if (!email || !password || !/^\d{6}$/.test(totp)) {
     return { message: "Vui lòng nhập đủ email, mật khẩu và mã 6 chữ số." };
+  }
+
   try {
     const token = randomBytes(32).toString("base64url");
     const result = await verifyPrivilegedLogin({
@@ -20,10 +24,13 @@ export async function loginQuanTri(_: { message: string }, formData: FormData) {
       totp,
       token,
     });
-    if (result.outcome !== "AUTHORIZED")
+
+    if (result.outcome !== "AUTHORIZED") {
       return {
         message: "Thông tin quản trị không hợp lệ hoặc chưa được kích hoạt.",
       };
+    }
+
     (await cookies()).set("mentor_booking_admin_session", token, {
       httpOnly: true,
       sameSite: "lax",
@@ -31,8 +38,9 @@ export async function loginQuanTri(_: { message: string }, formData: FormData) {
       maxAge: 8 * 60 * 60,
       path: "/",
     });
-    return { message: "Đăng nhập quản trị thành công." };
   } catch {
     return { message: "Không thể xác thực quản trị ở thời điểm này." };
   }
+
+  redirect("/quan-tri");
 }

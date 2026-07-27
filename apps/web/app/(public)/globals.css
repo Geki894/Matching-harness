@@ -496,6 +496,141 @@ a {
   color: var(--warning-text);
 }
 
+.auth-shell,
+.admin-shell {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 48px 24px;
+  background:
+    radial-gradient(
+      circle at 12% 8%,
+      rgba(242, 111, 33, 0.14),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 86% 86%,
+      rgba(17, 75, 139, 0.14),
+      transparent 30%
+    ),
+    var(--canvas);
+}
+.auth-shell > .wordmark {
+  position: fixed;
+  top: 28px;
+  left: 5vw;
+}
+.otp-card,
+.admin-card {
+  width: min(100%, 520px);
+  padding: 38px;
+  border: 1px solid var(--line-200);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: 0 24px 60px rgba(17, 75, 139, 0.13);
+}
+.otp-card h1,
+.admin-card h1 {
+  margin: 0;
+  color: var(--blue-700);
+  font-size: 30px;
+  letter-spacing: -0.04em;
+}
+.otp-card > p:not(.section-kicker),
+.admin-card > p {
+  color: var(--ink-700);
+}
+.otp-card form,
+.admin-login-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 24px;
+}
+.otp-card label,
+.admin-login-form label {
+  display: grid;
+  gap: 7px;
+  color: var(--ink-700);
+  font-size: 14px;
+  font-weight: 720;
+}
+.otp-card input,
+.admin-login-form input {
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid var(--line-200);
+  border-radius: 10px;
+  color: var(--ink-950);
+  background: #fff;
+  font: inherit;
+}
+.otp-notice {
+  min-height: 24px;
+  margin: 18px 0 0;
+  color: var(--ink-700);
+}
+.link-button {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  color: var(--blue-link);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.admin-card {
+  width: min(100%, 680px);
+}
+.admin-session-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 28px 0 0;
+}
+.admin-session-summary div {
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--orange-50);
+}
+.admin-session-summary dt {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+.admin-session-summary dd {
+  margin: 5px 0 0;
+  color: var(--ink-950);
+  font-weight: 750;
+}
+.totp-secret,
+.recovery-code {
+  display: block;
+  overflow-wrap: anywhere;
+  margin: 20px 0;
+  padding: 14px;
+  border: 1px dashed color-mix(in srgb, var(--blue-link) 45%, white);
+  border-radius: 10px;
+  color: var(--blue-700);
+  background: #eff6ff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 760;
+  letter-spacing: 0.04em;
+}
+.activation-link {
+  margin-bottom: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.activation-link a {
+  color: var(--blue-link);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @media (max-width: 960px) {
   .site-header {
     grid-template-columns: 1fr auto;

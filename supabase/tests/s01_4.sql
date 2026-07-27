@@ -3,9 +3,17 @@ insert into public.accounts(id,auth_user_id,email) values('00000000-0000-0000-00
 insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-000000000701');
 insert into public.role_assignments(id,account_id,role,context_key) values('00000000-0000-0000-0000-000000000703','00000000-0000-0000-0000-000000000701','QUAN_TRI','admin-demo');
 insert into public.privileged_credentials(account_id,password_hash,totp_secret_hash) values('00000000-0000-0000-0000-000000000701',encode(extensions.digest('MatKhau123','sha256'),'hex'),repeat('a',64));
-select plan(3);
+insert into public.accounts(id,auth_user_id,email) values('00000000-0000-0000-0000-000000000711','00000000-0000-0000-0000-000000000712','activated-admin@example.test');
+insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-000000000711');
+insert into public.privileged_invitations(email,target_role,token_hash,expires_at) values('activated-admin@example.test','QUAN_TRI',repeat('c',64),clock_timestamp()+interval '1 hour');
+select plan(8);
 select is((public.verify_privileged_password('admin@example.test','SaiMatKhau',repeat('a',64),repeat('b',64))->>'outcome'),'FORBIDDEN','wrong password is denied');
 select is((public.verify_privileged_password('admin@example.test','MatKhau123',repeat('x',64),repeat('b',64))->>'outcome'),'FORBIDDEN','wrong TOTP factor is denied');
 select is((public.verify_privileged_password('admin@example.test','MatKhau123',repeat('a',64),repeat('b',64))->>'outcome'),'AUTHORIZED','password and TOTP issue admin session');
+select is((public.resolve_privileged_session(repeat('b',64))->>'outcome'),'AUTHORIZED','active privileged session resolves only as Admin');
+select is((public.resolve_ordinary_session(repeat('b',64))->>'outcome'),'FORBIDDEN','ordinary resolver cannot inherit Admin authority');
+select is(public.activate_privileged_invitation('activated-admin@example.test',repeat('c',64),encode(extensions.digest('MatKhau456','sha256'),'hex'),'ABCDEFGHIJKLMNOPQRSTUVWX234567',repeat('d',64)),'ACTIVATED','exact invitation activation creates credential and Admin authority');
+select is(public.get_privileged_totp_secret('activated-admin@example.test'),'ABCDEFGHIJKLMNOPQRSTUVWX234567','TOTP secret is available only to the server adapter');
+select is(public.activate_privileged_invitation('activated-admin@example.test',repeat('c',64),encode(extensions.digest('MatKhau456','sha256'),'hex'),'ABCDEFGHIJKLMNOPQRSTUVWX234567',repeat('d',64)),'INVITATION_CONSUMED_OR_STALE','activation replay is denied');
 select * from finish();
 rollback;

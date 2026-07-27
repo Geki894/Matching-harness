@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
+import { isValidTotpCode } from "../../application/s01_4/totp";
 const hash = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 function config() {
@@ -86,13 +87,42 @@ export async function verifyPrivilegedLogin(input: {
   totp: string;
   token: string;
 }) {
+  const secret = await rpc<string | null>("get_privileged_totp_secret", {
+    p_email: input.email,
+  });
+  if (secret && !isValidTotpCode(secret, input.totp)) {
+    return { outcome: "FORBIDDEN" };
+  }
   return rpc<{ outcome: string; contextKey?: string; role?: string }>(
     "verify_privileged_password",
     {
       p_email: input.email,
       p_password: input.password,
-      p_totp_hash: hash(input.totp),
+      p_totp_hash: secret ? "SERVER_TOTP_VERIFIED" : hash(input.totp),
       p_token_hash: hash(input.token),
     },
+  );
+}
+
+export async function activatePrivilegedInvitation(input: {
+  email: string;
+  token: string;
+  password: string;
+  totpSecret: string;
+  recoveryCode: string;
+}) {
+  return rpc<string>("activate_privileged_invitation", {
+    p_email: input.email,
+    p_token_hash: hash(input.token),
+    p_password_hash: hash(input.password),
+    p_totp_secret: input.totpSecret,
+    p_recovery_code_hash: hash(input.recoveryCode),
+  });
+}
+
+export async function resolvePrivilegedSession(token: string) {
+  return rpc<{ outcome: string; contextKey?: string; role?: string }>(
+    "resolve_privileged_session",
+    { p_token_hash: hash(token) },
   );
 }
