@@ -1,76 +1,65 @@
 "use client";
-import { FormEvent, useState } from "react";
-import {
-  isSyntacticallyValidEmail,
-  OTP_POLICY,
-} from "../../modules/identity/application/s01_3/otp-service";
+
+import { useActionState, useState } from "react";
+import { requestOtp, verifyOtp } from "../../../app/(app)/dang-nhap/actions";
+
+const initialState = {
+  status: "idle" as const,
+  message: "Nhập email để nhận mã xác thực.",
+};
+
 export function OtpForm() {
   const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
-  const [sent, setSent] = useState(false);
-  const [notice, setNotice] = useState("Nhập email để nhận mã xác thực.");
-  function requestCode(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!isSyntacticallyValidEmail(email)) {
-      setNotice("Hãy nhập một địa chỉ email hợp lệ.");
-      return;
-    }
-    setSent(true);
-    setNotice(
-      `Mã OTP mô phỏng đã được gửi tới ${email.trim()}. Mã có hiệu lực ${OTP_POLICY.ttlMinutes} phút.`,
-    );
-  }
-  function verifyCode(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setNotice(
-      code.length === 6
-        ? "Email đã được xác minh. Hãy chọn ngữ cảnh làm việc."
-        : "Mã OTP gồm 6 chữ số.",
-    );
-  }
+  const [requestState, requestAction, requesting] = useActionState(
+    requestOtp,
+    initialState,
+  );
+  const [verifyState, verifyAction, verifying] = useActionState(
+    verifyOtp,
+    initialState,
+  );
+  const sent = requestState.status === "sent";
+  const state = verifyState.status !== "idle" ? verifyState : requestState;
   return (
     <section className="otp-card" aria-labelledby="otp-title">
       <p className="section-kicker">XÁC MINH DANH TÍNH</p>
       <h1 id="otp-title">Đăng nhập bằng mã OTP</h1>
       <p>Mentor Booking chỉ dùng email để xác minh.</p>
-      <form onSubmit={requestCode} noValidate>
+      <form action={requestAction} noValidate>
         <label htmlFor="email">Email đã đăng ký</label>
         <input
           id="email"
+          name="email"
           type="email"
           autoComplete="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(event) => setEmail(event.target.value)}
           placeholder="tenban@fpt.edu.vn"
         />
-        <button className="button button--primary" type="submit">
-          Gửi mã OTP
+        <button
+          className="button button--primary"
+          type="submit"
+          disabled={requesting}
+        >
+          {requesting ? "Đang gửi mã…" : "Gửi mã OTP"}
         </button>
       </form>
       {sent && (
-        <form onSubmit={verifyCode} className="otp-verify">
+        <form action={verifyAction} className="otp-verify">
+          <input name="email" type="hidden" value={email} />
           <label htmlFor="otp">Mã xác thực gồm 6 chữ số</label>
-          <input
-            id="otp"
-            inputMode="numeric"
-            maxLength={6}
-            value={code}
-            onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-          />
-          <button className="button button--secondary" type="submit">
-            Xác minh và tiếp tục
-          </button>
+          <input id="otp" name="otp" inputMode="numeric" maxLength={6} />
           <button
-            className="text-action"
-            type="button"
-            onClick={() => setNotice("Bạn có thể gửi lại mã sau 60 giây.")}
+            className="button button--secondary"
+            type="submit"
+            disabled={verifying}
           >
-            Gửi lại mã
+            {verifying ? "Đang xác minh…" : "Xác minh và tiếp tục"}
           </button>
         </form>
       )}
       <p className="otp-notice" role="status" aria-live="polite">
-        {notice}
+        {state.message}
       </p>
     </section>
   );
