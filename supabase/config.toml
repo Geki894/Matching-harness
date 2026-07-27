@@ -7,6 +7,9 @@ schemas = ["public", "storage", "graphql_public"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
 
+[db]
+port = 54329
+
 [auth]
 enabled = true
 site_url = "http://127.0.0.1:3000"

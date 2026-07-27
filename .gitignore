@@ -20,6 +20,8 @@ blob-report/
 # Local Geki snapshots and scratch files
 .geki/backups/
 .geki/tmp/
+supabase/.branches/
+supabase/.temp/
 
 # Local tooling and operating-system files
 .DS_Store
