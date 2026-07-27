@@ -3,9 +3,9 @@
   "id": "current-delivery",
   "status": "approved",
   "profile": "course-demo",
-  "goal": "Re-hydrate và tích hợp S01.1 đã verified vào Epic 1 theo schema Geki 0.3.0.",
-  "storyIds": ["S01.1"],
-  "nextCapabilities": ["S01.2", "S01.3", "S01.4", "S01.5", "S01.6", "S01.7", "S01.8", "S01.9"],
+  "goal": "Xây identity schema, opaque app session và RPC boundary cho Mentor Booking.",
+  "storyIds": ["S01.1", "S01.2"],
+  "nextCapabilities": ["S01.3", "S01.4", "S01.5", "S01.6", "S01.7", "S01.8", "S01.9"],
   "futureCapabilities": ["Epic 2 đến Epic 7"],
-  "approvedAt": "2026-07-27T08:52:00.000Z"
+  "approvedAt": "2026-07-27T09:16:00.000Z"
 }

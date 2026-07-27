@@ -18,9 +18,25 @@
     "recommendedCurrentStories": 12,
     "productionHardeningRequired": false
   },
-  "artifacts": {},
-  "reviewCheckpoints": {},
+  "artifacts": {
+    "s01-2-contract": {
+      "path": ".geki/spec/stories/S01.2.yaml",
+      "status": "approved",
+      "sha256": "00cdda2c0179d2d8b4deaa5927c334707acae412387bd60325b22b2ba08e052a",
+      "updatedAt": "2026-07-27T09:36:48.236Z"
+    }
+  },
+  "reviewCheckpoints": {
+    "s01-2-sequential-migration": {
+      "round": 1,
+      "outcome": "pass",
+      "openCritical": 0,
+      "openHigh": 0,
+      "artifactHash": "00cdda2c0179d2d8b4deaa5927c334707acae412387bd60325b22b2ba08e052a",
+      "updatedAt": "2026-07-27T09:36:48.177Z"
+    }
+  },
   "pendingDecisions": [],
   "nextAction": "Continue batched discovery under the confirmed delivery profile.",
-  "updatedAt": "2026-07-27T08:50:44.572Z"
+  "updatedAt": "2026-07-27T09:36:48.237Z"
 }

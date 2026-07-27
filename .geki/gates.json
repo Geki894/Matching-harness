@@ -50,6 +50,11 @@
       "id": "playwright",
       "command": "npm run test:e2e",
       "required": true
+    },
+    {
+      "id": "database-migration",
+      "command": "npm run test:database",
+      "required": false
     }
   ],
   "requiredEvidence": [

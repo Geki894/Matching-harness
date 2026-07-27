@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "kind": "spec-review",
+  "createdAt": "2026-07-27T09:35:35.895Z",
+  "lens": "migration-concurrency",
+  "checkpoint": "s01-2-sequential-migration",
+  "round": 1,
+  "mode": "baseline",
+  "maxRounds": 2,
+  "cleanContextRequired": true,
+  "artifact": {
+    "path": ".geki/spec/stories/S01.2.yaml",
+    "sha256": "00cdda2c87f4bf07ea27f305ed152eb66fd360f0861e93165f7b75d6da771302",
+    "bytes": 6664
+  },
+  "context": {
+    "profile": {
+      "id": "course-demo",
+      "rationale": null,
+      "deadlineDays": null,
+      "teamSize": null,
+      "selectedAt": "2026-07-27T08:50:44.572Z"
+    },
+    "policy": {
+      "documentMode": "unified",
+      "uxMode": "unified",
+      "reviewMaxRounds": 2,
+      "storyContractBatchSize": 3,
+      "recommendedCurrentStories": 12,
+      "productionHardeningRequired": false
+    },
+    "stage": "discovery",
+    "sources": {
+      "planning": {
+        "path": ".geki/state/planning.json",
+        "sha256": "32dcadc8868b6c13411ad739c902e3474df20c8beca01f5e7e268d7822377691",
+        "bytes": 666
+      },
+      "decisions": {
+        "path": ".geki/planning/decisions.json",
+        "sha256": "995ae6ea1953ff5f8fc2aa561dad9f43a86f7fb6cfc5b37d0e6f5481577c6dae",
+        "bytes": 44
+      },
+      "deliverySlice": {
+        "path": ".geki/planning/delivery-slice.json",
+        "sha256": "69be8b8b4a98e3cd073453b5f0f8917f46a6fc000fee3b8f92a6017079399d58",
+        "bytes": 402
+      }
+    }
+  },
+  "priorFindings": [],
+  "instructions": [
+    "Read the artifact without the author's chain of thought or desired conclusion.",
+    "Honor the confirmed delivery profile and current-delivery boundary; do not turn optional future hardening into current scope.",
+    "Return only concrete omissions, contradictions, feasibility risks, and edge cases within the selected lens.",
+    "For every finding include severity critical/high/medium/low, requirement, evidence, risk, recommendation, and whether a user decision is required."
+  ],
+  "packetHash": "f48a370f92b2f15b16262e0156a91fc5375b370b165f5836b3be8b35bbda972b"
+}

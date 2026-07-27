@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "story": "S01.2",
+  "createdAt": "2026-07-27T10:52:34.891Z",
+  "cleanContextRequired": true,
+  "reviewFocus": null,
+  "instructions": [
+    "Open this packet in a new Codex subagent or a clean Antigravity context.",
+    "Review spec compliance before code quality; do not trust the implementer's summary.",
+    "Return findings with stable IDs, severity, evidence, requirement, suggested correction, actionable flag, affected gates, and stop reason when user authority is required."
+  ],
+  "sources": {
+    "architecture": {
+      "path": ".geki/architecture.json",
+      "sha256": "2ecb23f1550a41f7bd26ebae39cec6149c2d7d137ef70c90a66205558dc85114",
+      "bytes": 3368
+    },
+    "storyContract": {
+      "path": ".geki/spec/stories/S01.2.yaml",
+      "sha256": "00cdda2c87f4bf07ea27f305ed152eb66fd360f0861e93165f7b75d6da771302",
+      "bytes": 6664
+    },
+    "storyApproval": {
+      "path": ".geki/spec/stories/S01.2.yaml.sha256.json",
+      "sha256": "bf89a74842599efc8937e139550d9c5f57973298fda60142d464a5bea8a15950",
+      "bytes": 196
+    },
+    "state": {
+      "path": ".geki/state/current-run.json",
+      "sha256": "e66a479c3eaffe7f991c5a36ab6b13da403bde845d8b9be6f1c82517f4bec531",
+      "bytes": 159721
+    },
+    "reviewFindingEvidence": null,
+    "gates": [
+      {
+        "path": ".geki/evidence/gates/2026-07-27T10-52-25-488Z.json",
+        "sha256": "2a03f63a91042cd693d8104c92e882dba3d1e947d41de169afeab12f094cd5dc",
+        "bytes": 75433
+      }
+    ]
+  },
+  "git": {
+    "head": "dc230ccc7253a1ebb602364053804c7a7190b1eb",
+    "base": "geki/epic-e01",
+    "diffSha256": "09619bcf1e9b0fa1fd77fcbb28897235317abed48c260904bda898fc09aeacf9",
+    "changedFiles": [
+      ".gitignore",
+      "apps/web/src/modules/identity/application/s01_2/session-service.ts",
+      "apps/web/src/modules/identity/infrastructure/s01_2/session-repository.ts",
+      "package.json",
+      "supabase/config.toml",
+      "supabase/migrations/202607270001_s01_2_identity.sql",
+      "supabase/tests/s01_2.sql"
+    ]
+  },
+  "packetHash": "29a978534cdea164938c24742604d2e990716ec20ff24618b72d5f51dd5e03bb"
+}

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "kind": "execution-preflight",
+  "createdAt": "2026-07-27T09:37:07.615Z",
+  "scope": {
+    "stories": [
+      "S01.2"
+    ]
+  },
+  "workspaceRoot": "D:\\Year2026\\Summer2026\\Harness\\matching",
+  "controlRoot": "D:\\Year2026\\Summer2026\\Harness\\matching",
+  "linkedWorktree": false,
+  "inputHash": "3772729cfbd01d8c19001a557187348b384fbc76c17b41a7809153d8271c8763",
+  "outcome": "failed",
+  "checks": [
+    {
+      "id": "architecture-approved",
+      "ok": true,
+      "detail": "status=approved",
+      "fixable": false
+    },
+    {
+      "id": "architecture-provisioning",
+      "ok": true,
+      "detail": "{\n  \"schemaVersion\": 1,\n  \"kind\": \"architecture-provisioning-check\",\n  \"checkedAt\": \"2026-07-27T09:37:05.255Z\",\n  \"outcome\": \"passed\",\n  \"requiredModules\": [\n    \"execution-loop\",\n    \"testing\",\n    \"github-ci\",\n    \"database-postgres\",\n    \"frontend\"\n  ],\n  \"installedModules\": [\n    \"core\",\n    \"dashboard\",\n    \"planning-bmad\",\n    \"spec-council\",\n    \"provisioning\",\n    \"execution-loop\",\n    \"testing\",\n    \"github-ci\",\n    \"database-postgres\",\n    \"frontend\"\n  ],\n  \"missingModules\": [],\n  \"errors\": [],\n  \"warnings\": []\n}\n",
+      "fixable": true
+    },
+    {
+      "id": "contract-compilation",
+      "ok": true,
+      "detail": ".geki/evidence/contracts/c9c10750ebf6e9ec8d7da2d3f5dce124ebbbe1bc5dd0e29b188e6a5ea0eef334.json\n",
+      "fixable": false
+    },
+    {
+      "id": "git",
+      "ok": true,
+      "detail": "D:/Year2026/Summer2026/Harness/matching\n",
+      "fixable": false
+    },
+    {
+      "id": "clean-workspace",
+      "ok": true,
+      "detail": "clean",
+      "fixable": false
+    },
+    {
+      "id": "git-remote",
+      "ok": true,
+      "detail": "https://github.com/Geki894/Matching-harness.git\n",
+      "fixable": true
+    },
+    {
+      "id": "control-root-write",
+      "ok": true,
+      "detail": "D:\\Year2026\\Summer2026\\Harness\\matching",
+      "fixable": false
+    },
+    {
+      "id": "github-cli",
+      "ok": true,
+      "detail": "gh version 2.96.0 (2026-07-02)\nhttps://github.com/cli/cli/releases/tag/v2.96.0\n",
+      "fixable": false
+    },
+    {
+      "id": "github-auth",
+      "ok": true,
+      "detail": "github.com\n  ✓ Logged in to github.com account Geki894 (keyring)\n  - Active account: true\n  - Git operations protocol: https\n  - Token: gho_************************************\n  - Token scopes: 'gist', 'read:org', 'repo', 'workflow'\n",
+      "fixable": false
+    },
+    {
+      "id": "doctor",
+      "ok": false,
+      "detail": "PASS node: v24.7.0\nPASS git: git version 2.49.0.windows.1\nPASS github: gh version 2.96.0 (2026-07-02)\nPASS docker: Docker version 29.2.1, build a5c7197\nPASS manifest: Geki 0.3.0\nFAIL managed-files: .geki/runtime/spec-validator.mjs: modified\nPASS state: D:\\Year2026\\Summer2026\\Harness\\matching\\.geki\\state\\current-run.json\nPASS architecture: D:\\Year2026\\Summer2026\\Harness\\matching\\.geki\\architecture.json\n",
+      "fixable": true
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "kind": "contract-compilation",
+  "mode": "execution",
+  "createdAt": "2026-07-27T09:32:52.776Z",
+  "scope": {
+    "stories": [
+      "S01.2"
+    ]
+  },
+  "inputHash": "01a3965269c941d077bf91ea792d8e348d3cbe7b645d1a3a432ca468fefdc1e0",
+  "outcome": "failed",
+  "errors": [
+    ".geki/spec/stories/S01.2.yaml: unknown dependency S01.1"
+  ],
+  "compiled": [
+    {
+      "id": "S01.2",
+      "epicId": "E01",
+      "dependencies": [
+        "S01.1"
+      ]
+    }
+  ]
+}

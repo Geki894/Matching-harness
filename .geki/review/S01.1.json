@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "story": "S01.1",
+  "createdAt": "2026-07-27T09:12:23.786Z",
+  "cleanContextRequired": true,
+  "reviewFocus": null,
+  "instructions": [
+    "Open this packet in a new Codex subagent or a clean Antigravity context.",
+    "Review spec compliance before code quality; do not trust the implementer's summary.",
+    "Return findings with stable IDs, severity, evidence, requirement, suggested correction, actionable flag, affected gates, and stop reason when user authority is required."
+  ],
+  "sources": {
+    "architecture": {
+      "path": ".geki/architecture.json",
+      "sha256": "2ecb23f1550a41f7bd26ebae39cec6149c2d7d137ef70c90a66205558dc85114",
+      "bytes": 3368
+    },
+    "storyContract": {
+      "path": ".geki/spec/stories/S01.1.yaml",
+      "sha256": "c24f3e0208cc3cf628e31577342ede83e2143e00742e8567949a9c7e163bd40b",
+      "bytes": 6352
+    },
+    "storyApproval": {
+      "path": ".geki/spec/stories/S01.1.yaml.sha256.json",
+      "sha256": "e50b5ea5af9f6d279a409a4d962c6fc74ecc3deb28ca6687b3c386cd977eee95",
+      "bytes": 196
+    },
+    "state": {
+      "path": ".geki/state/current-run.json",
+      "sha256": "81dcaad26678e2b6d78095ae5fb9088890dbe03d88bc10a4b72d396aabfacfdb",
+      "bytes": 75396
+    },
+    "reviewFindingEvidence": null,
+    "gates": [
+      {
+        "path": ".geki/evidence/gates/2026-07-27T09-12-08-219Z.json",
+        "sha256": "4e078c9e67071c08e18d505c80be63b90eaa7f72b9add5802284516e2d54567a",
+        "bytes": 65989
+      },
+      {
+        "path": ".geki/evidence/review/S01.1-rehydrate-review.json",
+        "sha256": "95036af2a6da0919e13ee98ab39160cdfea6ad2a07e1dfeb155c7aafbcaf4cbf",
+        "bytes": 1152
+      }
+    ]
+  },
+  "git": {
+    "head": "7acf8eae3fd8909a04d64377680d8b25205d75d8",
+    "base": "fb14a079d067c7b8b72b4e3a95ec23c403e1a6f2",
+    "diffSha256": "0e98e34623040b599dbd9c8c1f020f3249f5e213ee5bc243ea5589d6acfa4133",
+    "changedFiles": [
+      ".github/workflows/geki-quality.yml",
+      ".gitignore",
+      "apps/web/app/(app)/layout.tsx",
+      "apps/web/app/(public)/components/landing-state-notice.tsx",
+      "apps/web/app/(public)/components/network-hero.tsx",
+      "apps/web/app/(public)/globals.css",
+      "apps/web/app/(public)/layout.tsx",
+      "apps/web/app/(public)/page.tsx",
+      "apps/web/next.config.ts",
+      "apps/web/package.json",
+      "apps/web/postcss.config.mjs",
+      "apps/web/src/ui/foundation/landing-model.ts",
+      "package-lock.json",
+      "package.json",
+      "playwright.config.ts",
+      "supabase/config.toml",
+      "tests/api/public-route-contract.test.ts",
+      "tests/architecture/client-secret-scan-negative.mjs",
+      "tests/architecture/client-secret-scan.mjs",
+      "tests/e2e/s01_1.spec.ts",
+      "tests/integration/landing-shell.integration.test.ts",
+      "tests/unit/landing-model.test.ts",
+      "tsconfig.json"
+    ]
+  },
+  "packetHash": "825b44727bae6ab04ddb0b9e2c3e72629c47346ed3b0de69f1cb454b74976f9f"
+}

@@ -1,4 +1,27 @@
 {
   "schemaVersion": 1,
-  "findings": []
+  "findings": [
+    {
+      "schemaVersion": 1,
+      "id": "GF-EA0869064A",
+      "fingerprint": "ea0869064ac73f5d126fec3d5bbe82c8f5963f586f989fe50b83a984b4594444",
+      "reviewerLens": "delivery-scope",
+      "severity": "medium",
+      "status": "closed",
+      "artifact": ".geki/spec/stories/S01.2.yaml",
+      "artifactHash": "7c76002c0179d2d8b4deaa5927c334707acae412387bd60325b22b2ba08e052a",
+      "requirement": "Sequential current-delivery slices must execute a Story whose predecessor was integrated in an earlier slice.",
+      "evidence": "spec-validator.mjs --stories S01.2 reports unknown dependency S01.1 although S01.1 is a canonical approved contract and recorded integrated.",
+      "risk": "Geki forces redundant reruns of completed predecessors or encourages removal of valid migration lineage.",
+      "recommendation": "Resolve dependency existence against canonical Story filenames while retaining full validation only for the selected slice.",
+      "needsUserDecision": false,
+      "reviewRound": 1,
+      "occurrences": 1,
+      "reopenCount": 0,
+      "closureHash": "333fc93f2ad978aee4dbe990c316fc8bd1fa7e3d1bd2ac7444a6ea74d43b39f5",
+      "createdAt": "2026-07-27T09:34:58.970Z",
+      "updatedAt": "2026-07-27T09:35:17.803Z",
+      "resolution": "Validator now resolves predecessor existence against canonical Story filenames while preserving selected-slice validation."
+    }
+  ]
 }

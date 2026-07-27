@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "kind": "independent-review",
+  "storyId": "S01.1",
+  "gate": "independent-review",
+  "outcome": "passed",
+  "reviewerContextId": "codex:/root/feasibility_security_review:rehydrate-final-delta:2026-07-27",
+  "reviewedCommit": "7acf8eae3fd8909a04d64377680d8b25205d75d8",
+  "unresolvedHighCritical": 0,
+  "findings": [],
+  "verification": {
+    "reviewScope": "delta-only: remove generated Next environment declaration from version control and ignore it",
+    "sourceWorktree": "D:/Year2026/Summer2026/Harness/matching-s01-1-rehydrate",
+    "baseCommit": "fb14a079d067c7b8b72b4e3a95ec23c403e1a6f2",
+    "previousReviewedCommit": "cf637d714723755294725703b711fc66f22ecde5",
+    "deltaDiff": ".gitignore adds apps/web/next-env.d.ts; apps/web/next-env.d.ts is deleted from version control",
+    "ignoreVerification": ".gitignore:9 ignores apps/web/next-env.d.ts",
+    "gateEvidence": "D:/Year2026/Summer2026/Harness/matching/.geki/evidence/gates/2026-07-27T09-12-08-219Z.json",
+    "gateEvidenceSha256": "4e078c9e67071c08e18d505c80be63b90eaa7f72b9add5802284516e2d54567a",
+    "requiredGateOutcome": "all-passed; all 10 input fingerprints match",
+    "gatesRerun": false,
+    "packetRuntimeVerify": "attempted; control-root HEAD fb14a079 differs from packet/worktree HEAD 7acf8e"
+  }
+}

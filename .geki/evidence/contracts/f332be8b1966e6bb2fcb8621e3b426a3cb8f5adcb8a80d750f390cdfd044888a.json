@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "kind": "contract-compilation",
+  "mode": "execution",
+  "createdAt": "2026-07-27T09:33:33.712Z",
+  "scope": {
+    "stories": [
+      "S01.2"
+    ]
+  },
+  "inputHash": "f332be8b1966e6bb2fcb8621e3b426a3cb8f5adcb8a80d750f390cdfd044888a",
+  "outcome": "failed",
+  "errors": [
+    ".geki/spec/stories/S01.2.yaml: migrationRequired needs migrationPredecessor listed in dependencies",
+    "Story S01.2: migrationPredecessor must be listed in dependencies"
+  ],
+  "compiled": [
+    {
+      "id": "S01.2",
+      "epicId": "E01",
+      "dependencies": []
+    }
+  ]
+}

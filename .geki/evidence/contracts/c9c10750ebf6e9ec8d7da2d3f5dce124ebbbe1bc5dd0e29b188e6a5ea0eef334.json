@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "kind": "contract-compilation",
+  "mode": "execution",
+  "createdAt": "2026-07-27T09:37:05.477Z",
+  "scope": {
+    "stories": [
+      "S01.2"
+    ]
+  },
+  "inputHash": "c9c10750ebf6e9ec8d7da2d3f5dce124ebbbe1bc5dd0e29b188e6a5ea0eef334",
+  "outcome": "passed",
+  "errors": [],
+  "compiled": [
+    {
+      "id": "S01.2",
+      "epicId": "E01",
+      "dependencies": [
+        "S01.1"
+      ]
+    }
+  ]
+}
