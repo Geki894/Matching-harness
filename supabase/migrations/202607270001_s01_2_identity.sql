@@ -38,8 +38,8 @@ create table public.app_sessions (
   context_key text not null,
   token_hash text not null unique check (token_hash ~ '^[a-f0-9]{64}$'),
   authority_epoch integer not null check (authority_epoch > 0),
-  issued_at timestamptz not null default now(),
-  last_seen_at timestamptz not null default now(),
+  issued_at timestamptz not null default clock_timestamp(),
+  last_seen_at timestamptz not null default clock_timestamp(),
   idle_expires_at timestamptz not null,
   absolute_expires_at timestamptz not null,
   revoked_at timestamptz,
@@ -102,9 +102,11 @@ begin
   values (v_account_id, p_role_assignment_id, p_context_key, p_token_hash, v_epoch,
     now() + make_interval(mins => p_idle_minutes), now() + make_interval(mins => p_absolute_minutes))
   returning id into v_session_id;
-  with oldest as (
-    select id from app_sessions where account_id = v_account_id and revoked_at is null
-    order by issued_at asc, id asc offset 3
+  with live as (
+    select id, issued_at, count(*) over () as live_count
+    from app_sessions where account_id = v_account_id and revoked_at is null
+  ), oldest as (
+    select id from live where live_count > 3 order by issued_at asc, id asc limit 1
   ) update app_sessions set revoked_at = now(), revoke_reason = 'ORDINARY_SESSION_LIMIT'
     where id in (select id from oldest);
   return v_session_id;

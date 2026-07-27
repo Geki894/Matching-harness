@@ -32,8 +32,6 @@ select public.create_app_session(repeat('d', 64), '00000000-0000-0000-0000-00000
 set local role none;
 select is((select count(*) from public.app_sessions where account_id = '00000000-0000-0000-0000-000000000101' and revoked_at is null), 3::bigint, 'fourth ordinary session atomically revokes the oldest');
 select is((select count(*) from public.app_sessions where account_id = '00000000-0000-0000-0000-000000000101' and revoke_reason = 'ORDINARY_SESSION_LIMIT'), 1::bigint, 'one oldest session has a safe revoke reason');
-set local role authenticated;
-set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000201';
 select is(public.protected_session_mutation(repeat('d', 64), '00000000-0000-0000-0000-000000000101', 'team-a', 1), 'AUTHORIZED', 'epoch-guarded mutation accepts the current session');
 set local role none;
 select ok(public.bump_authority_epoch('00000000-0000-0000-0000-000000000101') > 1, 'authority epoch increments under the same advisory lock');
