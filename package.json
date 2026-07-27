@@ -34,7 +34,8 @@
     "test:api": "vitest run tests/api",
     "test:database": "supabase test db --local supabase/tests",
     "test:security": "node tests/architecture/client-secret-scan.mjs && node tests/architecture/client-secret-scan-negative.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:otp-local": "node tests/e2e/run-local-otp.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.12.1",

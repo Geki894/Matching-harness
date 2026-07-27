@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { requestOtp, verifyOtp } from "../../../app/(app)/dang-nhap/actions";
+import { ContextSelector } from "./context-selector";
 
 const initialState = {
   status: "idle" as const,
@@ -61,7 +62,12 @@ export function OtpForm() {
       <p className="otp-notice" role="status" aria-live="polite">
         {state.message}
       </p>
-      {requestState.demoCode && <p data-testid="demo-otp-code">Mã demo: {requestState.demoCode}</p>}
+      {requestState.demoCode && (
+        <p data-testid="demo-otp-code">Mã demo: {requestState.demoCode}</p>
+      )}
+      {verifyState.status === "verified" && (
+        <ContextSelector contexts={verifyState.contexts ?? []} />
+      )}
     </section>
   );
 }

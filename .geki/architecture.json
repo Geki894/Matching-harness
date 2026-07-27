@@ -80,7 +80,7 @@
     },
     {
       "id": "ADR-003",
-      "choice": "Supabase identity proof plus application session gateway"
+      "choice": "Server-only identity-proof adapter plus application session gateway; Supabase Auth in production and fake/Mailpit only for course demo"
     },
     {
       "id": "ADR-004",

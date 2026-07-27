@@ -5,16 +5,16 @@ title: "Landing, provider-neutral OTP và context selector"
 status: approved
 goal: "Provide landing, provider-neutral OTP, and a context selector for verified users."
 requirementIds: ["FR-AUTH-01", "FR-AUTH-02", "FR-AUTH-03"]
-ownedSchemas: ["auth_pending_flows"]
+ownedSchemas: ["auth_pending_flows", "auth_mail_reservations", "auth_otp_audit"]
 parallelSafe: false
 evidenceRequirements: ["command.s01_3.ac1.v1", "command.s01_3.ac2.v1", "command.s01_3.ac3.v1"]
 producesGates: []
 sourceArtifacts:
   - "_bmad-output/product-brief.md#5914de30db7399972178a74c86f9ef2f1707be45627d16f8081c49e29a9ca15d"
   - "_bmad-output/prd.md#86e3bd64a2b97fcf698a21c41c809245220d35afd91e61ec47db83813b07ebe5"
-  - "_bmad-output/architecture.md#1122cd1a4908a97738a2ef6b18524b3b5874a114b6c3e29769495bc0249ba75d"
+  - "_bmad-output/architecture.md#f035e9b607289177ef4391c75036935c7986ed59865bfa0876e37565b2885d39"
 specRevision: "e373d721175f1799c377f1b3e94657bc55edfd3714d3986c8e37d2a14e24fae3"
-architectureRevision: "1122cd1a4908a97738a2ef6b18524b3b5874a114b6c3e29769495bc0249ba75d"
+architectureRevision: "f035e9b607289177ef4391c75036935c7986ed59865bfa0876e37565b2885d39"
 dependencies:
   - "S01.2"
 ownedRequirements:
@@ -36,8 +36,8 @@ handoffTo:
   - "S07.6 consumes S01.3 result"
 acceptanceCriteria:
   - "Given anonymous visitor; when landing loads with normal, reduced-motion and animation-failure fixtures; then Vietnamese hero/story/CTA remain visible, static fallback appears and no auth state is enumerated."
-  - "Given syntactically valid email; when request/resend/verify OTP through signed server/Auth-Hook reservation fake adapter; then TTL=10m, max verify=5, resend>=60s, max issue=5/rolling60m, newest invalidates old and direct bypass sends zero mail."
-  - "Given verified account with 0/1/n contexts; when login completes; then 0 shows safe no-context state, 1 enters it, n requires explicit selector; route/back navigation reauthorizes and expired session preserves only safe local draft."
+  - "Given syntactically valid email; when request/resend/verify OTP through signed server/Auth-Hook reservation fake adapter; then exact-email ORDINARY_LOGIN reservation and verified proof each TTL=10m, max verify=5, resend>=60s, max issue=5/rolling60m, newest invalidates old and direct bypass sends zero mail."
+  - "Given verified account with 0/1/n ordinary contexts; when login completes; then 0 shows safe no-context state, 1 receives an opaque session and enters it, n requires explicit selector before opaque session issue atomically consumes the exact verified proof; replay, expiry, another account/context and Administrator context are denied; route/back navigation reauthorizes and expired session preserves only safe local draft."
 outOfScope:
   - "Mobile-first hoặc native mobile."
   - "Payment, AI matching model hoặc antivirus/file scanning."
@@ -46,6 +46,7 @@ outOfScope:
   - "Không triển khai lại private logic/schema của dependencies: S01.2; chỉ consume public contracts."
   - "Không hấp thụ acceptance của downstream Stories: S01.4, S01.5, S02.2, S03.2, S04.4, S07.5, S07.6."
 architectureConstraints:
+  - "Fake/Mailpit proof là HttpOnly, single-use, server-only và chỉ dùng cho course demo; production adapter dùng Supabase Auth."
   - "Supabase Auth chỉ chứng minh identity; opaque app session và authority epoch quyết định context."
   - "Browser không được mang Supabase secret hoặc đọc domain table trực tiếp."
   - "Mọi mutation phải có authorization, idempotency, version/deadline, audit và negative tests."
@@ -69,7 +70,7 @@ allowedReadPaths:
   - "supabase/**"
 ownedSchemaObjects:
   - "auth_pending_flows"
-consumedSchemaObjects: []
+consumedSchemaObjects: ["verified_login_proofs via S01.2 public RPC only"]
 sharedContracts:
   - "packages/contracts public DTO/event schemas are additive or versioned."
 migrationPredecessors:
@@ -115,9 +116,9 @@ sourceArtifactHashes:
   "_bmad-output/prd.md": "86e3bd64a2b97fcf698a21c41c809245220d35afd91e61ec47db83813b07ebe5"
   "_bmad-output/EXPERIENCE.md": "d24dda877a0f4c7769db30eea7182f9c9b83de97491b9781763b80caf54d31df"
   "_bmad-output/DESIGN.md": "468b403758e0b8236fc4671de07f28a27509b121ef254b73309d0a7d0b57343e"
-  "_bmad-output/architecture.md": "1122cd1a4908a97738a2ef6b18524b3b5874a114b6c3e29769495bc0249ba75d"
+  "_bmad-output/architecture.md": "f035e9b607289177ef4391c75036935c7986ed59865bfa0876e37565b2885d39"
   "_bmad-output/epics/index.md": "e373d721175f1799c377f1b3e94657bc55edfd3714d3986c8e37d2a14e24fae3"
-  ".geki/architecture.json": "2ecb23f1550a41f7bd26ebae39cec6149c2d7d137ef70c90a66205558dc85114"
+  ".geki/architecture.json": "fca2a0e95160e61e4b943257651223703d0bf6b76e7f75ba6347bd596bb4ff9f"
 openQuestions: []
 approval:
   approvedAt: "2026-07-26T16:18:01.221Z"

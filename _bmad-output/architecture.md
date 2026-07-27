@@ -195,9 +195,10 @@ Audit là append-only writer path. URL/evidence secret-bearing được lưu enc
 
 ### 6.1 Ordinary login
 
-1. Web server tạo short-lived `auth_mail_reservation`, rồi server-only gọi Supabase email OTP với `shouldCreateUser=false` và bind reservation nonce vào allowlisted `redirect_to`.
-2. OTP verify hoàn tất identity proof nhưng chưa cấp product authority.
-3. Server resolve eligible contexts từ database, tạo `app_session` opaque 256-bit; cookie chỉ chứa token, server lưu hash.
+1. Web server tạo short-lived `auth_mail_reservation`, rồi adapter server-only gọi Supabase email OTP với `shouldCreateUser=false` (production) hoặc adapter fake/Mailpit (course demo); reservation nonce luôn bị consume trước khi gửi.
+2. OTP verify hoàn tất identity proof nhưng chưa cấp product authority. Với adapter fake, server phát proof ngắn hạn một lần trong cookie HttpOnly; proof không đi vào JavaScript/browser storage.
+3. Server resolve eligible ordinary contexts từ database, rồi dùng exact verified proof để tạo `app_session` opaque 256-bit; cookie chỉ chứa token, server lưu hash. Context `QUAN_TRI` không bao giờ được cấp từ ordinary OTP.
+4. S01.2 sở hữu generic `verified_login_proofs` ledger và session factory transaction; S01.3 chỉ ghi proof qua public RPC sau khi OTP reservation được xác minh, nên không có dependency ngược từ session sang OTP schema.
 4. Mỗi request kiểm tra session state, idle/absolute deadline, max-session, account/session epoch và active context.
 5. Context switch rotate context-bound session token; route/back luôn re-authorize.
 
@@ -409,7 +410,7 @@ Deployment gate:
 
 ### ADR-003 — Auth proof + application session gateway
 
-- Chọn: Supabase Auth xác minh OTP/password/TOTP; opaque app session enforce role/context/timeouts/epochs.
+- Chọn: adapter identity-proof phía server (Supabase Auth ở production, fake/Mailpit chỉ cho course demo) xác minh OTP/password/TOTP; opaque app session enforce role/context/timeouts/epochs. Adapter fake tạo server-only verified-proof TTL 10 phút trước khi phát session.
 - Bỏ: dựa hoàn toàn vào Supabase Free session controls vì không đủ các invariant đã chốt.
 - Trade-off: thêm session table/gateway nhưng mọi protected access có một enforcement point.
 

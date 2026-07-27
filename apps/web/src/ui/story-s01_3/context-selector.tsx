@@ -1,9 +1,17 @@
+"use client";
+
+import { useActionState } from "react";
+import { selectContext } from "../../../app/(app)/dang-nhap/actions";
 import {
   LoginContext,
   resolveLoginContexts,
 } from "../../modules/identity/application/s01_3/otp-service";
 
 export function ContextSelector({ contexts }: { contexts: LoginContext[] }) {
+  const [state, action, pending] = useActionState(selectContext, {
+    status: "idle" as const,
+    message: "",
+  });
   const outcome = resolveLoginContexts(contexts);
   if (outcome.kind === "khong-co-quyen")
     return (
@@ -28,15 +36,23 @@ export function ContextSelector({ contexts }: { contexts: LoginContext[] }) {
       <p>
         Tài khoản có nhiều vai trò; hãy chọn một vai trò trước khi vào ứng dụng.
       </p>
-      <ul>
-        {outcome.contexts.map((context) => (
-          <li key={context.id}>
-            <button type="button">
-              {context.label} · {context.role}
-            </button>
-          </li>
-        ))}
-      </ul>
+      <form action={action}>
+        <ul>
+          {outcome.contexts.map((context) => (
+            <li key={context.id}>
+              <button
+                name="contextId"
+                value={context.id}
+                type="submit"
+                disabled={pending}
+              >
+                {context.label} · {context.role}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </form>
+      {state.message && <p role="status">{state.message}</p>}
     </section>
   );
 }
