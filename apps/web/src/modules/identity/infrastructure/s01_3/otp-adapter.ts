@@ -79,3 +79,12 @@ export async function resolveCourseSession(token: string) {
     { p_token_hash: hash(token) },
   );
 }
+
+export async function verifyPrivilegedLogin(input: { email: string; password: string; totp: string; token: string }) {
+  return rpc<{ outcome: string; contextKey?: string; role?: string }>("verify_privileged_password", {
+    p_email: input.email,
+    p_password: input.password,
+    p_totp_hash: hash(input.totp),
+    p_token_hash: hash(input.token),
+  });
+}

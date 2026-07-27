@@ -1,0 +1,11 @@
+begin;
+insert into public.accounts(id,auth_user_id,email) values('00000000-0000-0000-0000-000000000701','00000000-0000-0000-0000-000000000702','admin@example.test');
+insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-000000000701');
+insert into public.role_assignments(id,account_id,role,context_key) values('00000000-0000-0000-0000-000000000703','00000000-0000-0000-0000-000000000701','QUAN_TRI','admin-demo');
+insert into public.privileged_credentials(account_id,password_hash,totp_secret_hash) values('00000000-0000-0000-0000-000000000701',encode(extensions.digest('MatKhau123','sha256'),'hex'),repeat('a',64));
+select plan(3);
+select is((public.verify_privileged_password('admin@example.test','SaiMatKhau',repeat('a',64),repeat('b',64))->>'outcome'),'FORBIDDEN','wrong password is denied');
+select is((public.verify_privileged_password('admin@example.test','MatKhau123',repeat('x',64),repeat('b',64))->>'outcome'),'FORBIDDEN','wrong TOTP factor is denied');
+select is((public.verify_privileged_password('admin@example.test','MatKhau123',repeat('a',64),repeat('b',64))->>'outcome'),'AUTHORIZED','password and TOTP issue admin session');
+select * from finish();
+rollback;
