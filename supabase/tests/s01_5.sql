@@ -2,7 +2,7 @@ begin;
 insert into public.accounts(id,auth_user_id,email) values('00000000-0000-0000-0000-000000000801','00000000-0000-0000-0000-000000000802','recovery-admin@example.test');
 insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-000000000801');
 insert into public.role_assignments(id,account_id,role,context_key) values('00000000-0000-0000-0000-000000000803','00000000-0000-0000-0000-000000000801','QUAN_TRI','recovery-admin');
-insert into public.privileged_credentials(account_id,password_hash,totp_secret_hash) values('00000000-0000-0000-0000-000000000801',repeat('a',64),repeat('b',64));
+insert into public.privileged_credentials(account_id,password_hash,totp_secret_hash) values('00000000-0000-0000-0000-000000000801',encode(extensions.digest('MatKhau123','sha256'),'hex'),repeat('b',64));
 insert into public.privileged_recovery_codes(account_id,code_hash) values('00000000-0000-0000-0000-000000000801',repeat('c',64));
 insert into public.accounts(id,auth_user_id,email) values
   ('00000000-0000-0000-0000-000000000811','00000000-0000-0000-0000-000000000812','recovery-requester@example.test'),
@@ -14,10 +14,11 @@ insert into public.assisted_recovery_requests(id,target_account_id,requested_by,
   ('00000000-0000-0000-0000-000000000804','00000000-0000-0000-0000-000000000801','00000000-0000-0000-0000-000000000811','Lost device'),
   ('00000000-0000-0000-0000-000000000805','00000000-0000-0000-0000-000000000801','00000000-0000-0000-0000-000000000811','Lost device'),
   ('00000000-0000-0000-0000-000000000806','00000000-0000-0000-0000-000000000801','00000000-0000-0000-0000-000000000811','Lost device');
-select plan(6);
-select is(public.recover_privileged_factor('recovery-admin@example.test',repeat('d',64),repeat('e',64)),'FORBIDDEN','invalid recovery code denied');
-select is(public.recover_privileged_factor('recovery-admin@example.test',repeat('c',64),repeat('e',64)),'RECOVERED','unused recovery code rotates factor');
-select is(public.recover_privileged_factor('recovery-admin@example.test',repeat('c',64),repeat('f',64)),'FORBIDDEN','replayed recovery code denied');
+select plan(7);
+select is(public.recover_privileged_factor('recovery-admin@example.test',repeat('d',64),'ABCDEFGHIJKLMNOPQRSTUVWX234567','MatKhau123'),'FORBIDDEN','invalid recovery code denied');
+select is(public.recover_privileged_factor('recovery-admin@example.test',repeat('c',64),'ABCDEFGHIJKLMNOPQRSTUVWX234567','SaiMatKhau'),'FORBIDDEN','recovery code alone cannot rotate factor');
+select is(public.recover_privileged_factor('recovery-admin@example.test',repeat('c',64),'ABCDEFGHIJKLMNOPQRSTUVWX234567','MatKhau123'),'RECOVERED','recovery code and password rotate factor atomically');
+select is(public.recover_privileged_factor('recovery-admin@example.test',repeat('c',64),'ZYXWVUTSRQPONMLKJIHGFEDC234567','MatKhau123'),'FORBIDDEN','replayed recovery code denied');
 select is(public.approve_assisted_recovery('00000000-0000-0000-0000-000000000804','00000000-0000-0000-0000-000000000821'),'APPROVED','another active admin can approve assisted recovery');
 select is(public.approve_assisted_recovery('00000000-0000-0000-0000-000000000805','00000000-0000-0000-0000-000000000801'),'FORBIDDEN','target cannot approve own assisted recovery');
 select is(public.approve_assisted_recovery('00000000-0000-0000-0000-000000000806','00000000-0000-0000-0000-000000000831'),'FORBIDDEN','non-admin cannot approve assisted recovery');

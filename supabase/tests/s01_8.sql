@@ -1,10 +1,14 @@
 begin;
-select plan(6);
+select plan(10);
 select is((public.reserve_idempotency('fixture','key-a')->>'outcome'),'EXECUTE','first command owns execution');
 select is(public.complete_idempotency((public.reserve_idempotency('fixture','key-a')->>'executionId')::uuid,jsonb_build_object('ok',true)),true,'completes leased execution');
 select is((public.reserve_idempotency('fixture','key-a')->>'outcome'),'REPLAY','replay receives stored result');
 select is(public.admit_mail_quota('AUTH'),'ADMITTED','auth quota admits within cap');
 select is(public.admit_mail_quota('UNKNOWN'),'DENIED','unknown quota category denied');
 select is((select auth_count from public.provider_quota_buckets where bucket_date=current_date),1,'quota increment is atomic');
+select is(public.admit_pseudonymous_rate(repeat('f',64),2,2),'ADMITTED','pseudonymous rate key admits first attempt');
+select is(public.admit_pseudonymous_rate(repeat('f',64),2,2),'ADMITTED','pseudonymous rate key admits up to cap');
+select is(public.admit_pseudonymous_rate(repeat('f',64),2,2),'DENIED','pseudonymous rate key denies over cap');
+select is(public.admit_pseudonymous_rate('203.0.113.1',2,2),'DENIED','raw IP input is never stored as a rate key');
 select * from finish();
 rollback;

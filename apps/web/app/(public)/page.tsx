@@ -41,6 +41,9 @@ export default async function LandingPage({ searchParams }: LandingPageProps) {
 
   return (
     <main>
+      <p className="course-demo-badge" role="status">
+        Môi trường demo học phần · Dữ liệu mô phỏng
+      </p>
       <LandingStateNotice state={landingState} />
       <header className="site-header">
         <a

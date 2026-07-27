@@ -6,6 +6,9 @@ test("S01.1-AC2: landing desktop có CTA, landmark và role chooser bằng tiế
 }) => {
   await page.goto("/");
   await expect(
+    page.getByText("Môi trường demo học phần · Dữ liệu mô phỏng"),
+  ).toBeVisible();
+  await expect(
     page.getByRole("heading", {
       level: 1,
       name: "Đưa dự án đến đúng người có thể giúp nó tiến xa",
