@@ -70,3 +70,4 @@ begin
  update public.auth_pending_flows set consumed_at=clock_timestamp() where id=v_flow.id; insert into public.auth_otp_audit(email,event_type) values(lower(trim(p_email)),'OTP_VERIFIED'); return 'VERIFIED';
 end $$;
 revoke all on function public.reserve_course_otp(text,text), public.issue_course_otp(text,text,text), public.verify_course_otp(text,text) from public;
+grant execute on function public.reserve_course_otp(text,text), public.issue_course_otp(text,text,text), public.verify_course_otp(text,text) to service_role;

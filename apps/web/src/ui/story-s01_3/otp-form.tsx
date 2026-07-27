@@ -61,6 +61,7 @@ export function OtpForm() {
       <p className="otp-notice" role="status" aria-live="polite">
         {state.message}
       </p>
+      {requestState.demoCode && <p data-testid="demo-otp-code">Mã demo: {requestState.demoCode}</p>}
     </section>
   );
 }

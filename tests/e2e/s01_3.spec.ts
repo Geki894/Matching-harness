@@ -13,6 +13,10 @@ test("S01.3: trang đăng nhập OTP hiển thị luồng xác minh tiếng Vi�
   await page.getByLabel("Email đã đăng ký").fill("leader@fpt.edu.vn");
   await page.getByRole("button", { name: "Gửi mã OTP" }).click();
   await expect(page.getByLabel("Mã xác thực gồm 6 chữ số")).toBeVisible();
+  const demoCode = await page.getByTestId("demo-otp-code").textContent();
+  await page.getByLabel("Mã xác thực gồm 6 chữ số").fill((demoCode ?? "").replace(/\D/g, ""));
+  await page.getByRole("button", { name: "Xác minh và tiếp tục" }).click();
+  await expect(page.getByRole("status")).toContainText("Email đã được xác minh");
 });
 
 test("S01.3: context selector khong suy dien quyen", async ({ page }) => {
