@@ -48,6 +48,7 @@ create or replace function public.issue_course_otp(p_email text, p_otp_hash text
 returns text language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_count integer;
 begin
+  perform pg_advisory_xact_lock(hashtextextended(lower(trim(p_email)), 0));
   if not exists (select 1 from public.auth_mail_reservations where email=lower(trim(p_email)) and nonce_hash=p_nonce_hash and consumed_at is null and expires_at > clock_timestamp() for update) then
     insert into public.auth_otp_audit(email,event_type) values(lower(trim(p_email)),'OTP_BYPASS_DENIED');
     return 'RESERVATION_DENIED';

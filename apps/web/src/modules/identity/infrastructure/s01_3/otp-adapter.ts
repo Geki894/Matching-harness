@@ -72,3 +72,10 @@ export async function createCourseSession(input: {
     },
   );
 }
+
+export async function resolveCourseSession(token: string) {
+  return rpc<{ outcome: string; contextKey?: string; role?: string }>(
+    "resolve_ordinary_session",
+    { p_token_hash: hash(token) },
+  );
+}

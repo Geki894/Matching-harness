@@ -13,6 +13,16 @@ test("S01.3: trang đăng nhập OTP có trạng thái tiếng Việt an toàn",
   await expect(page.getByText("Chọn ngữ cảnh làm việc")).toHaveCount(0);
 });
 
+test("S01.3: route làm việc tự xác minh lại opaque session", async ({
+  page,
+}) => {
+  await page.goto("/cong-viec");
+  await expect(page).toHaveURL(/\/dang-nhap$/);
+  await expect(
+    page.getByRole("heading", { name: "Đăng nhập bằng mã OTP" }),
+  ).toBeVisible();
+});
+
 test("S01.3: adapter local xác minh OTP và trả về no-context an toàn", async ({
   page,
 }) => {

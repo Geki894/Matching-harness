@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { requestOtp, verifyOtp } from "../../../app/(app)/dang-nhap/actions";
 import { ContextSelector } from "./context-selector";
 
@@ -10,6 +11,7 @@ const initialState = {
 };
 
 export function OtpForm() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [requestState, requestAction, requesting] = useActionState(
     requestOtp,
@@ -21,6 +23,9 @@ export function OtpForm() {
   );
   const sent = requestState.status === "sent";
   const state = verifyState.status !== "idle" ? verifyState : requestState;
+  useEffect(() => {
+    if (verifyState.destination) router.push(verifyState.destination);
+  }, [router, verifyState.destination]);
   return (
     <section className="otp-card" aria-labelledby="otp-title">
       <p className="section-kicker">XÁC MINH DANH TÍNH</p>

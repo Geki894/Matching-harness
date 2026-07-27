@@ -18,7 +18,7 @@ insert into public.role_assignments(id,account_id,role,context_key) values ('000
 commit;
 
 begin;
-select plan(26);
+select plan(28);
 select is(public.issue_course_otp('otp-fixture@example.test', repeat('a',64), repeat('z',64)), 'RESERVATION_DENIED', 'direct provider bypass is denied');
 select is((select count(*) from public.auth_otp_audit where email='otp-fixture@example.test' and event_type='OTP_ISSUED'), 0::bigint, 'bypass sends zero OTP');
 select ok(public.reserve_course_otp('otp-fixture@example.test', repeat('1',64)) is not null, 'creates signed reservation');
@@ -43,6 +43,9 @@ select is((public.verify_course_otp('session-fixture@example.test', repeat('c',6
 select is((public.create_ordinary_session_from_proof((select id from public.verified_login_proofs where email='session-fixture@example.test'), repeat('d',64), '00000000-0000-0000-0000-000000000603', repeat('e',64))->>'outcome'), 'FORBIDDEN', 'ordinary OTP cannot issue an Administrator session');
 select is((public.create_ordinary_session_from_proof((select id from public.verified_login_proofs where email='session-fixture@example.test'), repeat('d',64), '00000000-0000-0000-0000-000000000604', repeat('e',64))->>'outcome'), 'FORBIDDEN', 'verified proof cannot issue a session for another account');
 select is((public.create_ordinary_session_from_proof((select id from public.verified_login_proofs where email='session-fixture@example.test'), repeat('d',64), '00000000-0000-0000-0000-000000000601', repeat('e',64))->>'outcome'), 'AUTHORIZED', 'verified proof issues one opaque session for its own role');
+select is((public.resolve_ordinary_session(repeat('e',64))->>'outcome'), 'AUTHORIZED', 'route reauthorizes a current opaque session');
+update public.app_sessions set idle_expires_at=clock_timestamp() - interval '1 second' where token_hash=repeat('e',64);
+select is((public.resolve_ordinary_session(repeat('e',64))->>'outcome'), 'FORBIDDEN', 'expired opaque session is denied on route reauthorization');
 select is((public.create_ordinary_session_from_proof((select id from public.verified_login_proofs where email='session-fixture@example.test'), repeat('d',64), '00000000-0000-0000-0000-000000000601', repeat('f',64))->>'outcome'), 'FORBIDDEN', 'verified proof cannot issue a second session');
 update public.auth_pending_flows set created_at=clock_timestamp() - interval '61 seconds' where email='session-fixture@example.test';
 select ok(public.reserve_course_otp('session-fixture@example.test', repeat('5',64)) is not null, 'expiry fixture receives reservation');

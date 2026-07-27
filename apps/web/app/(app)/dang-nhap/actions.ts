@@ -16,6 +16,7 @@ export type OtpActionState = {
   message: string;
   demoCode?: string;
   contexts?: Array<{ id: string; label: string; role: string }>;
+  destination?: string;
 };
 
 async function clearOtpProof() {
@@ -57,6 +58,7 @@ async function issueContextSession(contextId: string): Promise<OtpActionState> {
   return {
     status: "verified",
     message: `Đã vào ngữ cảnh ${result.contextKey ?? "đã chọn"}.`,
+    destination: "/cong-viec",
   };
 }
 export async function requestOtp(

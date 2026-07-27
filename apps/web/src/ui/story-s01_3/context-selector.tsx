@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { selectContext } from "../../../app/(app)/dang-nhap/actions";
 import {
   LoginContext,
@@ -8,11 +9,15 @@ import {
 } from "../../modules/identity/application/s01_3/otp-service";
 
 export function ContextSelector({ contexts }: { contexts: LoginContext[] }) {
+  const router = useRouter();
   const [state, action, pending] = useActionState(selectContext, {
     status: "idle" as const,
     message: "",
   });
   const outcome = resolveLoginContexts(contexts);
+  useEffect(() => {
+    if (state.destination) router.push(state.destination);
+  }, [router, state.destination]);
   if (outcome.kind === "khong-co-quyen")
     return (
       <section className="otp-card">
