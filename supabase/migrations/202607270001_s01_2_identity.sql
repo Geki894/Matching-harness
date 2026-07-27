@@ -1,4 +1,5 @@
 create extension if not exists pgcrypto;
+create extension if not exists dblink;
 
 create table public.accounts (
   id uuid primary key default gen_random_uuid(),
@@ -159,6 +160,18 @@ begin
   return false;
 end $$;
 
+create or replace function public.attempt_server_adapter_raw_read() returns text
+language plpgsql security invoker set search_path = public, pg_temp as $$
+begin
+  begin
+    perform 1 from public.accounts;
+    return 'UNSAFE';
+  exception when insufficient_privilege then
+    insert into identity_audit (event_type, safe_detail) values ('DENIED_SERVICE_ROLE_RAW_ACCESS', 'service role raw domain table read denied');
+    return 'FORBIDDEN';
+  end;
+end $$;
+
 create or replace function public.bump_authority_epoch(p_account_id uuid) returns integer
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_epoch integer;
@@ -174,8 +187,11 @@ revoke all on function public.create_app_session(text, uuid, text, integer, inte
 revoke all on function public.protected_identity_projection(text, uuid, text) from public;
 revoke all on function public.protected_session_mutation(text, uuid, text, integer) from public;
 revoke all on function public.guard_server_adapter_entrypoint(text) from public;
+revoke all on function public.attempt_server_adapter_raw_read() from public;
 revoke all on function public.bump_authority_epoch(uuid) from public;
 grant execute on function public.create_app_session(text, uuid, text, integer, integer) to authenticated;
 grant execute on function public.protected_identity_projection(text, uuid, text) to authenticated;
 grant execute on function public.protected_session_mutation(text, uuid, text, integer) to authenticated;
 grant execute on function public.guard_server_adapter_entrypoint(text) to authenticated;
+grant execute on function public.attempt_server_adapter_raw_read() to service_role;
+grant insert on public.identity_audit to service_role;
