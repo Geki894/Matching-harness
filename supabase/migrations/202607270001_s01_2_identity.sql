@@ -49,6 +49,17 @@ create table public.app_sessions (
 );
 create index app_sessions_live_by_account on public.app_sessions (account_id, issued_at) where revoked_at is null;
 
+create table public.verified_login_proofs (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  purpose text not null check (purpose = 'ORDINARY_LOGIN'),
+  proof_hash text not null check (proof_hash ~ '^[a-f0-9]{64}$'),
+  expires_at timestamptz not null default (clock_timestamp() + interval '10 minutes'),
+  consumed_at timestamptz,
+  created_at timestamptz not null default clock_timestamp()
+);
+create index verified_login_proofs_email_idx on public.verified_login_proofs (email, created_at desc);
+
 create table public.identity_audit (
   id bigint generated always as identity primary key,
   account_id uuid references public.accounts(id) on delete set null,
@@ -67,6 +78,8 @@ alter table public.active_contexts enable row level security;
 alter table public.active_contexts force row level security;
 alter table public.app_sessions enable row level security;
 alter table public.app_sessions force row level security;
+alter table public.verified_login_proofs enable row level security;
+alter table public.verified_login_proofs force row level security;
 alter table public.identity_audit enable row level security;
 alter table public.identity_audit force row level security;
 revoke all on all tables in schema public from anon, authenticated;
@@ -122,7 +135,6 @@ begin
   select 'AUTHORIZED'::text, s.account_id, s.context_key, r.role
   from app_sessions s
   join authority_epochs e on e.account_id = s.account_id and e.epoch = s.authority_epoch
-  join accounts a on a.id = s.account_id and a.auth_user_id = auth.uid()
   join role_assignments r on r.id = s.role_assignment_id and r.account_id = s.account_id and r.active
   where s.token_hash = p_token_hash and s.account_id = p_requested_account_id and s.context_key = p_context_key
     and s.revoked_at is null and s.idle_expires_at > now() and s.absolute_expires_at > now();
@@ -140,7 +152,6 @@ begin
   if exists (
     select 1 from app_sessions s
     join authority_epochs e on e.account_id = s.account_id and e.epoch = s.authority_epoch
-    join accounts a on a.id = s.account_id and a.auth_user_id = auth.uid()
     where s.token_hash = p_token_hash and s.account_id = p_requested_account_id and s.context_key = p_context_key
       and s.authority_epoch = p_expected_epoch and s.revoked_at is null
       and s.idle_expires_at > now() and s.absolute_expires_at > now()
@@ -183,6 +194,7 @@ begin
 end $$;
 
 revoke all on all tables in schema public from service_role;
+revoke all on public.verified_login_proofs from anon, authenticated, service_role;
 revoke all on function public.create_app_session(text, uuid, text, integer, integer) from public;
 revoke all on function public.protected_identity_projection(text, uuid, text) from public;
 revoke all on function public.protected_session_mutation(text, uuid, text, integer) from public;
@@ -190,8 +202,63 @@ revoke all on function public.guard_server_adapter_entrypoint(text) from public;
 revoke all on function public.attempt_server_adapter_raw_read() from public;
 revoke all on function public.bump_authority_epoch(uuid) from public;
 grant execute on function public.create_app_session(text, uuid, text, integer, integer) to authenticated;
-grant execute on function public.protected_identity_projection(text, uuid, text) to authenticated;
-grant execute on function public.protected_session_mutation(text, uuid, text, integer) to authenticated;
+grant execute on function public.protected_identity_projection(text, uuid, text) to service_role;
+grant execute on function public.protected_session_mutation(text, uuid, text, integer) to service_role;
 grant execute on function public.guard_server_adapter_entrypoint(text) to authenticated;
 grant execute on function public.attempt_server_adapter_raw_read() to service_role;
 grant insert on public.identity_audit to service_role;
+
+create or replace function public.record_verified_ordinary_proof(p_email text, p_proof_hash text)
+returns uuid language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_id uuid;
+begin
+  if p_proof_hash !~ '^[a-f0-9]{64}$' then raise exception 'FORBIDDEN'; end if;
+  insert into public.verified_login_proofs(email,purpose,proof_hash)
+    values(lower(trim(p_email)),'ORDINARY_LOGIN',p_proof_hash) returning id into v_id;
+  return v_id;
+end $$;
+
+create or replace function public.create_ordinary_session_from_proof(
+  p_proof_id uuid, p_proof_hash text, p_role_assignment_id uuid, p_token_hash text
+) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_proof public.verified_login_proofs%rowtype; v_account public.accounts%rowtype; v_role public.role_assignments%rowtype; v_epoch integer;
+begin
+  select * into v_proof from public.verified_login_proofs where id=p_proof_id for update;
+  if v_proof.id is null or v_proof.purpose <> 'ORDINARY_LOGIN' or v_proof.consumed_at is not null
+     or v_proof.expires_at <= clock_timestamp() or v_proof.proof_hash <> p_proof_hash then return jsonb_build_object('outcome','FORBIDDEN'); end if;
+  select * into v_account from public.accounts where email=v_proof.email;
+  select * into v_role from public.role_assignments where id=p_role_assignment_id and account_id=v_account.id and active;
+  if v_account.id is null or v_role.id is null or v_role.role='QUAN_TRI' or p_token_hash !~ '^[a-f0-9]{64}$' then return jsonb_build_object('outcome','FORBIDDEN'); end if;
+  perform pg_advisory_xact_lock(hashtextextended(v_account.id::text,0));
+  select epoch into v_epoch from public.authority_epochs where account_id=v_account.id;
+  if v_epoch is null then return jsonb_build_object('outcome','FORBIDDEN'); end if;
+  insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
+    values(v_account.id,v_role.id,v_role.context_key,p_token_hash,v_epoch,clock_timestamp()+interval '24 hours',clock_timestamp()+interval '7 days');
+  with live as (select id,issued_at,count(*) over () live_count from public.app_sessions where account_id=v_account.id and revoked_at is null),
+       oldest as (select id from live where live_count>3 order by issued_at,id limit 1)
+    update public.app_sessions set revoked_at=clock_timestamp(),revoke_reason='ORDINARY_SESSION_LIMIT' where id in (select id from oldest);
+  delete from public.active_contexts where account_id=v_account.id;
+  insert into public.active_contexts(account_id,role_assignment_id,context_key) values(v_account.id,v_role.id,v_role.context_key);
+  update public.verified_login_proofs set consumed_at=clock_timestamp() where id=v_proof.id;
+  insert into public.identity_audit(account_id,event_type,safe_detail) values(v_account.id,'OTP_SESSION_ISSUED','verified server-only OTP proof');
+  return jsonb_build_object('outcome','AUTHORIZED','contextKey',v_role.context_key,'role',v_role.role);
+end $$;
+revoke all on function public.record_verified_ordinary_proof(text,text), public.create_ordinary_session_from_proof(uuid,text,uuid,text) from public;
+grant execute on function public.record_verified_ordinary_proof(text,text), public.create_ordinary_session_from_proof(uuid,text,uuid,text) to service_role;
+
+create or replace function public.resolve_ordinary_session(p_token_hash text)
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare v_session public.app_sessions%rowtype; v_role public.role_assignments%rowtype;
+begin
+  select s.* into v_session from public.app_sessions s
+  join public.authority_epochs e on e.account_id=s.account_id and e.epoch=s.authority_epoch
+  where s.token_hash=p_token_hash and s.revoked_at is null and s.idle_expires_at>clock_timestamp() and s.absolute_expires_at>clock_timestamp()
+  for update;
+  if v_session.id is null then return jsonb_build_object('outcome','FORBIDDEN'); end if;
+  select * into v_role from public.role_assignments where id=v_session.role_assignment_id and account_id=v_session.account_id and active;
+  if v_role.id is null or v_role.role='QUAN_TRI' then return jsonb_build_object('outcome','FORBIDDEN'); end if;
+  update public.app_sessions set last_seen_at=clock_timestamp(), idle_expires_at=least(absolute_expires_at,clock_timestamp()+interval '24 hours') where id=v_session.id;
+  return jsonb_build_object('outcome','AUTHORIZED','contextKey',v_session.context_key,'role',v_role.role);
+end $$;
+revoke all on function public.resolve_ordinary_session(text) from public;
+grant execute on function public.resolve_ordinary_session(text) to service_role;

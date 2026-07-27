@@ -30,6 +30,10 @@ function hasClientDirective(content) {
   return /^\s*["']use client["'];/.test(content);
 }
 
+function hasServerDirective(content) {
+  return /^\s*["']use server["'];/.test(content);
+}
+
 const importPattern = /(?:from\s*|import\s*\()["'](\.{1,2}\/[^"']+)["']/g;
 const moduleExtensions = [".ts", ".tsx", ".js", ".jsx", ".mjs"];
 
@@ -57,6 +61,9 @@ async function inspectClientGraph(entry, matches, visited = new Set()) {
   if (visited.has(entry)) return;
   visited.add(entry);
   const content = await readFile(entry, "utf8");
+  // A Next.js Server Action is represented to the browser as an action reference;
+  // its implementation and server credentials are not part of the client bundle.
+  if (hasServerDirective(content)) return;
   for (const pattern of forbidden) {
     if (pattern.test(content))
       matches.push(`${path.relative(root, entry)} matches ${pattern}`);

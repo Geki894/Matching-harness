@@ -431,6 +431,18 @@ a {
   box-shadow: 0 16px 28px rgba(17, 75, 139, 0.1);
   transform: translateY(-2px);
 }
+.role-card--unavailable {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.role-card--unavailable:hover {
+  border-color: var(--line-200);
+  box-shadow: none;
+  transform: none;
+}
+.role-card--unavailable strong {
+  color: var(--text-secondary);
+}
 .role-card > span {
   display: grid;
   width: 36px;
