@@ -71,7 +71,6 @@ alter table public.identity_audit force row level security;
 revoke all on all tables in schema public from anon, authenticated;
 
 create or replace function public.create_app_session(
-  p_auth_user_id uuid,
   p_token_hash text,
   p_role_assignment_id uuid,
   p_context_key text,
@@ -80,6 +79,7 @@ create or replace function public.create_app_session(
 ) returns uuid
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare
+  v_auth_user_id uuid := auth.uid();
   v_account_id uuid;
   v_epoch integer;
   v_session_id uuid;
@@ -87,14 +87,17 @@ begin
   if p_token_hash !~ '^[a-f0-9]{64}$' or p_idle_minutes < 1 or p_absolute_minutes < p_idle_minutes then
     raise exception 'FORBIDDEN';
   end if;
+  if v_auth_user_id is null then raise exception 'FORBIDDEN'; end if;
+  select id into v_account_id from accounts where auth_user_id = v_auth_user_id;
+  if v_account_id is null then raise exception 'FORBIDDEN'; end if;
+  perform pg_advisory_xact_lock(hashtextextended(v_account_id::text, 0));
   select a.id, e.epoch into v_account_id, v_epoch
   from accounts a join authority_epochs e on e.account_id = a.id
-  where a.auth_user_id = p_auth_user_id;
+  where a.auth_user_id = v_auth_user_id;
   if v_account_id is null or not exists (
     select 1 from role_assignments r
     where r.id = p_role_assignment_id and r.account_id = v_account_id and r.context_key = p_context_key and r.active
   ) then raise exception 'FORBIDDEN'; end if;
-  perform pg_advisory_xact_lock(hashtextextended(v_account_id::text, 0));
   insert into app_sessions (account_id, role_assignment_id, context_key, token_hash, authority_epoch, idle_expires_at, absolute_expires_at)
   values (v_account_id, p_role_assignment_id, p_context_key, p_token_hash, v_epoch,
     now() + make_interval(mins => p_idle_minutes), now() + make_interval(mins => p_absolute_minutes))
@@ -116,6 +119,7 @@ begin
   select 'AUTHORIZED'::text, s.account_id, s.context_key, r.role
   from app_sessions s
   join authority_epochs e on e.account_id = s.account_id and e.epoch = s.authority_epoch
+  join accounts a on a.id = s.account_id and a.auth_user_id = auth.uid()
   join role_assignments r on r.id = s.role_assignment_id and r.account_id = s.account_id and r.active
   where s.token_hash = p_token_hash and s.account_id = p_requested_account_id and s.context_key = p_context_key
     and s.revoked_at is null and s.idle_expires_at > now() and s.absolute_expires_at > now();
@@ -124,17 +128,52 @@ begin
   return query select 'FORBIDDEN'::text, null::uuid, null::text, null::text;
 end $$;
 
+create or replace function public.protected_session_mutation(
+  p_token_hash text, p_requested_account_id uuid, p_context_key text, p_expected_epoch integer
+) returns text
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  perform pg_advisory_xact_lock(hashtextextended(p_requested_account_id::text, 0));
+  if exists (
+    select 1 from app_sessions s
+    join authority_epochs e on e.account_id = s.account_id and e.epoch = s.authority_epoch
+    join accounts a on a.id = s.account_id and a.auth_user_id = auth.uid()
+    where s.token_hash = p_token_hash and s.account_id = p_requested_account_id and s.context_key = p_context_key
+      and s.authority_epoch = p_expected_epoch and s.revoked_at is null
+      and s.idle_expires_at > now() and s.absolute_expires_at > now()
+  ) then
+    insert into identity_audit (account_id, event_type, safe_detail) values (p_requested_account_id, 'AUTHORIZED_SESSION_MUTATION', 'epoch guarded mutation accepted');
+    return 'AUTHORIZED';
+  end if;
+  insert into identity_audit (account_id, event_type, safe_detail) values (p_requested_account_id, 'FORBIDDEN_SESSION_MUTATION', 'stale or foreign session rejected');
+  return 'FORBIDDEN';
+end $$;
+
+create or replace function public.guard_server_adapter_entrypoint(p_entrypoint text) returns boolean
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if p_entrypoint in ('migration', 'worker-claim', 'provider-adapter-transition') then return true; end if;
+  insert into identity_audit (event_type, safe_detail) values ('DENIED_SERVER_ADAPTER_ENTRYPOINT', 'raw domain access entrypoint denied');
+  return false;
+end $$;
+
 create or replace function public.bump_authority_epoch(p_account_id uuid) returns integer
 language plpgsql security definer set search_path = public, pg_temp as $$
 declare v_epoch integer;
 begin
+  perform pg_advisory_xact_lock(hashtextextended(p_account_id::text, 0));
   update authority_epochs set epoch = epoch + 1, updated_at = now() where account_id = p_account_id returning epoch into v_epoch;
   if v_epoch is null then raise exception 'FORBIDDEN'; end if;
   return v_epoch;
 end $$;
 
-revoke all on function public.create_app_session(uuid, text, uuid, text, integer, integer) from public;
+revoke all on all tables in schema public from service_role;
+revoke all on function public.create_app_session(text, uuid, text, integer, integer) from public;
 revoke all on function public.protected_identity_projection(text, uuid, text) from public;
+revoke all on function public.protected_session_mutation(text, uuid, text, integer) from public;
+revoke all on function public.guard_server_adapter_entrypoint(text) from public;
 revoke all on function public.bump_authority_epoch(uuid) from public;
-grant execute on function public.create_app_session(uuid, text, uuid, text, integer, integer) to authenticated;
+grant execute on function public.create_app_session(text, uuid, text, integer, integer) to authenticated;
 grant execute on function public.protected_identity_projection(text, uuid, text) to authenticated;
+grant execute on function public.protected_session_mutation(text, uuid, text, integer) to authenticated;
+grant execute on function public.guard_server_adapter_entrypoint(text) to authenticated;

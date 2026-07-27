@@ -1,5 +1,4 @@
 export type CreateSessionInput = {
-  authUserId: string;
   tokenHash: string;
   roleAssignmentId: string;
   contextKey: string;
