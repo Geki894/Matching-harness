@@ -77,9 +77,8 @@ test("S01.1-AC2: các lối vào vai trò không dẫn đến route 404", async 
   await expect(page.getByRole("heading")).toContainText("OTP");
 
   await page.goto("/#chon-loi-vao");
-  const adminCard = page.locator("article.role-card--unavailable");
-  await expect(adminCard).toHaveAttribute("aria-disabled", "true");
-  await expect(adminCard).toBeVisible();
+  await page.locator('a.role-card[href="/quan-tri/dang-nhap"]').click();
+  await expect(page).toHaveURL(/\/quan-tri\/dang-nhap$/);
 });
 
 test("S01.1-AC2: keyboard focus and 200% zoom keep the desktop journey usable", async ({

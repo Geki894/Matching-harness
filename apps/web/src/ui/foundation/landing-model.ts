@@ -18,7 +18,7 @@ export const roleOptions = [
     title: "Cổng quản trị",
     description:
       "Điều phối danh sách, lịch phòng và hỗ trợ các tình huống cần xử lý.",
-    href: null,
+    href: "/quan-tri/dang-nhap",
   },
 ] as const;
 
