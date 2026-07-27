@@ -1,0 +1,12 @@
+begin;
+insert into public.accounts(id,auth_user_id,email) values('00000000-0000-0000-0000-000000000801','00000000-0000-0000-0000-000000000802','recovery-admin@example.test');
+insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-000000000801');
+insert into public.role_assignments(id,account_id,role,context_key) values('00000000-0000-0000-0000-000000000803','00000000-0000-0000-0000-000000000801','QUAN_TRI','recovery-admin');
+insert into public.privileged_credentials(account_id,password_hash,totp_secret_hash) values('00000000-0000-0000-0000-000000000801',repeat('a',64),repeat('b',64));
+insert into public.privileged_recovery_codes(account_id,code_hash) values('00000000-0000-0000-0000-000000000801',repeat('c',64));
+select plan(3);
+select is(public.recover_privileged_factor('recovery-admin@example.test',repeat('d',64),repeat('e',64)),'FORBIDDEN','invalid recovery code denied');
+select is(public.recover_privileged_factor('recovery-admin@example.test',repeat('c',64),repeat('e',64)),'RECOVERED','unused recovery code rotates factor');
+select is(public.recover_privileged_factor('recovery-admin@example.test',repeat('c',64),repeat('f',64)),'FORBIDDEN','replayed recovery code denied');
+select * from finish();
+rollback;

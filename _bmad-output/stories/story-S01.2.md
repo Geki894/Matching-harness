@@ -27,7 +27,7 @@ có account/context/session/epoch model và database-authorized read/write contr
 
 ### AC1
 
-Given Supabase identity proof and selected account/context; when create_app_session runs; then only opaque session hash, idle/absolute expiry, authority epoch and context are stored; fourth ordinary session atomically revokes oldest by server issuance time.
+Given a server-verified, exact-email ordinary-login proof and selected ordinary account/context; when create_app_session runs; then proof consumption and opaque-session issue commit atomically, only opaque session hash, idle/absolute expiry, authority epoch and context are stored; fourth ordinary session atomically revokes oldest by server issuance time.
 
 ### AC2
 
@@ -52,7 +52,7 @@ Given service-role/server adapter attempts raw domain-table read outside approve
 
 ## Architecture constraints
 
-- Supabase Auth chỉ chứng minh identity; opaque app session và authority epoch quyết định context.
+- Server-only identity-proof adapter chỉ chứng minh identity; opaque app session và authority epoch quyết định context. Browser không gọi direct RPC hoặc nhận server credential.
 - Browser không được mang Supabase secret hoặc đọc domain table trực tiếp.
 - Mọi mutation phải có authorization, idempotency, version/deadline, audit và negative tests.
 
@@ -64,7 +64,7 @@ Given service-role/server adapter attempts raw domain-table read outside approve
 - supabase
 - Owned paths: `apps/web/src/modules/identity/application/s01_2/**`, `apps/web/src/modules/identity/infrastructure/s01_2/**`, `supabase/migrations/*_s01_2_*.sql`, `supabase/tests/s01_2.sql`
 - Allowed read paths: `apps/web/app/**`, `apps/web/src/modules/identity/**`, `apps/web/src/ui/**`, `supabase/**`
-- Owned schema objects: `accounts`, `app_sessions`, `role_assignments`, `active_contexts`, `authority_epochs`
+- Owned schema objects: `accounts`, `app_sessions`, `role_assignments`, `active_contexts`, `authority_epochs`, `verified_login_proofs`
 - Consumed schema objects (read/write only qua owner contract): none
 - Migration predecessors: S01.1
 - Forbidden overlap: Chỉ ghi ownedPaths; allowedReadPaths là read-only và phải gọi public command/query/RPC. Không tạo migration trước khi mọi migrationPredecessors đã merge vào serialized migration head. Không thay đổi product deadline/authority hoặc typed gate outcome trong implementation.

@@ -31,11 +31,11 @@ Given anonymous visitor; when landing loads with normal, reduced-motion and anim
 
 ### AC2
 
-Given syntactically valid email; when request/resend/verify OTP through signed server/Auth-Hook reservation fake adapter; then TTL=10m, max verify=5, resend>=60s, max issue=5/rolling60m, newest invalidates old and direct bypass sends zero mail.
+Given syntactically valid email; when request/resend/verify OTP through signed server/Auth-Hook reservation fake adapter; then exact-email ORDINARY_LOGIN reservation and verified proof each TTL=10m, max verify=5, resend>=60s, max issue=5/rolling60m, newest invalidates old and direct bypass sends zero mail.
 
 ### AC3
 
-Given verified account with 0/1/n contexts; when login completes; then 0 shows safe no-context state, 1 enters it, n requires explicit selector; route/back navigation reauthorizes and expired session preserves only safe local draft.
+Given verified account with 0/1/n ordinary contexts; when login completes; then 0 shows safe no-context state, 1 receives an opaque session and enters it, n requires explicit selector before opaque-session issue atomically consumes the exact verified proof; replay, expiry, another account/context and Administrator context are denied; route/back navigation reauthorizes and expired session preserves only safe local draft.
 
 ## Forbidden scope
 
@@ -48,7 +48,7 @@ Given verified account with 0/1/n contexts; when login completes; then 0 shows s
 
 ## Architecture constraints
 
-- Supabase Auth chỉ chứng minh identity; opaque app session và authority epoch quyết định context.
+- Server-only identity-proof adapter chỉ chứng minh identity; opaque app session và authority epoch quyết định context. Fake/Mailpit proof is HttpOnly, single-use and limited to the course demo.
 - Browser không được mang Supabase secret hoặc đọc domain table trực tiếp.
 - Mọi mutation phải có authorization, idempotency, version/deadline, audit và negative tests.
 
@@ -61,7 +61,7 @@ Given verified account with 0/1/n contexts; when login completes; then 0 shows s
 - Owned paths: `apps/web/src/modules/identity/application/s01_3/**`, `apps/web/src/modules/identity/infrastructure/s01_3/**`, `supabase/migrations/*_s01_3_*.sql`, `supabase/tests/s01_3.sql`, `apps/web/app/(app)/s01_3/**`, `apps/web/src/ui/story-s01_3/**`, `tests/e2e/s01_3.spec.ts`
 - Allowed read paths: `apps/web/app/**`, `apps/web/src/modules/identity/**`, `apps/web/src/ui/**`, `supabase/**`
 - Owned schema objects: `auth_pending_flows`
-- Consumed schema objects (read/write only qua owner contract): none
+- Consumed schema objects (read/write only qua owner contract): `verified_login_proofs` via S01.2 public RPC
 - Migration predecessors: S01.2
 - Forbidden overlap: Chỉ ghi ownedPaths; allowedReadPaths là read-only và phải gọi public command/query/RPC. Không tạo migration trước khi mọi migrationPredecessors đã merge vào serialized migration head. Không thay đổi product deadline/authority hoặc typed gate outcome trong implementation.
 

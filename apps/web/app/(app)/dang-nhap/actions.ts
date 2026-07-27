@@ -1,0 +1,162 @@
+"use server";
+import { cookies } from "next/headers";
+import { randomBytes } from "node:crypto";
+import { isSyntacticallyValidEmail } from "../../../src/modules/identity/application/s01_3/otp-service";
+import {
+  createCourseSession,
+  issueReservedOtp,
+  resolveCourseContexts,
+  verifyReservedOtp,
+} from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
+
+const OTP_PROOF_COOKIE = "mentor_booking_otp_proof";
+const SESSION_COOKIE = "mentor_booking_session";
+export type OtpActionState = {
+  status: "idle" | "sent" | "verified" | "error";
+  message: string;
+  demoCode?: string;
+  contexts?: Array<{ id: string; label: string; role: string }>;
+  destination?: string;
+};
+
+async function clearOtpProof() {
+  (await cookies()).delete(OTP_PROOF_COOKIE);
+}
+
+async function issueContextSession(contextId: string): Promise<OtpActionState> {
+  const jar = await cookies();
+  const [proofId, proof] = String(jar.get(OTP_PROOF_COOKIE)?.value ?? "").split(
+    ".",
+  );
+  if (!proofId || !proof)
+    return {
+      status: "error",
+      message: "Phiên xác minh đã hết hạn. Hãy yêu cầu một mã OTP mới.",
+    };
+  const token = randomBytes(32).toString("base64url");
+  const result = await createCourseSession({
+    proofId,
+    proof,
+    contextId,
+    token,
+  });
+  if (result.outcome !== "AUTHORIZED") {
+    await clearOtpProof();
+    return {
+      status: "error",
+      message: "Không thể cấp phiên làm việc. Hãy xác minh lại email.",
+    };
+  }
+  jar.set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 7 * 24 * 60 * 60,
+    path: "/",
+  });
+  await clearOtpProof();
+  return {
+    status: "verified",
+    message: `Đã vào ngữ cảnh ${result.contextKey ?? "đã chọn"}.`,
+    destination: "/cong-viec",
+  };
+}
+export async function requestOtp(
+  _: OtpActionState,
+  formData: FormData,
+): Promise<OtpActionState> {
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+  if (!isSyntacticallyValidEmail(email))
+    return { status: "error", message: "Hãy nhập một địa chỉ email hợp lệ." };
+  try {
+    const result = await issueReservedOtp(email);
+    return result.outcome === "ISSUED"
+      ? {
+          status: "sent",
+          message:
+            "Mã OTP đã được gửi qua adapter server-only. Hãy nhập mã 6 chữ số.",
+          ...(process.env.COURSE_DEMO_OTP_ECHO === "true"
+            ? { demoCode: result.code }
+            : {}),
+        }
+      : result.outcome === "RESEND_TOO_SOON"
+        ? {
+            status: "error",
+            message: "Vui lòng chờ ít nhất 60 giây trước khi gửi lại mã OTP.",
+          }
+        : {
+            status: "error",
+            message: "Bạn đã chạm quota OTP. Vui lòng thử lại sau.",
+          };
+  } catch {
+    return {
+      status: "error",
+      message: "Dịch vụ xác minh chưa được cấu hình hoặc đang không khả dụng.",
+    };
+  }
+}
+export async function verifyOtp(
+  _: OtpActionState,
+  formData: FormData,
+): Promise<OtpActionState> {
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+  const code = String(formData.get("otp") ?? "");
+  try {
+    const verified = await verifyReservedOtp(email, code);
+    if (verified.outcome !== "VERIFIED" || !verified.proofId)
+      return {
+        status: "error",
+        message: "Mã không hợp lệ, đã hết hạn hoặc đã được dùng.",
+      };
+    const contexts = await resolveCourseContexts(email);
+    const jar = await cookies();
+    jar.set(OTP_PROOF_COOKIE, `${verified.proofId}.${verified.proof}`, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 10 * 60,
+      path: "/",
+    });
+    if (contexts.length === 0) {
+      await clearOtpProof();
+      return {
+        status: "verified",
+        message: "Email đã xác minh nhưng chưa có ngữ cảnh làm việc.",
+        contexts,
+      };
+    }
+    if (contexts.length === 1) {
+      const session = await issueContextSession(contexts[0].id);
+      return { ...session, contexts };
+    }
+    return {
+      status: "verified",
+      message: "Email đã được xác minh. Hãy chọn ngữ cảnh làm việc.",
+      contexts,
+    };
+  } catch {
+    return {
+      status: "error",
+      message: "Không thể xác minh OTP ở thời điểm này.",
+    };
+  }
+}
+
+export async function selectContext(
+  _: OtpActionState,
+  formData: FormData,
+): Promise<OtpActionState> {
+  try {
+    return await issueContextSession(String(formData.get("contextId") ?? ""));
+  } catch {
+    return {
+      status: "error",
+      message:
+        "Không thể chọn ngữ cảnh ở thời điểm này. Hãy xác minh lại email.",
+    };
+  }
+}

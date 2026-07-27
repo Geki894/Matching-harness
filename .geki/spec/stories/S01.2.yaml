@@ -5,16 +5,16 @@ title: "Identity schema, opaque app sessions và protected RPC boundary"
 status: approved
 goal: "Create identity schema, opaque application sessions, and an authorized RPC boundary."
 requirementIds: ["FR-AUTH-04", "FR-AUTH-05", "FR-AUTH-06", "FR-AUTH-07", "FR-AUTH-08"]
-ownedSchemas: ["accounts", "app_sessions", "role_assignments", "active_contexts", "authority_epochs"]
+ownedSchemas: ["accounts", "app_sessions", "role_assignments", "active_contexts", "authority_epochs", "verified_login_proofs"]
 parallelSafe: false
 evidenceRequirements: ["invariant.s01_2.ac1.v1", "invariant.s01_2.ac2.v1", "invariant.s01_2.ac3.v1", "invariant.s01_2.ac4.v1"]
 producesGates: []
 sourceArtifacts:
   - "_bmad-output/product-brief.md#5914de30db7399972178a74c86f9ef2f1707be45627d16f8081c49e29a9ca15d"
   - "_bmad-output/prd.md#86e3bd64a2b97fcf698a21c41c809245220d35afd91e61ec47db83813b07ebe5"
-  - "_bmad-output/architecture.md#1122cd1a4908a97738a2ef6b18524b3b5874a114b6c3e29769495bc0249ba75d"
+  - "_bmad-output/architecture.md#f035e9b607289177ef4391c75036935c7986ed59865bfa0876e37565b2885d39"
 specRevision: "e373d721175f1799c377f1b3e94657bc55edfd3714d3986c8e37d2a14e24fae3"
-architectureRevision: "1122cd1a4908a97738a2ef6b18524b3b5874a114b6c3e29769495bc0249ba75d"
+architectureRevision: "f035e9b607289177ef4391c75036935c7986ed59865bfa0876e37565b2885d39"
 dependencies:
   - "S01.1"
 ownedRequirements:
@@ -28,12 +28,13 @@ handoffFrom:
   - "S01.1 approved contract/result"
 handoffTo:
   - "S01.3 consumes S01.2 result"
+  - "S01.3 consumes the public verified-proof/session factory contract"
   - "S01.4 consumes S01.2 result"
   - "S01.7 consumes S01.2 result"
   - "S01.8 consumes S01.2 result"
   - "S04.3 consumes S01.2 result"
 acceptanceCriteria:
-  - "Given Supabase identity proof and selected account/context; when create_app_session runs; then only opaque session hash, idle/absolute expiry, authority epoch and context are stored; fourth ordinary session atomically revokes oldest by server issuance time."
+  - "Given a server-verified, exact-email ordinary-login proof and selected ordinary account/context; when create_app_session runs; then proof consumption and opaque-session issue commit atomically, only session hash/idle/absolute expiry/authority epoch/context are stored, and fourth ordinary session atomically revokes oldest by server issuance time."
   - "Given two accounts/contexts and protected query/command fixtures; when same-account valid context calls RPC then authorized projection returns; cross-account/context, ordinary-to-Admin and stale-epoch calls return FORBIDDEN with zero rows/mutations and safe audit."
   - "Given concurrent epoch increment and domain mutation; when transactions race; then epoch revocation wins or mutation proves earlier committed authority version; stale session cannot commit afterward."
   - "Given service-role/server adapter attempts raw domain-table read outside approved RPC; when policy test executes; then access is blocked/test-failed and audit records the denied entry point without secret data."
@@ -45,6 +46,7 @@ outOfScope:
   - "Không triển khai lại private logic/schema của dependencies: S01.1; chỉ consume public contracts."
   - "Không hấp thụ acceptance của downstream Stories: S01.3, S01.4, S01.7, S01.8, S04.3."
 architectureConstraints:
+  - "Server-only identity-proof adapter chứng minh identity; browser không gọi direct RPC hoặc nhận server credential."
   - "Supabase Auth chỉ chứng minh identity; opaque app session và authority epoch quyết định context."
   - "Browser không được mang Supabase secret hoặc đọc domain table trực tiếp."
   - "Mọi mutation phải có authorization, idempotency, version/deadline, audit và negative tests."
@@ -69,6 +71,7 @@ ownedSchemaObjects:
   - "role_assignments"
   - "active_contexts"
   - "authority_epochs"
+  - "verified_login_proofs"
 consumedSchemaObjects: []
 sharedContracts:
   - "packages/contracts public DTO/event schemas are additive or versioned."
@@ -109,9 +112,9 @@ sourceArtifactHashes:
   "_bmad-output/prd.md": "86e3bd64a2b97fcf698a21c41c809245220d35afd91e61ec47db83813b07ebe5"
   "_bmad-output/EXPERIENCE.md": "d24dda877a0f4c7769db30eea7182f9c9b83de97491b9781763b80caf54d31df"
   "_bmad-output/DESIGN.md": "468b403758e0b8236fc4671de07f28a27509b121ef254b73309d0a7d0b57343e"
-  "_bmad-output/architecture.md": "1122cd1a4908a97738a2ef6b18524b3b5874a114b6c3e29769495bc0249ba75d"
+  "_bmad-output/architecture.md": "f035e9b607289177ef4391c75036935c7986ed59865bfa0876e37565b2885d39"
   "_bmad-output/epics/index.md": "e373d721175f1799c377f1b3e94657bc55edfd3714d3986c8e37d2a14e24fae3"
-  ".geki/architecture.json": "2ecb23f1550a41f7bd26ebae39cec6149c2d7d137ef70c90a66205558dc85114"
+  ".geki/architecture.json": "fca2a0e95160e61e4b943257651223703d0bf6b76e7f75ba6347bd596bb4ff9f"
 openQuestions: []
 approval:
   approvedAt: "2026-07-26T16:18:01.221Z"
