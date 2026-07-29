@@ -1,9 +1,14 @@
 begin;
-select plan(5);
+select plan(10);
 select is((public.enqueue_fake_delivery('EMAIL','leader@example.test','Lời mời mới','{"meeting":"M-1","proposal":"private"}'::jsonb,'invite:M-1:leader')->>'outcome'),'QUEUED','fake outbox accepts safe delivery');
 select is((public.enqueue_fake_delivery('EMAIL','leader@example.test','Lời mời mới','{}'::jsonb,'invite:M-1:leader')->>'outcome'),'QUEUED','dedup replay stays queued');
 select is((select count(*)::text from public.outbox_messages where idempotency_key='invite:M-1:leader'),'1','dedup key creates one message');
 select ok(public.process_fake_outbox(10) >= 1,'fake worker claims the fixture message without assuming an empty local outbox');
 select is((select status from public.outbox_messages where idempotency_key='invite:M-1:leader'),'DELIVERED','fake delivery stores terminal receipt without live egress');
+select is((public.claim_outbox_worker(repeat('a',64),clock_timestamp(),60)->>'outcome'),'LEASED','fresh nonce claims the single outbox worker lease');
+select is((public.claim_outbox_worker(repeat('a',64),clock_timestamp(),60)->>'outcome'),'REPLAY','the same nonce cannot replay a worker invocation');
+select is((public.claim_outbox_worker(repeat('b',64),clock_timestamp(),60)->>'outcome'),'OVERLAP','another fresh invocation cannot overlap the current worker lease');
+select is((public.claim_outbox_worker(repeat('c',64),clock_timestamp()-interval '5 minutes',60)->>'outcome'),'FORBIDDEN','stale cron invocation is denied at the five-minute boundary');
+select is(public.release_outbox_worker((select lease_token from public.worker_leases where worker_kind='OUTBOX')),'RELEASED','the owning worker can release its lease');
 select * from finish();
 rollback;
