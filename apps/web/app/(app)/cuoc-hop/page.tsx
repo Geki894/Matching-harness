@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { resolveCourseSession } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
 import { readGroupRoomConfirmations } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
-import { confirmRoomAction } from "./actions";
+import { cancelRoomAction, confirmRoomAction } from "./actions";
 export default async function CuocHopPage() {
   const token = (await cookies()).get("mentor_booking_session")?.value;
   if (!token) redirect("/dang-nhap");
@@ -11,6 +11,7 @@ export default async function CuocHopPage() {
     redirect("/dang-nhap");
   const data = await readGroupRoomConfirmations(token);
   const meetings = (data.meetings ?? []) as any[];
+  const confirmed = (data.confirmedMeetings ?? []) as any[];
   const rooms = (data.rooms ?? []) as any[];
   return (
     <main className="auth-shell">
@@ -48,6 +49,32 @@ export default async function CuocHopPage() {
                 <button className="button button--primary">
                   Xác nhận phòng
                 </button>
+              </form>
+            </article>
+          ))
+        )}
+        <h2>Cuộc gặp đã xác nhận</h2>
+        {!confirmed.length ? (
+          <p>Chưa có cuộc gặp nào đã được cấp phòng.</p>
+        ) : (
+          confirmed.map((item) => (
+            <article key={item.meetingId} className="matching-summary">
+              <h3>{item.projectTitle}</h3>
+              <p>
+                {item.roomName} ·{" "}
+                {new Intl.DateTimeFormat("vi-VN", {
+                  dateStyle: "short",
+                  timeStyle: "short",
+                  timeZone: "Asia/Ho_Chi_Minh",
+                }).format(new Date(item.startsAt))}
+              </p>
+              <form action={cancelRoomAction} className="admin-login-form">
+                <input type="hidden" name="meetingId" value={item.meetingId} />
+                <label>
+                  Lý do hủy
+                  <input name="reason" required minLength={1} />
+                </label>
+                <button className="link-button">Hủy cuộc gặp</button>
               </form>
             </article>
           ))

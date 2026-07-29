@@ -192,6 +192,7 @@ export async function readGroupRoomConfirmations(sessionToken: string) {
   return rpc<{
     outcome: string;
     meetings?: Array<Record<string, unknown>>;
+    confirmedMeetings?: Array<Record<string, unknown>>;
     rooms?: Array<Record<string, unknown>>;
   }>("read_group_room_confirmations", { p_token_hash: hash(sessionToken) });
 }
@@ -213,4 +214,18 @@ export async function confirmRoomMeeting(input: {
       p_idempotency_key: input.idempotencyKey,
     },
   );
+}
+
+export async function cancelRoomMeeting(input: {
+  sessionToken: string;
+  meetingId: string;
+  reason: string;
+  idempotencyKey: string;
+}) {
+  return rpc<string>("cancel_room_meeting_v2", {
+    p_token_hash: hash(input.sessionToken),
+    p_meeting_id: input.meetingId,
+    p_reason: input.reason,
+    p_idempotency_key: input.idempotencyKey,
+  });
 }
