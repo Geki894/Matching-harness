@@ -1,5 +1,5 @@
 begin;
-select plan(32);
+select plan(34);
 select is(public.seed_matching_demo_actors(),'SEEDED','demo actors are ready for a leader-owned request');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('9',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
@@ -34,6 +34,13 @@ insert into public.invitations(request_id,candidate_name,candidate_profile_id,ph
 select r.id,p.display_name,p.id,'OFFERED',clock_timestamp()+interval '36 hours' from public.matching_requests r join public.projects pr on pr.id=r.project_id join public.professional_profiles p on p.profile_type='MENTOR' where pr.title='Proposal review fixture';
 select is(public.report_proposal_problem(repeat('9',64),(select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'Khong the mo proposal'),'PROPOSAL_REVIEW_OPENED','group can pause one invitation for a proposal access problem');
 select is((select phase from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'PROPOSAL_UNAVAILABLE','proposal review removes the active response deadline while Admin investigates');
+insert into public.accounts(id,auth_user_id,email) values('00000000-0000-0000-0000-000000006101','00000000-0000-0000-0000-000000006102','admin.proposal.fixture@test');
+insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-000000006101');
+insert into public.role_assignments(account_id,role,context_key) values('00000000-0000-0000-0000-000000006101','QUAN_TRI','proposal-fixture-admin');
+insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
+select a.id,r.id,r.context_key,repeat('5',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days' from public.accounts a join public.role_assignments r on r.account_id=a.id join public.authority_epochs e on e.account_id=a.id where a.email='admin.proposal.fixture@test';
+select is(public.resolve_proposal_problem_as_admin(repeat('5',64),(select id from public.proposal_problem_reviews order by created_at desc limit 1),true),'RESUMED','Admin can resume the paused invitation from its remaining deadline budget');
+select is((select phase from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'OFFERED','resume restores the source invitation phase instead of creating a new offer');
 delete from public.invitations where candidate_profile_id is not null;
 select is(public.seed_epic_two_demo(),'SEEDED','seeds an Epic 2 request');
 select is((select status from public.matching_requests order by created_at desc limit 1),'PENDING_SELECTION','request starts ready for matching');
