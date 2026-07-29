@@ -43,6 +43,7 @@ export async function issuePersonInvitationAction(formData: FormData) {
     redirect("/quan-tri?invite=invalid");
   }
 
+  let destination = "/quan-tri?invite=failed";
   try {
     const invitationToken = randomBytes(32).toString("base64url");
     const result = await issuePersonInvitation({
@@ -51,14 +52,14 @@ export async function issuePersonInvitationAction(formData: FormData) {
       targetKind: targetKind as "LEADER" | "MENTOR" | "NHA_DAU_TU",
       token: invitationToken,
     });
-    redirect(
+    destination =
       result.outcome === "PENDING_DELIVERY"
         ? "/quan-tri?invite=queued"
-        : "/quan-tri?invite=failed",
-    );
+        : "/quan-tri?invite=failed";
   } catch {
-    redirect("/quan-tri?invite=failed");
+    destination = "/quan-tri?invite=failed";
   }
+  redirect(destination);
 }
 
 export async function resolveLateCancellationAction(formData: FormData) {
