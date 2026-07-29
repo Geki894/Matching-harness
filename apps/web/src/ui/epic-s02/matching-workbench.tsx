@@ -241,6 +241,12 @@ export function MatchingWorkbench({
                 </div>
               </dl>
             </div>
+            <label>
+              <input name="proposalAcknowledged" type="checkbox" required /> Tôi
+              xác nhận proposal (nếu có) chỉ dùng định dạng .doc, .docx hoặc
+              .pdf, đã bật quyền xem qua liên kết và sẽ được đóng băng cho lời
+              mời này.
+            </label>
             <button
               className="button button--primary"
               type="submit"

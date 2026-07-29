@@ -1,5 +1,5 @@
 begin;
-select plan(41);
+select plan(43);
 select is(public.seed_matching_demo_actors(),'SEEDED','demo actors are ready for a leader-owned request');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('9',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
@@ -18,12 +18,14 @@ select is(public.evaluate_matching_suggestion(repeat('9',64),(select id from pub
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('8',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
 from public.accounts a join public.role_assignments r on r.account_id=a.id and r.role='MENTOR' join public.authority_epochs e on e.account_id=a.id where a.email='mentor.demo@mentor-booking.test';
-select is((public.dispatch_matching_invitation(repeat('9',64),(select id from public.matching_suggestions where candidate_profile_id is not null order by fit_score desc limit 1),'invite-demo-1')->>'outcome'),'PENDING_DELIVERY','leader sends one persisted invitation to a ranked relevant candidate');
+select is((public.dispatch_matching_invitation(repeat('9',64),(select id from public.matching_suggestions where candidate_profile_id is not null order by fit_score desc limit 1),'invite-no-ack',false)->>'outcome'),'PROPOSAL_ACKNOWLEDGEMENT_REQUIRED','dispatch is blocked until the leader acknowledges the proposal declaration');
+select is((public.dispatch_matching_invitation(repeat('9',64),(select id from public.matching_suggestions where candidate_profile_id is not null order by fit_score desc limit 1),'invite-demo-1',true)->>'outcome'),'PENDING_DELIVERY','leader confirms and freezes the proposal before dispatch');
+select is((select count(*) from public.proposal_declarations),1::bigint,'first valid dispatch creates exactly one immutable proposal declaration');
 select is(public.record_dispatch_accepted((select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'fixture-receipt-001',clock_timestamp()),'OFFERED','candidate deadline starts only after delivery receipt');
 select is(public.respond_to_profile_invitation(repeat('8',64),(select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'REJECT',null,null,'Lich cong tac da kin'),'REJECTED','only the invited active professional can reject with a reason');
 delete from public.candidate_cooldowns;
 select is((select count(*) from public.outbox_messages where topic='notification.invitation'),1::bigint,'dispatch records a durable fake notification for later delivery');
-select is((public.dispatch_matching_invitation(repeat('9',64),(select id from public.matching_suggestions where candidate_profile_id is not null order by fit_score desc limit 1),'invite-demo-2')->>'outcome'),'PENDING_DELIVERY','group can make a fresh offer after the prior candidate response closes');
+select is((public.dispatch_matching_invitation(repeat('9',64),(select id from public.matching_suggestions where candidate_profile_id is not null order by fit_score desc limit 1),'invite-demo-2',true)->>'outcome'),'PENDING_DELIVERY','group can make a fresh offer after the prior candidate response closes');
 select is(public.record_dispatch_accepted((select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'fixture-receipt-002',clock_timestamp()),'OFFERED','second delivery receipt starts its own candidate deadline');
 select is(public.respond_to_profile_invitation(repeat('8',64),(select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'COUNTER',(select (item->>'slotVersionId')||'|'||(item->>'startsAt') from jsonb_array_elements(public.read_eligible_slot_occurrences()) item limit 1),'TRUC_TIEP',null),'COUNTERED','candidate can counter only with a concrete valid slot and a new deadline');
 select is(public.respond_to_counter_as_group(repeat('9',64),(select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'ACCEPT',3,'counter-demo-001'),'ACCEPTED','leader can accept the versioned counter exactly once');

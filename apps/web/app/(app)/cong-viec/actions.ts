@@ -157,6 +157,7 @@ export async function dispatchInvitationAction(
       sessionToken,
       suggestionId,
       idempotencyKey: `ui-invitation-${randomUUID()}`,
+      proposalAcknowledged: formData.get("proposalAcknowledged") === "on",
     });
     return result.outcome === "OFFERED"
       ? {

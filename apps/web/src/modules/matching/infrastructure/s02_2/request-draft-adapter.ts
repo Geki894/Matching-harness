@@ -136,6 +136,7 @@ export async function dispatchInvitation(input: {
   sessionToken: string;
   suggestionId: string;
   idempotencyKey: string;
+  proposalAcknowledged: boolean;
 }) {
   const tokenHash = hash(input.sessionToken);
   const evaluated = await rpc<string>("evaluate_matching_suggestion", {
@@ -151,6 +152,7 @@ export async function dispatchInvitation(input: {
       p_token_hash: tokenHash,
       p_suggestion_id: input.suggestionId,
       p_idempotency_key: input.idempotencyKey,
+      p_proposal_acknowledged: input.proposalAcknowledged,
     },
   );
   if (dispatched.outcome !== "PENDING_DELIVERY" || !dispatched.invitationId) {
