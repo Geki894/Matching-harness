@@ -1,5 +1,6 @@
 "use server";
 import { cookies } from "next/headers";
+import { randomUUID } from "node:crypto";
 import {
   reportProposalProblem,
   respondToProfileInvitation,
@@ -14,6 +15,8 @@ export async function respondInvitationAction(formData: FormData) {
     sessionToken: token,
     invitationId: String(formData.get("invitationId")),
     action,
+    phaseVersion: Number(formData.get("phaseVersion")),
+    idempotencyKey: `candidate-response-${randomUUID()}`,
     slot:
       String(
         formData.get(action === "COUNTER" ? "counterSlot" : "slot") || "",

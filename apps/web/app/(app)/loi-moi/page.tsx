@@ -52,6 +52,11 @@ export default async function LoiMoiPage() {
                     className="admin-login-form"
                   >
                     <input type="hidden" name="invitationId" value={item.id} />
+                    <input
+                      type="hidden"
+                      name="phaseVersion"
+                      value={item.phaseVersion}
+                    />
                     <label>
                       Chọn khung giờ nhóm đã đề xuất
                       <select name="slot" required>

@@ -183,6 +183,8 @@ export async function respondToProfileInvitation(input: {
   sessionToken: string;
   invitationId: string;
   action: "ACCEPT" | "COUNTER" | "REJECT";
+  phaseVersion: number;
+  idempotencyKey: string;
   slot?: string;
   mode?: string;
   reason?: string;
@@ -194,6 +196,8 @@ export async function respondToProfileInvitation(input: {
     p_slot: input.slot ?? null,
     p_mode: input.mode ?? null,
     p_reason: input.reason ?? null,
+    p_expected_phase_version: input.phaseVersion,
+    p_idempotency_key: input.idempotencyKey,
   });
 }
 
