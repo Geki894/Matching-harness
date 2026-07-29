@@ -44,7 +44,11 @@ if (!seedResponse.ok) throw new Error("Không thể seed fixture Epic 2 local.")
 
 const result = spawnSync(
   process.execPath,
-  [resolve("node_modules", "playwright", "cli.js"), "test"],
+  [
+    resolve("node_modules", "playwright", "cli.js"),
+    "test",
+    ...process.argv.slice(2),
+  ],
   {
     stdio: "inherit",
     env: {

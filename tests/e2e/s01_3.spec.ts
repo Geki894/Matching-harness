@@ -23,7 +23,7 @@ test("S01.3: route làm việc tự xác minh lại opaque session", async ({
   ).toBeVisible();
 });
 
-test("S01.3: adapter local xác minh OTP và trả về no-context an toàn", async ({
+test("S04.4: email chưa có vai trò có thể bắt đầu đăng ký Mentor/Nhà đầu tư", async ({
   page,
 }) => {
   test.skip(
@@ -39,6 +39,10 @@ test("S01.3: adapter local xác minh OTP và trả về no-context an toàn", as
     .fill((demoCode ?? "").replace(/\D/g, ""));
   await page.getByRole("button", { name: "Xác minh và tiếp tục" }).click();
   await expect(
-    page.getByRole("heading", { name: "Chưa có ngữ cảnh làm việc" }),
+    page.getByRole("heading", { name: "Đăng ký hồ sơ chuyên môn" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Tôi là Mentor" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Tôi là Nhà đầu tư" }),
   ).toBeVisible();
 });

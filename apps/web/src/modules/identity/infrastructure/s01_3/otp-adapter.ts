@@ -61,6 +61,62 @@ export async function resolveCourseContexts(email: string) {
   );
 }
 
+export async function readProfessionalDraftFromProof(input: {
+  proofId: string;
+  proof: string;
+}) {
+  return rpc<{
+    outcome: "DRAFT" | "NO_DRAFT" | "FORBIDDEN";
+    profileId?: string;
+    profileType?: "MENTOR" | "NHA_DAU_TU";
+    version?: number;
+  }>("read_professional_draft_from_proof", {
+    p_proof_id: input.proofId,
+    p_proof_hash: hash(input.proof),
+  });
+}
+
+export async function createProfessionalDraftFromProof(input: {
+  proofId: string;
+  proof: string;
+  profileType: "MENTOR" | "NHA_DAU_TU";
+}) {
+  return rpc<{ outcome: string; profileId?: string }>(
+    "create_professional_draft_from_proof",
+    {
+      p_proof_id: input.proofId,
+      p_proof_hash: hash(input.proof),
+      p_profile_type: input.profileType,
+    },
+  );
+}
+
+export async function submitProfessionalProfileFromProof(input: {
+  proofId: string;
+  proof: string;
+  profileId: string;
+  displayName: string;
+  organization: string;
+  title: string;
+  bio: string;
+  interests: string;
+  evidenceUrl: string;
+  expectedVersion: number;
+}) {
+  return rpc<string>("submit_professional_profile_from_proof", {
+    p_proof_id: input.proofId,
+    p_proof_hash: hash(input.proof),
+    p_profile_id: input.profileId,
+    p_display_name: input.displayName,
+    p_organization: input.organization,
+    p_title: input.title,
+    p_bio: input.bio,
+    p_interests: input.interests,
+    p_evidence_url: input.evidenceUrl,
+    p_expected_version: String(input.expectedVersion),
+  });
+}
+
 export async function createCourseSession(input: {
   proofId: string;
   proof: string;

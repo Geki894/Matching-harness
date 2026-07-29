@@ -3,9 +3,12 @@ import { cookies } from "next/headers";
 import { randomBytes } from "node:crypto";
 import { isSyntacticallyValidEmail } from "../../../src/modules/identity/application/s01_3/otp-service";
 import {
+  createProfessionalDraftFromProof,
   createCourseSession,
   issueReservedOtp,
+  readProfessionalDraftFromProof,
   resolveCourseContexts,
+  submitProfessionalProfileFromProof,
   verifyReservedOtp,
 } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
 
@@ -16,6 +19,11 @@ export type OtpActionState = {
   message: string;
   demoCode?: string;
   contexts?: Array<{ id: string; label: string; role: string }>;
+  professionalDraft?: {
+    profileId: string;
+    profileType: "MENTOR" | "NHA_DAU_TU";
+    version: number;
+  };
   destination?: string;
 };
 
@@ -125,11 +133,26 @@ export async function verifyOtp(
       path: "/",
     });
     if (contexts.length === 0) {
-      await clearOtpProof();
+      const draft = await readProfessionalDraftFromProof({
+        proofId: verified.proofId,
+        proof: verified.proof,
+      });
       return {
         status: "verified",
         message: "Email đã xác minh nhưng chưa có ngữ cảnh làm việc.",
         contexts,
+        ...(draft.outcome === "DRAFT" &&
+        draft.profileId &&
+        draft.profileType &&
+        typeof draft.version === "number"
+          ? {
+              professionalDraft: {
+                profileId: draft.profileId,
+                profileType: draft.profileType,
+                version: draft.version,
+              },
+            }
+          : {}),
       };
     }
     if (contexts.length === 1) {
@@ -147,6 +170,79 @@ export async function verifyOtp(
       message: "Không thể xác minh OTP ở thời điểm này.",
     };
   }
+}
+
+async function readOtpProofCookie() {
+  return String((await cookies()).get(OTP_PROOF_COOKIE)?.value ?? "").split(
+    ".",
+  );
+}
+
+export async function createProfessionalDraft(
+  _: OtpActionState,
+  formData: FormData,
+): Promise<OtpActionState> {
+  const [proofId, proof] = await readOtpProofCookie();
+  const profileType = String(formData.get("profileType") ?? "");
+  if (!proofId || !proof || !["MENTOR", "NHA_DAU_TU"].includes(profileType)) {
+    return {
+      status: "error",
+      message: "Phiên xác minh đã hết hạn. Hãy nhận OTP mới.",
+    };
+  }
+  const result = await createProfessionalDraftFromProof({
+    proofId,
+    proof,
+    profileType: profileType as "MENTOR" | "NHA_DAU_TU",
+  });
+  await clearOtpProof();
+  return result.outcome === "DRAFT_CREATED"
+    ? {
+        status: "verified",
+        message:
+          "Đã tạo bản nháp hồ sơ. Hãy xác minh OTP một lần nữa để hoàn thiện và gửi yêu cầu duyệt.",
+      }
+    : {
+        status: "error",
+        message: "Không thể tạo hồ sơ chuyên môn. Hãy xác minh lại email.",
+      };
+}
+
+export async function submitProfessionalProfile(
+  _: OtpActionState,
+  formData: FormData,
+): Promise<OtpActionState> {
+  const [proofId, proof] = await readOtpProofCookie();
+  if (!proofId || !proof) {
+    return {
+      status: "error",
+      message: "Phiên xác minh đã hết hạn. Hãy nhận OTP mới.",
+    };
+  }
+  const result = await submitProfessionalProfileFromProof({
+    proofId,
+    proof,
+    profileId: String(formData.get("profileId") ?? ""),
+    displayName: String(formData.get("displayName") ?? ""),
+    organization: String(formData.get("organization") ?? ""),
+    title: String(formData.get("title") ?? ""),
+    bio: String(formData.get("bio") ?? ""),
+    interests: String(formData.get("interests") ?? ""),
+    evidenceUrl: String(formData.get("evidenceUrl") ?? ""),
+    expectedVersion: Number(formData.get("version")),
+  });
+  await clearOtpProof();
+  return result === "REQUESTED"
+    ? {
+        status: "verified",
+        message:
+          "Hồ sơ đã được gửi. Admin sẽ xem xét trước khi cấp quyền nhận lời mời.",
+      }
+    : {
+        status: "error",
+        message:
+          "Không thể gửi hồ sơ. Hãy xác minh lại email và kiểm tra các trường bắt buộc.",
+      };
 }
 
 export async function selectContext(
