@@ -1,6 +1,7 @@
 import "server-only";
 
 export type ScheduleSlot = {
+  id: string;
   weekday: number;
   slotNumber: number;
   startsAt: string;

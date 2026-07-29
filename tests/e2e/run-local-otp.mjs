@@ -55,4 +55,10 @@ const result = spawnSync(
 );
 
 if (result.error) throw result.error;
+const cleanup = spawnSync("supabase", ["db", "reset", "--local"], {
+  stdio: "inherit",
+});
+if (cleanup.error || cleanup.status !== 0) {
+  throw new Error("Không thể dọn Supabase local disposable sau khi chạy E2E.");
+}
 process.exitCode = result.status ?? 1;

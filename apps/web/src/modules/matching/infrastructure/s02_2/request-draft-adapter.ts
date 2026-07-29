@@ -28,6 +28,14 @@ async function rpc<T>(name: string, body: Record<string, unknown>): Promise<T> {
   return (await response.json()) as T;
 }
 
+type RankedCandidate = {
+  id: string;
+  name: string;
+  type: string;
+  fitScore: number;
+  explanation: string;
+};
+
 export async function createMatchingDraft(input: {
   sessionToken: string;
   title: string;
@@ -49,4 +57,107 @@ export async function createMatchingDraft(input: {
       p_supported_modes: input.supportedModes,
     },
   );
+}
+
+export async function saveSlotsAndRank(input: {
+  sessionToken: string;
+  requestId: string;
+  slotIds: string[];
+}) {
+  const tokenHash = hash(input.sessionToken);
+  const created = await rpc<{
+    outcome: string;
+    selectionSetId?: string;
+    version?: number;
+  }>("create_slot_selection_set", {
+    p_token_hash: tokenHash,
+    p_request_id: input.requestId,
+  });
+  if (
+    created.outcome !== "CREATED" ||
+    !created.selectionSetId ||
+    !created.version
+  ) {
+    return { outcome: "SLOT_INVALID", candidates: [] as RankedCandidate[] };
+  }
+  const updated = await rpc<{
+    outcome: string;
+    version?: number;
+    contentHash?: string;
+  }>("update_slot_selection_set", {
+    p_token_hash: tokenHash,
+    p_set_id: created.selectionSetId,
+    p_expected_version: created.version,
+    p_add: input.slotIds,
+    p_remove: [],
+  });
+  if (
+    updated.outcome !== "UPDATED" ||
+    !updated.version ||
+    !updated.contentHash
+  ) {
+    return { outcome: "SLOT_INVALID", candidates: [] as RankedCandidate[] };
+  }
+  const frozen = await rpc<string>("freeze_slot_selection_set", {
+    p_token_hash: tokenHash,
+    p_set_id: created.selectionSetId,
+    p_expected_version: updated.version,
+    p_expected_hash: updated.contentHash,
+  });
+  if (frozen !== "FROZEN") {
+    return { outcome: "SLOT_INVALID", candidates: [] as RankedCandidate[] };
+  }
+  const ranked = await rpc<{ outcome: string }>(
+    "refresh_matching_suggestions",
+    {
+      p_token_hash: tokenHash,
+      p_request_id: input.requestId,
+    },
+  );
+  if (ranked.outcome !== "RANKED") {
+    return { outcome: ranked.outcome, candidates: [] as RankedCandidate[] };
+  }
+  const projection = await rpc<{
+    outcome: string;
+    candidates?: RankedCandidate[];
+  }>("read_matching_suggestions_for_group", {
+    p_token_hash: tokenHash,
+    p_request_id: input.requestId,
+  });
+  return {
+    outcome: projection.outcome,
+    candidates: projection.candidates ?? [],
+  };
+}
+
+export async function dispatchInvitation(input: {
+  sessionToken: string;
+  suggestionId: string;
+  idempotencyKey: string;
+}) {
+  const tokenHash = hash(input.sessionToken);
+  const evaluated = await rpc<string>("evaluate_matching_suggestion", {
+    p_token_hash: tokenHash,
+    p_suggestion_id: input.suggestionId,
+    p_relevance: "RELEVANT",
+    p_note: "Leader chọn từ danh sách xếp hạng.",
+  });
+  if (evaluated !== "EVALUATED") return { outcome: "INVITATION_INVALID" };
+  const dispatched = await rpc<{ outcome: string; invitationId?: string }>(
+    "dispatch_matching_invitation",
+    {
+      p_token_hash: tokenHash,
+      p_suggestion_id: input.suggestionId,
+      p_idempotency_key: input.idempotencyKey,
+    },
+  );
+  if (dispatched.outcome !== "PENDING_DELIVERY" || !dispatched.invitationId) {
+    return dispatched;
+  }
+  const receipt = await rpc<string>("record_dispatch_accepted", {
+    p_invitation_id: dispatched.invitationId,
+    p_provider_receipt: `fake-in-app:${dispatched.invitationId}`,
+    p_accepted_at: new Date().toISOString(),
+  });
+  return { outcome: receipt, invitationId: dispatched.invitationId };
 }

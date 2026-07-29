@@ -1,12 +1,34 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { createMatchingDraft } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
+import { randomUUID } from "node:crypto";
+import {
+  createMatchingDraft,
+  dispatchInvitation,
+  saveSlotsAndRank,
+} from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
 
 export type MatchingDraftState = {
   status: "idle" | "created" | "error";
   message: string;
   requestId?: string;
+};
+
+export type SlotRankingState = {
+  status: "idle" | "ranked" | "error";
+  message: string;
+  candidates: Array<{
+    id: string;
+    name: string;
+    type: string;
+    fitScore: number;
+    explanation: string;
+  }>;
+};
+
+export type InvitationState = {
+  status: "idle" | "offered" | "error";
+  message: string;
 };
 
 export async function createMatchingDraftAction(
@@ -64,6 +86,77 @@ export async function createMatchingDraftAction(
     return {
       status: "error",
       message: "Không thể kết nối dữ liệu dự án ở thời điểm này.",
+    };
+  }
+}
+
+export async function saveSlotsAndRankAction(
+  _: SlotRankingState,
+  formData: FormData,
+): Promise<SlotRankingState> {
+  const sessionToken = (await cookies()).get("mentor_booking_session")?.value;
+  const requestId = String(formData.get("requestId") ?? "");
+  const slotIds = formData.getAll("slotIds").map(String);
+  if (!sessionToken || !requestId || !slotIds.length) {
+    return {
+      status: "error",
+      message: "Hãy chọn ít nhất một khung giờ.",
+      candidates: [],
+    };
+  }
+  try {
+    const result = await saveSlotsAndRank({ sessionToken, requestId, slotIds });
+    if (result.outcome !== "OK" || !result.candidates.length) {
+      return {
+        status: "error",
+        message:
+          "Chưa tìm được người phù hợp. Bạn có thể điều chỉnh đề tài hoặc thử lại sau.",
+        candidates: [],
+      };
+    }
+    return {
+      status: "ranked",
+      message: "Đã lưu khung giờ và xếp hạng người phù hợp.",
+      candidates: result.candidates,
+    };
+  } catch {
+    return {
+      status: "error",
+      message: "Không thể lưu khung giờ ở thời điểm này.",
+      candidates: [],
+    };
+  }
+}
+
+export async function dispatchInvitationAction(
+  _: InvitationState,
+  formData: FormData,
+): Promise<InvitationState> {
+  const sessionToken = (await cookies()).get("mentor_booking_session")?.value;
+  const suggestionId = String(formData.get("suggestionId") ?? "");
+  if (!sessionToken || !suggestionId) {
+    return { status: "error", message: "Chưa chọn người nhận lời mời." };
+  }
+  try {
+    const result = await dispatchInvitation({
+      sessionToken,
+      suggestionId,
+      idempotencyKey: `ui-invitation-${randomUUID()}`,
+    });
+    return result.outcome === "OFFERED"
+      ? {
+          status: "offered",
+          message:
+            "Lời mời đã được gửi qua kênh in-app demo. Người nhận có 36 giờ để phản hồi.",
+        }
+      : {
+          status: "error",
+          message: "Không thể gửi lời mời. Hãy làm mới danh sách rồi thử lại.",
+        };
+  } catch {
+    return {
+      status: "error",
+      message: "Không thể gửi lời mời ở thời điểm này.",
     };
   }
 }

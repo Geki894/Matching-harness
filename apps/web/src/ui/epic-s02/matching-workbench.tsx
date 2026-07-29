@@ -1,43 +1,61 @@
 "use client";
 
 import { type ReactNode, useActionState, useState } from "react";
-import { createMatchingDraftAction } from "../../../app/(app)/cong-viec/actions";
+import {
+  createMatchingDraftAction,
+  dispatchInvitationAction,
+  saveSlotsAndRankAction,
+} from "../../../app/(app)/cong-viec/actions";
 
-const slots = [
-  "Thứ Hai · Ca 3",
-  "Thứ Ba · Ca 2",
-  "Thứ Tư · Ca 4",
-  "Thứ Năm · Ca 1",
-  "Thứ Sáu · Ca 3",
-  "Thứ Bảy · Ca 2",
+type Slot = {
+  id: string;
+  weekday: number;
+  slotNumber: number;
+  startsAt: string;
+  endsAt: string;
+};
+
+const weekdayLabels = [
+  "",
+  "Thứ Hai",
+  "Thứ Ba",
+  "Thứ Tư",
+  "Thứ Năm",
+  "Thứ Sáu",
+  "Thứ Bảy",
 ];
-
-const people = [
-  "TS. Nguyễn Hải An · Mentor công nghệ",
-  "Lê Thanh Vy · Nhà đầu tư EdTech",
-  "Phạm Minh Khoa · Mentor marketing",
-];
-
-const initialDraftState = { status: "idle" as const, message: "" };
+const draftInitial = { status: "idle" as const, message: "" };
+const rankingInitial = { status: "idle" as const, message: "", candidates: [] };
+const invitationInitial = { status: "idle" as const, message: "" };
 
 export function MatchingWorkbench({
   sessionControls,
+  slots,
 }: {
   sessionControls?: ReactNode;
+  slots: Slot[];
 }) {
   const [step, setStep] = useState(1);
   const [picked, setPicked] = useState<string[]>([]);
   const [person, setPerson] = useState("");
-  const [sent, setSent] = useState(false);
   const [draftState, draftAction, pendingDraft] = useActionState(
     createMatchingDraftAction,
-    initialDraftState,
+    draftInitial,
+  );
+  const [rankingState, rankingAction, pendingRanking] = useActionState(
+    saveSlotsAndRankAction,
+    rankingInitial,
+  );
+  const [invitationState, invitationAction, pendingInvitation] = useActionState(
+    dispatchInvitationAction,
+    invitationInitial,
   );
 
-  const canContinue =
-    (step === 1 && draftState.status === "created") ||
-    (step === 2 && picked.length > 0) ||
-    (step === 3 && person.length > 0);
+  const slotLabel = (slot: Slot) =>
+    `${weekdayLabels[slot.weekday]} · Ca ${slot.slotNumber} (${slot.startsAt}–${slot.endsAt})`;
+  const selectedCandidate = rankingState.candidates.find(
+    (candidate) => candidate.id === person,
+  );
 
   return (
     <main className="auth-shell">
@@ -128,83 +146,109 @@ export function MatchingWorkbench({
           </form>
         ) : null}
 
-        {step === 2 ? (
-          <fieldset className="matching-fieldset">
-            <legend>Chọn mọi khung giờ nhóm có thể tham gia</legend>
-            <p>
-              Khung giờ chỉ là đề xuất; chưa được giữ chỗ cho tới khi người được
-              mời chấp nhận.
-            </p>
-            {slots.map((slot) => (
-              <label key={slot}>
-                <input
-                  type="checkbox"
-                  checked={picked.includes(slot)}
-                  onChange={() =>
-                    setPicked((current) =>
-                      current.includes(slot)
-                        ? current.filter((item) => item !== slot)
-                        : [...current, slot],
-                    )
-                  }
-                />
-                {slot}
-              </label>
-            ))}
-          </fieldset>
+        {step === 2 && draftState.requestId ? (
+          <form action={rankingAction} className="admin-login-form">
+            <input
+              name="requestId"
+              type="hidden"
+              value={draftState.requestId}
+            />
+            <fieldset className="matching-fieldset">
+              <legend>Chọn mọi khung giờ nhóm có thể tham gia</legend>
+              <p>
+                Khung giờ chỉ là đề xuất; chưa được giữ chỗ cho tới khi người
+                được mời chấp nhận.
+              </p>
+              {slots.map((slot) => (
+                <label key={slot.id}>
+                  <input
+                    name="slotIds"
+                    type="checkbox"
+                    value={slot.id}
+                    checked={picked.includes(slot.id)}
+                    onChange={() =>
+                      setPicked((current) =>
+                        current.includes(slot.id)
+                          ? current.filter((id) => id !== slot.id)
+                          : [...current, slot.id],
+                      )
+                    }
+                  />
+                  {slotLabel(slot)}
+                </label>
+              ))}
+            </fieldset>
+            <button
+              className="button button--primary"
+              type="submit"
+              disabled={pendingRanking || !picked.length}
+            >
+              {pendingRanking ? "Đang xếp hạng…" : "Lưu khung giờ và xếp hạng"}
+            </button>
+          </form>
         ) : null}
 
         {step === 3 ? (
           <fieldset className="matching-fieldset">
             <legend>Chọn một người để gửi lời mời</legend>
             <p>Người nhận có 36 giờ sau khi nhận lời mời để phản hồi.</p>
-            {people.map((candidate) => (
-              <label key={candidate}>
+            {rankingState.candidates.map((candidate) => (
+              <label key={candidate.id}>
                 <input
                   type="radio"
                   name="person"
-                  checked={person === candidate}
-                  onChange={() => setPerson(candidate)}
+                  checked={person === candidate.id}
+                  onChange={() => setPerson(candidate.id)}
                 />
-                {candidate}
+                {candidate.name} · {candidate.type} · phù hợp{" "}
+                {candidate.fitScore}%<small>{candidate.explanation}</small>
               </label>
             ))}
           </fieldset>
         ) : null}
 
-        {step === 4 && !sent ? (
-          <div className="matching-summary">
-            <p>
-              Người nhận có thể nhận, từ chối có lý do hoặc đề xuất thời gian
-              khác.
-            </p>
-            <dl>
-              <div>
-                <dt>Đã chọn</dt>
-                <dd>{person}</dd>
-              </div>
-              <div>
-                <dt>Khung giờ đề xuất</dt>
-                <dd>{picked.length} khung giờ</dd>
-              </div>
-            </dl>
-          </div>
+        {step === 4 && selectedCandidate ? (
+          <form action={invitationAction} className="admin-login-form">
+            <input
+              name="suggestionId"
+              type="hidden"
+              value={selectedCandidate.id}
+            />
+            <div className="matching-summary">
+              <p>
+                Hệ thống gửi lời mời qua kênh in-app demo; deadline 36 giờ chỉ
+                bắt đầu khi delivery được ghi nhận.
+              </p>
+              <dl>
+                <div>
+                  <dt>Người nhận</dt>
+                  <dd>{selectedCandidate.name}</dd>
+                </div>
+                <div>
+                  <dt>Khung giờ đề xuất</dt>
+                  <dd>{picked.length} khung giờ</dd>
+                </div>
+              </dl>
+            </div>
+            <button
+              className="button button--primary"
+              type="submit"
+              disabled={pendingInvitation}
+            >
+              {pendingInvitation ? "Đang gửi…" : "Gửi lời mời"}
+            </button>
+          </form>
         ) : null}
 
-        {sent ? (
-          <div className="matching-summary" role="status">
-            <h2>Bản xem trước lời mời</h2>
-            <p>
-              Thông tin đề tài đã được lưu. Bước gửi lời mời sẽ chỉ hoàn tất khi
-              tập slot và candidate được commit cùng server action ở phần tiếp
-              theo.
+        {[draftState.message, rankingState.message, invitationState.message]
+          .filter(Boolean)
+          .map((message) => (
+            <p key={message} role="status">
+              {message}
             </p>
-          </div>
-        ) : null}
-
-        {draftState.message ? <p role="status">{draftState.message}</p> : null}
+          ))}
         <div className="button-row">
-          {step > 1 && !sent ? (
+          {step > 1 && invitationState.status !== "offered" ? (
             <button
               className="button button--secondary"
               type="button"
@@ -213,23 +257,31 @@ export function MatchingWorkbench({
               Quay lại
             </button>
           ) : null}
-          {step < 4 ? (
+          {step === 1 && draftState.status === "created" ? (
             <button
               className="button button--primary"
               type="button"
-              disabled={!canContinue}
-              onClick={() => setStep(step + 1)}
+              onClick={() => setStep(2)}
             >
               Tiếp tục
             </button>
           ) : null}
-          {step === 4 && !sent ? (
+          {step === 2 && rankingState.status === "ranked" ? (
             <button
               className="button button--primary"
               type="button"
-              onClick={() => setSent(true)}
+              onClick={() => setStep(3)}
             >
-              Xem trước lời mời
+              Tiếp tục
+            </button>
+          ) : null}
+          {step === 3 && selectedCandidate ? (
+            <button
+              className="button button--primary"
+              type="button"
+              onClick={() => setStep(4)}
+            >
+              Tiếp tục
             </button>
           ) : null}
         </div>
