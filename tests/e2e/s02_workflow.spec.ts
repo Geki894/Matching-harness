@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("Epic 2: route công việc yêu cầu opaque session hợp lệ", async ({ page }) => {
+test("Epic 2: route công việc yêu cầu opaque session hợp lệ", async ({
+  page,
+}) => {
   await page.goto("/cong-viec");
   await expect(page).toHaveURL(/\/dang-nhap$/);
 });
@@ -36,11 +38,15 @@ test("Epic 2: Leader lưu đề tài rồi đi đến bước chọn khung giờ
     page.getByText("Đã lưu khung giờ và xếp hạng người phù hợp."),
   ).toBeVisible();
   await page.getByRole("button", { name: "Tiếp tục" }).click();
-  await expect(page.getByRole("heading", { name: "Chọn người phù hợp" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Chọn người phù hợp" }),
+  ).toBeVisible();
   await page.locator('input[name="person"]').first().check();
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await page.getByRole("button", { name: "Gửi lời mời" }).click();
   await expect(
-    page.getByText("Lời mời đã được gửi qua kênh in-app demo. Người nhận có 36 giờ để phản hồi."),
+    page.getByText(
+      "Lời mời đã được gửi qua kênh in-app demo. Người nhận có 36 giờ để phản hồi.",
+    ),
   ).toBeVisible();
 });

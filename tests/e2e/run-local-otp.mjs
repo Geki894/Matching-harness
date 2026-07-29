@@ -23,7 +23,9 @@ const reset = spawnSync("supabase", ["db", "reset", "--local"], {
   stdio: "inherit",
 });
 if (reset.error || reset.status !== 0) {
-  throw new Error("Không thể reset Supabase local disposable trước khi chạy E2E.");
+  throw new Error(
+    "Không thể reset Supabase local disposable trước khi chạy E2E.",
+  );
 }
 
 const seedResponse = await fetch(
