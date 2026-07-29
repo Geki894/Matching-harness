@@ -8,6 +8,7 @@ import {
   readRecipientContainmentQueue,
 } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
 import { SessionControls } from "../../../src/ui/foundation/session-controls";
+import { readPersonInvitationQueue } from "../../../src/modules/groups/infrastructure/s04_6/person-invitation-adapter";
 import {
   cancelFinalRecoveryAction,
   containRecipientAction,
@@ -55,8 +56,9 @@ export default async function QuanTriPage({
     readResourceRecoveryQueue(token),
     readProfessionalReviewQueue(token),
     readRecipientContainmentQueue(token),
+    readPersonInvitationQueue(token),
   ]);
-  const [lateQueue, recoveryQueue, profileQueue, containmentQueue] =
+  const [lateQueue, recoveryQueue, profileQueue, containmentQueue, invitationQueue] =
     queueResults.map((result) =>
       result.status === "fulfilled" ? result.value : {},
     ) as Array<Record<string, unknown>>;
@@ -67,6 +69,7 @@ export default async function QuanTriPage({
   const recoveryIncidents = (recoveryQueue.incidents ?? []) as Array<any>;
   const profiles = (profileQueue.profiles ?? []) as Array<any>;
   const containmentIncidents = (containmentQueue.incidents ?? []) as Array<any>;
+  const issuedInvitations = (invitationQueue.invitations ?? []) as Array<any>;
 
   return (
     <main className="admin-shell">
@@ -130,6 +133,15 @@ export default async function QuanTriPage({
         </form>
         {params.invite && invitationStatusMessage[params.invite] ? (
           <p role="status">{invitationStatusMessage[params.invite]}</p>
+        ) : null}
+        {issuedInvitations.length ? (
+          <ul className="meeting-list" aria-label="Lời mời đã tạo">
+            {issuedInvitations.slice(0, 5).map((invitation) => (
+              <li key={invitation.id}>
+                <strong>{invitation.email}</strong> · {invitation.targetKind} · {invitation.status}
+              </li>
+            ))}
+          </ul>
         ) : null}
         <p>
           <a className="button button--primary" href="/quan-tri/nhap-du-lieu">

@@ -37,3 +37,28 @@ export async function issuePersonInvitation(input: {
   if (!response.ok) throw new Error(`PERSON_INVITATION_RPC_${response.status}`);
   return (await response.json()) as { outcome: string; invitationId?: string };
 }
+
+export async function readPersonInvitationQueue(adminToken: string) {
+  const { url, key } = config();
+  const response = await fetch(`${url}/read_person_invitation_queue`, {
+    method: "POST",
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ p_admin_token_hash: hash(adminToken) }),
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error(`PERSON_INVITATION_RPC_${response.status}`);
+  return (await response.json()) as {
+    outcome: string;
+    invitations?: Array<{
+      id: string;
+      email: string;
+      targetKind: string;
+      status: string;
+      expiresAt: string;
+    }>;
+  };
+}
