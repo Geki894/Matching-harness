@@ -1,5 +1,5 @@
 begin;
-select plan(25);
+select plan(26);
 select is(public.seed_matching_demo_actors(),'SEEDED','demo actors are ready for a leader-owned request');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('9',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
@@ -18,7 +18,8 @@ select is(public.evaluate_matching_suggestion(repeat('9',64),(select id from pub
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('8',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
 from public.accounts a join public.role_assignments r on r.account_id=a.id and r.role='MENTOR' join public.authority_epochs e on e.account_id=a.id where a.email='mentor.demo@mentor-booking.test';
-select is((public.dispatch_matching_invitation(repeat('9',64),(select id from public.matching_suggestions where candidate_profile_id is not null order by fit_score desc limit 1),'invite-demo-1')->>'outcome'),'OFFERED','leader sends one persisted invitation to a ranked relevant candidate');
+select is((public.dispatch_matching_invitation(repeat('9',64),(select id from public.matching_suggestions where candidate_profile_id is not null order by fit_score desc limit 1),'invite-demo-1')->>'outcome'),'PENDING_DELIVERY','leader sends one persisted invitation to a ranked relevant candidate');
+select is(public.record_dispatch_accepted((select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'fixture-receipt-001',clock_timestamp()),'OFFERED','candidate deadline starts only after delivery receipt');
 select is(public.respond_to_profile_invitation(repeat('8',64),(select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'REJECT',null,null,'Lich cong tac da kin'),'REJECTED','only the invited active professional can reject with a reason');
 select is((select count(*) from public.outbox_messages where topic='notification.invitation'),1::bigint,'dispatch records a durable fake notification for later delivery');
 delete from public.invitations where candidate_profile_id is not null;
