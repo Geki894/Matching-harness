@@ -58,6 +58,7 @@ export async function readPersonInvitationQueue(adminToken: string) {
       email: string;
       targetKind: string;
       status: string;
+      deliveryStatus: string;
       expiresAt: string;
     }>;
   };

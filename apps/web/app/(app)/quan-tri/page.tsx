@@ -42,10 +42,16 @@ const invitationStatusMessage: Record<string, string> = {
 };
 
 const invitationStatusLabel: Record<string, string> = {
-  PENDING: "Chờ xử lý nội bộ",
+  PENDING: "Chờ người nhận xác nhận",
   CLAIMED: "Đã xác nhận email",
   EXPIRED: "Đã hết hạn",
   CANCELLED: "Đã hủy",
+};
+
+const invitationDeliveryLabel: Record<string, string> = {
+  DELIVERED: "Email đã được Brevo tiếp nhận",
+  QUEUED: "Chưa gửi email thật",
+  FAILED: "Email gửi thất bại",
 };
 
 export default async function QuanTriPage({
@@ -146,7 +152,7 @@ export default async function QuanTriPage({
           <ul className="meeting-list" aria-label="Lời mời đã tạo">
             {issuedInvitations.slice(0, 5).map((invitation) => (
               <li key={invitation.id}>
-                <strong>{invitation.email}</strong> · {invitation.targetKind} · {invitationStatusLabel[invitation.status] ?? "Không xác định"}
+                <strong>{invitation.email}</strong> · {invitation.targetKind} · {invitationStatusLabel[invitation.status] ?? "Không xác định"} · {invitationDeliveryLabel[invitation.deliveryStatus] ?? "Không rõ delivery"}
               </li>
             ))}
           </ul>
