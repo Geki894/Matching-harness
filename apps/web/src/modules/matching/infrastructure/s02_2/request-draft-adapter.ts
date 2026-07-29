@@ -159,7 +159,6 @@ export async function dispatchInvitation(input: {
   const receipt = await rpc<string>("record_dispatch_accepted", {
     p_invitation_id: dispatched.invitationId,
     p_provider_receipt: `fake-in-app:${dispatched.invitationId}`,
-    p_accepted_at: new Date().toISOString(),
   });
   return { outcome: receipt, invitationId: dispatched.invitationId };
 }

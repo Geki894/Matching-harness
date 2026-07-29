@@ -58,7 +58,10 @@ async function issueContextSession(contextId: string): Promise<OtpActionState> {
   return {
     status: "verified",
     message: `Đã vào ngữ cảnh ${result.contextKey ?? "đã chọn"}.`,
-    destination: "/cong-viec",
+    destination:
+      result.role === "MENTOR" || result.role === "NHA_DAU_TU"
+        ? "/loi-moi"
+        : "/cong-viec",
   };
 }
 export async function requestOtp(

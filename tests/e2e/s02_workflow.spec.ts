@@ -32,7 +32,7 @@ test("Epic 2: Leader lưu đề tài rồi đi đến bước chọn khung giờ
   await expect(
     page.getByRole("heading", { name: "Chọn khung giờ" }),
   ).toBeVisible();
-  await page.getByLabel(/Thứ Hai · Ca 3/).check();
+  await page.locator('input[name="slotOccurrences"]').first().check();
   await page.getByRole("button", { name: "Lưu khung giờ và xếp hạng" }).click();
   await expect(
     page.getByText("Đã lưu khung giờ và xếp hạng người phù hợp."),
@@ -48,5 +48,22 @@ test("Epic 2: Leader lưu đề tài rồi đi đến bước chọn khung giờ
     page.getByText(
       "Lời mời đã được gửi qua kênh in-app demo. Người nhận có 36 giờ để phản hồi.",
     ),
+  ).toBeVisible();
+});
+
+test("Epic 2: Mentor được dẫn đến hộp lời mời riêng", async ({ page }) => {
+  test.skip(
+    process.env.COURSE_DEMO_OTP_ECHO !== "true",
+    "requires the local OTP adapter and seeded demo mentor",
+  );
+  await page.goto("/dang-nhap");
+  await page.locator("#email").fill("mentor.demo@mentor-booking.test");
+  await page.locator('form button[type="submit"]').click();
+  const code = await page.getByTestId("demo-otp-code").textContent();
+  await page.locator("#otp").fill((code ?? "").replace(/\D/g, ""));
+  await page.locator('form.otp-verify button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/loi-moi$/);
+  await expect(
+    page.getByRole("heading", { name: "Lời mời đang chờ phản hồi" }),
   ).toBeVisible();
 });
