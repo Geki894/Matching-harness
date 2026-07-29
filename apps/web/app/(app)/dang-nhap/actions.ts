@@ -11,6 +11,7 @@ import {
   submitProfessionalProfileFromProof,
   verifyReservedOtp,
 } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
+import { sendBrevoDemoEmail } from "../../../src/modules/communications/infrastructure/s03_2/brevo-mail";
 
 const OTP_PROOF_COOKIE = "mentor_booking_otp_proof";
 const SESSION_COOKIE = "mentor_booking_session";
@@ -83,6 +84,17 @@ export async function requestOtp(
     return { status: "error", message: "Hãy nhập một địa chỉ email hợp lệ." };
   try {
     const result = await issueReservedOtp(email);
+    if (result.outcome === "ISSUED" && process.env.BREVO_LIVE_EGRESS_ENABLED === "true") {
+      const delivery = await sendBrevoDemoEmail({
+        recipient: email,
+        subject: "Mentor Booking · Mã xác minh đăng nhập",
+        textContent: `Mã xác minh Mentor Booking của bạn là ${result.code}. Mã có hiệu lực trong 10 phút. Không cung cấp mã này cho bất kỳ ai.`,
+        htmlContent: `<p>Mã xác minh Mentor Booking của bạn là <strong>${result.code}</strong>.</p><p>Mã có hiệu lực trong 10 phút. Không cung cấp mã này cho bất kỳ ai.</p>`,
+      });
+      if (delivery.outcome !== "ACCEPTED") {
+        return { status: "error", message: "Không thể gửi mã OTP thật đến email này trong môi trường demo. Hãy dùng email nằm trong allowlist." };
+      }
+    }
     return result.outcome === "ISSUED"
       ? {
           status: "sent",
