@@ -23,7 +23,21 @@ const capabilities = [
   ["ACCESSIBLE", "Tiếp cận dễ dàng"],
 ] as const;
 
-export default async function CauHinhQuanTriPage() {
+const notices: Record<string, string> = {
+  "taxonomy:saved": "Đã lưu lĩnh vực. Thay đổi chỉ áp dụng cho lượt ghép mới.",
+  "room:saved": "Đã lưu phòng. Cuộc gặp đã xác nhận không bị thay đổi.",
+  "schedule:saved": "Đã áp dụng ma trận lịch mới cho lượt ghép mới.",
+  "taxonomy:failed": "Không thể lưu lĩnh vực. Cấu hình có thể đã được thay đổi ở phiên khác; hãy tải lại và thử lại.",
+  "room:failed": "Không thể lưu phòng. Kiểm tra sức chứa, thiết bị và tải lại cấu hình trước khi thử lại.",
+  "schedule:failed": "Không thể áp dụng lịch. Kiểm tra giờ bắt đầu/kết thúc, ít nhất một hình thức cho mỗi ca và tải lại trước khi thử lại.",
+};
+
+export default async function CauHinhQuanTriPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ notice?: string }>;
+}) {
+  const params = await searchParams;
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
   if (!token) redirect("/quan-tri/dang-nhap");
   const session = await resolvePrivilegedSession(token);
@@ -48,6 +62,11 @@ export default async function CauHinhQuanTriPage() {
           Thay đổi chỉ áp dụng cho lượt ghép mới. Các cuộc gặp đã xác nhận giữ
           nguyên dữ liệu tại thời điểm chốt.
         </p>
+        {params.notice && notices[params.notice] ? (
+          <p className="form-notice" role="status">
+            {notices[params.notice]}
+          </p>
+        ) : null}
         <section className="configuration-section">
           <h2>Lĩnh vực và chuyên môn</h2>
           <form

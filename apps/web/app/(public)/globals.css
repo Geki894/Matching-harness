@@ -688,6 +688,15 @@ a {
 .admin-card--wide {
   width: min(100%, 1240px);
 }
+.form-notice {
+  margin: 20px 0 0;
+  padding: 13px 15px;
+  border: 1px solid color-mix(in srgb, var(--blue-link) 28%, white);
+  border-radius: 12px;
+  color: var(--blue-700);
+  background: #eff6ff;
+  font-weight: 650;
+}
 .configuration-section {
   margin-top: 34px;
   padding-top: 24px;

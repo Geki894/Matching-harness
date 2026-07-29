@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import {
   replaceAdminSchedule,
   upsertAdminRoom,
@@ -13,11 +14,19 @@ async function token() {
   return (await cookies()).get("mentor_booking_admin_session")?.value;
 }
 const refresh = () => revalidatePath(path);
+const finish = (outcome: string, resource: string) => {
+  refresh();
+  const notice =
+    outcome === "UPDATED" || outcome === "SAVED"
+      ? `${resource}:saved`
+      : `${resource}:failed`;
+  redirect(`${path}?notice=${notice}`);
+};
 
 export async function saveTaxonomyAction(data: FormData) {
   const value = await token();
-  if (!value) return;
-  await upsertAdminTaxonomy({
+  if (!value) redirect("/quan-tri/dang-nhap");
+  const outcome = await upsertAdminTaxonomy({
     adminToken: value,
     expectedVersion: Number(data.get("version")),
     code: String(data.get("code") ?? ""),
@@ -25,12 +34,12 @@ export async function saveTaxonomyAction(data: FormData) {
     kind: String(data.get("kind") ?? ""),
     active: data.get("active") === "on",
   });
-  refresh();
+  finish(outcome, "taxonomy");
 }
 export async function saveRoomAction(data: FormData) {
   const value = await token();
-  if (!value) return;
-  await upsertAdminRoom({
+  if (!value) redirect("/quan-tri/dang-nhap");
+  const outcome = await upsertAdminRoom({
     adminToken: value,
     expectedVersion: Number(data.get("version")),
     code: String(data.get("code") ?? ""),
@@ -38,11 +47,11 @@ export async function saveRoomAction(data: FormData) {
     capacity: Number(data.get("capacity")),
     capabilities: data.getAll("capabilities").map(String),
   });
-  refresh();
+  finish(outcome, "room");
 }
 export async function saveScheduleAction(data: FormData) {
   const value = await token();
-  if (!value) return;
+  if (!value) redirect("/quan-tri/dang-nhap");
   const slots = Array.from({ length: 24 }, (_, index) => {
     const weekday = Math.floor(index / 4) + 1;
     const slotNumber = (index % 4) + 1;
@@ -54,10 +63,10 @@ export async function saveScheduleAction(data: FormData) {
       modes: data.getAll(`mode-${weekday}-${slotNumber}`).map(String),
     };
   });
-  await replaceAdminSchedule({
+  const outcome = await replaceAdminSchedule({
     adminToken: value,
     expectedVersion: Number(data.get("version")),
     slots,
   });
-  refresh();
+  finish(outcome, "schedule");
 }
