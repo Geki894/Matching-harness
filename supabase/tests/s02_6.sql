@@ -1,5 +1,5 @@
 begin;
-select plan(13);
+select plan(14);
 select is(public.seed_matching_demo_actors(),'SEEDED','room meeting fixture has a real group and professional');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('7',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
@@ -39,6 +39,7 @@ insert into public.meetings(invitation_id,room_id,starts_at,ends_at,mode,status,
 select i.id,r.id,clock_timestamp()+interval '6 hours',clock_timestamp()+interval '7 hours 30 minutes','TRUC_TIEP','CONFIRMED',3 from public.invitations i cross join public.rooms r where i.request_id=(select mr.id from public.matching_requests mr join public.projects p on p.id=mr.project_id where p.title='Late cancellation fixture') and r.code='A-201';
 select is(public.cancel_room_meeting_v2(repeat('7',64),(select id from public.meetings order by created_at desc limit 1),'Can admin xem xet huy muon','late-fixture-001'),'LATE_CANCELLATION_REQUESTED','a cancellation inside twelve hours enters the Admin queue without cancelling the meeting');
 select is(public.cancel_room_meeting_v2(repeat('7',64),(select id from public.meetings order by created_at desc limit 1),'Can admin xem xet huy muon','late-fixture-001'),'LATE_CANCELLATION_REQUESTED','late cancellation replay is idempotent for the same side and meeting version');
+select is(jsonb_array_length(public.read_late_cancellation_queue_as_admin(repeat('6',64))->'requests'),1,'active Admin can read the pending late-cancellation queue');
 select is(public.resolve_late_cancellation_as_admin(repeat('6',64),(select id from public.late_cancellation_requests order by created_at desc limit 1),'APPROVE','Da kiem tra ly do'),'APPROVED','active Admin can decide a pending late cancellation before meeting start');
 select is((select status from public.late_cancellation_requests order by created_at desc limit 1),'APPROVED','approved late request records one terminal decision');
 insert into public.projects(leader_account_id,group_id,title,domain_code,description,requested_participant_type,supported_modes)

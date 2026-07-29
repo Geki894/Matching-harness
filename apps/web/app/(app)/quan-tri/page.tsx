@@ -1,7 +1,9 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { resolvePrivilegedSession } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
+import { readLateCancellationQueue } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
 import { SessionControls } from "../../../src/ui/foundation/session-controls";
+import { resolveLateCancellationAction } from "./actions";
 
 export default async function QuanTriPage() {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
@@ -9,6 +11,8 @@ export default async function QuanTriPage() {
 
   const session = await resolvePrivilegedSession(token);
   if (session.outcome !== "AUTHORIZED") redirect("/quan-tri/dang-nhap");
+  const queue = await readLateCancellationQueue(token);
+  const lateRequests = (queue.requests ?? []) as Array<any>;
 
   return (
     <main className="admin-shell">
@@ -30,6 +34,53 @@ export default async function QuanTriPage() {
             <dd>Tự đăng xuất sau 60 phút không hoạt động</dd>
           </div>
         </dl>
+        <h2>Yêu cầu hủy muộn</h2>
+        {!lateRequests.length ? (
+          <p>Không có yêu cầu hủy muộn nào đang chờ xử lý.</p>
+        ) : (
+          lateRequests.map((request) => (
+            <article key={request.id} className="matching-summary">
+              <h3>{request.projectTitle}</h3>
+              <p>
+                Lý do từ {request.requestedBy}: {request.reason}
+              </p>
+              <p>
+                Giờ họp:{" "}
+                {new Intl.DateTimeFormat("vi-VN", {
+                  dateStyle: "short",
+                  timeStyle: "short",
+                  timeZone: "Asia/Ho_Chi_Minh",
+                }).format(new Date(request.startsAt))}
+              </p>
+              <form
+                action={resolveLateCancellationAction}
+                className="admin-login-form"
+              >
+                <input type="hidden" name="lateRequestId" value={request.id} />
+                <label>
+                  Ghi chú quyết định
+                  <input name="reason" required minLength={1} />
+                </label>
+                <div className="button-row">
+                  <button
+                    className="button button--primary"
+                    name="decision"
+                    value="APPROVE"
+                  >
+                    Duyệt hủy muộn
+                  </button>
+                  <button
+                    className="button button--secondary"
+                    name="decision"
+                    value="DENY"
+                  >
+                    Từ chối yêu cầu
+                  </button>
+                </div>
+              </form>
+            </article>
+          ))
+        )}
         <SessionControls />
       </section>
     </main>

@@ -273,3 +273,24 @@ export async function respondToCounter(input: {
     p_idempotency_key: input.idempotencyKey,
   });
 }
+
+export async function readLateCancellationQueue(adminToken: string) {
+  return rpc<{ outcome: string; requests?: Array<Record<string, unknown>> }>(
+    "read_late_cancellation_queue_as_admin",
+    { p_admin_token_hash: hash(adminToken) },
+  );
+}
+
+export async function resolveLateCancellation(input: {
+  adminToken: string;
+  lateRequestId: string;
+  decision: "APPROVE" | "DENY";
+  reason: string;
+}) {
+  return rpc<string>("resolve_late_cancellation_as_admin", {
+    p_admin_token_hash: hash(input.adminToken),
+    p_late_request_id: input.lateRequestId,
+    p_decision: input.decision,
+    p_reason: input.reason,
+  });
+}
