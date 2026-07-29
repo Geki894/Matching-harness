@@ -1,6 +1,10 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { isValidTotpCode } from "../../application/s01_4/totp";
+import {
+  decryptTotpSecret,
+  encryptTotpSecret,
+} from "../s01_4/totp-secret-crypto";
 const hash = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 function config() {
@@ -87,9 +91,13 @@ export async function verifyPrivilegedLogin(input: {
   totp: string;
   token: string;
 }) {
-  const secret = await rpc<string | null>("get_privileged_totp_secret", {
-    p_email: input.email,
-  });
+  const ciphertext = await rpc<string | null>(
+    "get_privileged_totp_ciphertext",
+    {
+      p_email: input.email,
+    },
+  );
+  const secret = ciphertext ? decryptTotpSecret(ciphertext) : null;
   if (secret && !isValidTotpCode(secret, input.totp)) {
     return { outcome: "FORBIDDEN" };
   }
@@ -114,8 +122,8 @@ export async function activatePrivilegedInvitation(input: {
   return rpc<string>("activate_privileged_invitation", {
     p_email: input.email,
     p_token_hash: hash(input.token),
-    p_password_hash: hash(input.password),
-    p_totp_secret: input.totpSecret,
+    p_password_hash: input.password,
+    p_totp_secret: encryptTotpSecret(input.totpSecret),
     p_recovery_code_hash: hash(input.recoveryCode),
   });
 }
