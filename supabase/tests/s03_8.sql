@@ -14,5 +14,5 @@ insert into public.accounts(id,auth_user_id,email) values ('00000000-0000-0000-0
 insert into public.authority_epochs(account_id) values ('00000000-0000-0000-0000-000000008101');
 insert into public.role_assignments(id,account_id,role,context_key) values ('00000000-0000-0000-0000-000000008103','00000000-0000-0000-0000-000000008101','QUAN_TRI','admin');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at) values ('00000000-0000-0000-0000-000000008101','00000000-0000-0000-0000-000000008103','admin',repeat('9',64),1,clock_timestamp()+interval '1 hour',clock_timestamp()+interval '2 hour');
-select is(public.resolve_recipient_containment(repeat('9',64),(select id from public.recipient_containment_incidents order by created_at desc limit 1),2,true,jsonb_build_object('targetAbsent',true)),'CONTAINED','provider proof records terminal containment');
+select is(public.complete_recipient_containment_with_recreated_event(repeat('9',64),(select id from public.recipient_containment_incidents order by created_at desc limit 1),2,'mbcontainmentg2','https://meet.google.com/abc-defg-hij'),'CONTAINED','verified replacement event atomically completes containment');
 select * from finish(); rollback;

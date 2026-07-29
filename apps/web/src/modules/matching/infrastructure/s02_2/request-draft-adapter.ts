@@ -591,3 +591,19 @@ export async function resolveRecipientContainment(input: {
     p_provider_proof: input.providerProof,
   });
 }
+
+export async function completeRecipientContainmentWithRecreatedEvent(input: {
+  adminToken: string;
+  incidentId: string;
+  generation: number;
+  providerEventId: string;
+  meetUrl: string;
+}) {
+  return rpc<string>("complete_recipient_containment_with_recreated_event", {
+    p_admin_token_hash: hash(input.adminToken),
+    p_incident_id: input.incidentId,
+    p_expected_generation: input.generation,
+    p_provider_event_id: input.providerEventId,
+    p_meet_url: input.meetUrl,
+  });
+}

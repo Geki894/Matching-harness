@@ -442,6 +442,77 @@ export async function removeOnlineMeetingAttendee(
   );
 }
 
+export async function recreateOnlineMeetingWithoutAttendee(
+  eventId: string,
+  email: string,
+  generation: number,
+) {
+  const access = await accessToken();
+  const base =
+    "https://www.googleapis.com/calendar/v3/calendars/primary/events/";
+  const headers = {
+    Authorization: "Bearer " + access,
+    "Content-Type": "application/json",
+  };
+  const current = await fetch(base + encodeURIComponent(eventId), {
+    headers,
+    cache: "no-store",
+  });
+  if (!current.ok) throw new Error("CALENDAR_EVENT_READBACK_FAILED");
+  const old = (await current.json()) as CalendarEventProjection &
+    Record<string, unknown> & { attendees?: Array<{ email?: string }> };
+  const newId = `${eventId}g${generation}`;
+  const payload: Record<string, unknown> = {
+    ...old,
+    id: newId,
+    attendees: (old.attendees ?? []).filter(
+      (item) => item.email?.toLowerCase() !== email.toLowerCase(),
+    ),
+    conferenceData: {
+      createRequest: {
+        requestId: newId,
+        conferenceSolutionKey: { type: "hangoutsMeet" },
+      },
+    },
+  };
+  for (const key of [
+    "etag",
+    "created",
+    "updated",
+    "htmlLink",
+    "iCalUID",
+    "kind",
+  ])
+    delete payload[key];
+  const created = await fetch(
+    base +
+      encodeURIComponent(newId) +
+      "?conferenceDataVersion=1&sendUpdates=all",
+    {
+      method: "PUT",
+      headers,
+      body: JSON.stringify(payload),
+      cache: "no-store",
+    },
+  );
+  if (!created.ok) throw new Error("CALENDAR_EVENT_RECREATE_FAILED");
+  for (let attempt = 0; attempt < 7; attempt += 1) {
+    const read = await fetch(base + encodeURIComponent(newId), {
+      headers,
+      cache: "no-store",
+    });
+    if (!read.ok) throw new Error("CALENDAR_EVENT_READBACK_FAILED");
+    const projection = (await read.json()) as CalendarEventProjection;
+    const meetUrl = meetUrlFrom(projection);
+    if (projection.id === newId && meetUrl) {
+      await deleteOnlineMeetingEvent(eventId);
+      return { eventId: newId, meetUrl };
+    }
+    await new Promise((resolve) => setTimeout(resolve, 700));
+  }
+  throw new Error("GOOGLE_MEET_NOT_READY");
+}
+
 export async function readCentralCalendarStatus() {
   return rpc<{
     outcome: "PASS" | "FAIL" | "UNAVAILABLE";

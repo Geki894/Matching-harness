@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import {
   cancelFinalOnlineRecovery,
+  completeRecipientContainmentWithRecreatedEvent,
   resolveLateCancellation,
   resolveOnlineRecoveryWithManualMeet,
   resolveRecipientContainment,
@@ -11,7 +12,10 @@ import {
   reopenProfessionalProfile,
   revokeProfessionalProfile,
 } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
-import { removeOnlineMeetingAttendee } from "../../../src/modules/communications/infrastructure/s03_4/calendar-oauth";
+import {
+  recreateOnlineMeetingWithoutAttendee,
+  removeOnlineMeetingAttendee,
+} from "../../../src/modules/communications/infrastructure/s03_4/calendar-oauth";
 
 export async function resolveLateCancellationAction(formData: FormData) {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
@@ -72,6 +76,26 @@ export async function containRecipientAction(formData: FormData) {
       : false;
   } catch {
     removed = false;
+  }
+  if (!removed && eventId) {
+    try {
+      const replacement = await recreateOnlineMeetingWithoutAttendee(
+        eventId,
+        email,
+        Number(formData.get("generation")),
+      );
+      await completeRecipientContainmentWithRecreatedEvent({
+        adminToken: token,
+        incidentId: String(formData.get("incidentId")),
+        generation: Number(formData.get("generation")),
+        providerEventId: replacement.eventId,
+        meetUrl: replacement.meetUrl,
+      });
+      revalidatePath("/quan-tri");
+      return;
+    } catch {
+      // Keep the containment incident visible; no unverified success is recorded.
+    }
   }
   await resolveRecipientContainment({
     adminToken: token,
