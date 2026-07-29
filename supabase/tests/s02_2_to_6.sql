@@ -1,5 +1,5 @@
 begin;
-select plan(34);
+select plan(36);
 select is(public.seed_matching_demo_actors(),'SEEDED','demo actors are ready for a leader-owned request');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('9',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
@@ -41,6 +41,14 @@ insert into public.app_sessions(account_id,role_assignment_id,context_key,token_
 select a.id,r.id,r.context_key,repeat('5',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days' from public.accounts a join public.role_assignments r on r.account_id=a.id join public.authority_epochs e on e.account_id=a.id where a.email='admin.proposal.fixture@test';
 select is(public.resolve_proposal_problem_as_admin(repeat('5',64),(select id from public.proposal_problem_reviews order by created_at desc limit 1),true),'RESUMED','Admin can resume the paused invitation from its remaining deadline budget');
 select is((select phase from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'OFFERED','resume restores the source invitation phase instead of creating a new offer');
+delete from public.invitations where candidate_profile_id is not null;
+insert into public.projects(leader_account_id,group_id,title,domain_code,description,requested_participant_type,supported_modes)
+select g.leader_account_id,g.id,'Expiry fixture','CONG_NGHE','Mo ta du dai cho expiry fixture.','MENTOR',array['TRUC_TIEP']::text[] from public.groups g where g.code='MB-DEMO-01';
+insert into public.matching_requests(project_id,group_id,status) select p.id,p.group_id,'OFFERED' from public.projects p where p.title='Expiry fixture';
+insert into public.invitations(request_id,candidate_name,candidate_profile_id,phase,expires_at)
+select r.id,p.display_name,p.id,'OFFERED',clock_timestamp()-interval '1 second' from public.matching_requests r join public.projects pr on pr.id=r.project_id join public.professional_profiles p on p.profile_type='MENTOR' where pr.title='Expiry fixture';
+select is(public.expire_invitation((select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1)),'EXPIRED','deadline worker closes a due invitation once');
+select is((select status from public.matching_requests where project_id=(select id from public.projects where title='Expiry fixture')),'PENDING_SELECTION','expired invitation returns the group to candidate selection');
 delete from public.invitations where candidate_profile_id is not null;
 select is(public.seed_epic_two_demo(),'SEEDED','seeds an Epic 2 request');
 select is((select status from public.matching_requests order by created_at desc limit 1),'PENDING_SELECTION','request starts ready for matching');
