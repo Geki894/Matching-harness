@@ -42,13 +42,22 @@ export default async function QuanTriPage({
 
   const session = await resolvePrivilegedSession(token);
   if (session.outcome !== "AUTHORIZED") redirect("/quan-tri/dang-nhap");
-  const queue = await readLateCancellationQueue(token);
-  const lateRequests = (queue.requests ?? []) as Array<any>;
-  const recovery = await readResourceRecoveryQueue(token);
-  const recoveryIncidents = (recovery.incidents ?? []) as Array<any>;
-  const profileQueue = await readProfessionalReviewQueue(token);
+  const queueResults = await Promise.allSettled([
+    readLateCancellationQueue(token),
+    readResourceRecoveryQueue(token),
+    readProfessionalReviewQueue(token),
+    readRecipientContainmentQueue(token),
+  ]);
+  const [lateQueue, recoveryQueue, profileQueue, containmentQueue] =
+    queueResults.map((result) =>
+      result.status === "fulfilled" ? result.value : {},
+    ) as Array<Record<string, unknown>>;
+  const hasUnavailableQueue = queueResults.some(
+    (result) => result.status === "rejected",
+  );
+  const lateRequests = (lateQueue.requests ?? []) as Array<any>;
+  const recoveryIncidents = (recoveryQueue.incidents ?? []) as Array<any>;
   const profiles = (profileQueue.profiles ?? []) as Array<any>;
-  const containmentQueue = await readRecipientContainmentQueue(token);
   const containmentIncidents = (containmentQueue.incidents ?? []) as Array<any>;
 
   return (
@@ -71,6 +80,12 @@ export default async function QuanTriPage({
             <dd>Tự đăng xuất sau 60 phút không hoạt động</dd>
           </div>
         </dl>
+        {hasUnavailableQueue ? (
+          <p role="status">
+            Một hàng đợi vận hành tạm thời chưa tải được. Các chức năng quản trị
+            khác vẫn hoạt động; hãy tải lại trang sau ít phút.
+          </p>
+        ) : null}
         <h2>Kiểm tra email demo</h2>
         <p>
           Email chỉ được gửi đến allowlist khi egress thật đã được bật trong cấu

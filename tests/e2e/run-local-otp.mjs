@@ -1,6 +1,12 @@
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 
+if (process.argv[2] !== "--reset-local") {
+  throw new Error(
+    "Script nÃ y xÃ³a toÃ n bá»™ dá»¯ liá»‡u Supabase local. Chá»‰ cháº¡y khi cÃ³ Ã½ thá»©c báº±ng `node tests/e2e/run-local-otp.mjs --reset-local [test-file]`.",
+  );
+}
+
 const status = spawnSync("supabase", ["status", "-o", "env"], {
   encoding: "utf8",
 });
@@ -47,7 +53,7 @@ const result = spawnSync(
   [
     resolve("node_modules", "playwright", "cli.js"),
     "test",
-    ...process.argv.slice(2),
+    ...process.argv.slice(3),
   ],
   {
     stdio: "inherit",

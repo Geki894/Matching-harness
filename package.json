@@ -34,8 +34,8 @@
     "test:api": "vitest run tests/api",
     "test:database": "supabase test db --local supabase/tests",
     "test:security": "node tests/architecture/client-secret-scan.mjs && node tests/architecture/client-secret-scan-negative.mjs",
-    "test:e2e": "node tests/e2e/run-local-otp.mjs",
-    "test:e2e:otp-local": "node tests/e2e/run-local-otp.mjs",
+    "test:e2e": "npx playwright test",
+    "test:e2e:isolated-reset": "node tests/e2e/run-local-otp.mjs --reset-local",
     "bootstrap:local-owner": "node scripts/bootstrap-local-owner.mjs"
   },
   "devDependencies": {
