@@ -1,0 +1,13 @@
+begin;
+select plan(10);
+select is(public.seed_epic_two_demo(),'SEEDED','seeds an Epic 2 request');
+select is((select status from public.matching_requests order by created_at desc limit 1),'PENDING_SELECTION','request starts ready for matching');
+select is((select count(*) from public.matching_suggestions),3::bigint,'seed provides ranked candidates');
+select lives_ok($$insert into public.invitations(request_id,candidate_name) select id,'TS. Nguyễn Hải An' from public.matching_requests order by created_at desc limit 1$$,'one active invitation is created');
+select throws_ok($$insert into public.invitations(request_id,candidate_name) select id,'Lê Thanh Vy' from public.matching_requests order by created_at desc limit 1$$,'23505',null,'second active invitation is prevented');
+select ok((select bool_and(expires_at > created_at) from public.invitations),'invitation has a response deadline');
+select is(public.respond_to_invitation((select id from public.invitations limit 1),'COUNTER','Thứ Năm · Ca 1','TRUC_TIEP'),'COUNTERED','candidate can counter with room mode');
+select is(public.respond_to_invitation((select id from public.invitations limit 1),'ACCEPT','Thứ Năm · Ca 1','TRUC_TIEP'),'ACCEPTED','candidate can accept slot and mode');
+select is(public.confirm_room_meeting((select id from public.invitations limit 1),'A-201',clock_timestamp()+interval '3 days',8),'CONFIRMED','accepted invitation creates room-confirmed meeting');
+select is(public.cancel_room_meeting((select id from public.meetings limit 1),'Nhóm thay đổi lịch học'),'CANCELLED','group can cancel with reason before 12 hour cutoff');
+select * from finish(); rollback;
