@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { resolveCourseSession } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
 import {
   readGroupRoomConfirmations,
+  readMeetingDeliveryLedger,
   readProfileConfirmedMeetings,
 } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
 import {
@@ -31,9 +32,12 @@ export default async function CuocHopPage() {
     redirect("/dang-nhap");
   }
 
-  const data = isGroup
-    ? await readGroupRoomConfirmations(token)
-    : await readProfileConfirmedMeetings(token);
+  const [data, delivery] = await Promise.all([
+    isGroup
+      ? readGroupRoomConfirmations(token)
+      : readProfileConfirmedMeetings(token),
+    readMeetingDeliveryLedger(token),
+  ]);
   const pending = ("meetings" in data ? data.meetings : []) as any[];
   const confirmed = (data.confirmedMeetings ?? []) as any[];
   const rooms = ("rooms" in data ? data.rooms : []) as any[];
@@ -149,6 +153,23 @@ export default async function CuocHopPage() {
                   </a>
                 </p>
               ) : null}
+              {(delivery.entries ?? [])
+                .filter((entry) => entry.meetingId === item.meetingId)
+                .map((entry) => (
+                  <p
+                    key={`${entry.recipientEmail}-${entry.channel}`}
+                    role="status"
+                  >
+                    {entry.channel === "EMAIL" ? "Email" : "Thông báo"} tới{" "}
+                    {entry.recipientEmail}:{" "}
+                    {entry.status === "DELIVERED"
+                      ? "đã gửi"
+                      : entry.status === "FAILED"
+                        ? "chưa gửi được"
+                        : "đang chờ gửi"}
+                    .
+                  </p>
+                ))}
               <form action={cancelRoomAction} className="admin-login-form">
                 <input type="hidden" name="meetingId" value={item.meetingId} />
                 <label>

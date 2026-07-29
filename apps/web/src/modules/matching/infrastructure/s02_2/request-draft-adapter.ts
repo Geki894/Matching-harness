@@ -5,6 +5,19 @@ import { createHash } from "node:crypto";
 const hash = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 
+export const readMeetingDeliveryLedger = (sessionToken: string) =>
+  rpc<{
+    outcome: string;
+    entries?: Array<{
+      meetingId: string;
+      recipientEmail: string;
+      channel: string;
+      projection: string;
+      status: string;
+      lastError?: string | null;
+    }>;
+  }>("read_meeting_delivery_ledger", { p_token_hash: hash(sessionToken) });
+
 function config() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;

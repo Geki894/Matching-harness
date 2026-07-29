@@ -1,5 +1,5 @@
 begin;
-select plan(6);
+select plan(7);
 select is(public.seed_matching_demo_actors(), 'SEEDED', 'ledger fixture has active roster and professional');
 insert into public.app_sessions(account_id, role_assignment_id, context_key, token_hash, authority_epoch, idle_expires_at, absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('9',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
@@ -37,6 +37,10 @@ select is(public.process_fake_outbox(20),5,'fake provider processes only the fiv
 select is(
   public.reconcile_recipient_delivery_ledger((select id from public.meetings order by created_at desc limit 1)),
   'RECONCILED','ledger reconciliation consumes provider receipts without changing meeting status'
+);
+select is(
+  (public.read_meeting_delivery_ledger(repeat('9',64))->>'outcome'),
+  'OK','leader can read only the delivery ledger for its own meetings'
 );
 select * from finish();
 rollback;
