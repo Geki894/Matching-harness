@@ -9,6 +9,7 @@ import {
 } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
 import { SessionControls } from "../../../src/ui/foundation/session-controls";
 import { readPersonInvitationQueue } from "../../../src/modules/groups/infrastructure/s04_6/person-invitation-adapter";
+import { readLeaderRosterProposalQueue } from "../../../src/modules/groups/infrastructure/s04_3/leader-transfer-adapter";
 import {
   cancelFinalRecoveryAction,
   containRecipientAction,
@@ -19,6 +20,7 @@ import {
   runBrevoDemoSmokeAction,
   issuePersonInvitationAction,
   resolveLateCancellationAction,
+  reviewLeaderRosterProposalAction,
 } from "./actions";
 
 const mailStatusMessage: Record<string, string> = {
@@ -71,8 +73,9 @@ export default async function QuanTriPage({
     readProfessionalReviewQueue(token),
     readRecipientContainmentQueue(token),
     readPersonInvitationQueue(token),
+    readLeaderRosterProposalQueue(token),
   ]);
-  const [lateQueue, recoveryQueue, profileQueue, containmentQueue, invitationQueue] =
+  const [lateQueue, recoveryQueue, profileQueue, containmentQueue, invitationQueue, rosterProposalQueue] =
     queueResults.map((result) =>
       result.status === "fulfilled" ? result.value : {},
     ) as Array<Record<string, unknown>>;
@@ -84,6 +87,7 @@ export default async function QuanTriPage({
   const profiles = (profileQueue.profiles ?? []) as Array<any>;
   const containmentIncidents = (containmentQueue.incidents ?? []) as Array<any>;
   const issuedInvitations = (invitationQueue.invitations ?? []) as Array<any>;
+  const rosterProposals = (rosterProposalQueue.proposals ?? []) as Array<any>;
 
   return (
     <main className="admin-shell">
@@ -162,6 +166,24 @@ export default async function QuanTriPage({
             Import roster nhóm
           </a>
         </p>
+        <h2>Đề xuất roster từ Leader</h2>
+        {!rosterProposals.length ? (
+          <p>Không có đề xuất roster nào đang chờ duyệt.</p>
+        ) : (
+          rosterProposals.map((proposal) => (
+            <article key={proposal.id} className="matching-summary">
+              <p><strong>{proposal.groupCode}</strong> · {proposal.mode} · {proposal.rows} dòng</p>
+              <form action={reviewLeaderRosterProposalAction} className="admin-login-form">
+                <input type="hidden" name="proposalId" value={proposal.id} />
+                <label>Ghi chú quyết định<input name="reason" minLength={1} required /></label>
+                <div className="button-row">
+                  <button className="button button--primary" name="decision" value="APPROVE">Duyệt roster</button>
+                  <button className="button button--secondary" name="decision" value="REJECT">Từ chối</button>
+                </div>
+              </form>
+            </article>
+          ))
+        )}
         <p>
           <a className="button button--secondary" href="/quan-tri/calendar">
             Kết nối Google Calendar

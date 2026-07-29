@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 
 const hash = (value: string) =>
   createHash("sha256").update(value).digest("hex");
-async function rpc<T>(name: string, body: Record<string, string>) {
+async function rpc<T>(name: string, body: Record<string, unknown>) {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) throw new Error("GROUPS_ADAPTER_NOT_CONFIGURED");
@@ -54,4 +54,56 @@ export const claimLeaderTransfer = (input: {
     p_transfer_id: input.transferId,
     p_proof_id: input.proofId,
     p_proof_hash: input.proof,
+  });
+
+export type LeaderRosterProposalPreview = {
+  sourceHash: string;
+  rows: unknown[];
+  issues: unknown[];
+  groups: unknown[];
+};
+
+export const createLeaderRosterProposalPreview = (input: {
+  sessionToken: string;
+  mode: "SNAPSHOT" | "DELTA";
+  preview: LeaderRosterProposalPreview;
+}) =>
+  rpc<{ outcome: string; proposalId?: string; expectedRevision?: number }>(
+    "create_leader_roster_proposal_preview",
+    {
+      p_token_hash: hash(input.sessionToken),
+      p_mode: input.mode,
+      p_source_hash: input.preview.sourceHash,
+      p_parser_version: "roster-v1",
+      p_schema_version: "roster-template-v1",
+      p_preview: input.preview,
+    },
+  );
+
+export const submitLeaderRosterProposal = (input: {
+  sessionToken: string;
+  proposalId: string;
+}) =>
+  rpc<string>("submit_leader_roster_proposal", {
+    p_token_hash: hash(input.sessionToken),
+    p_proposal_id: input.proposalId,
+  });
+
+export const readLeaderRosterProposalQueue = (adminToken: string) =>
+  rpc<{ outcome: string; proposals?: Array<{ id: string; groupCode: string; mode: string; rows: number; submittedAt: string }> }>(
+    "read_leader_roster_proposal_queue",
+    { p_admin_token_hash: hash(adminToken) },
+  );
+
+export const reviewLeaderRosterProposal = (input: {
+  adminToken: string;
+  proposalId: string;
+  decision: "APPROVE" | "REJECT";
+  reason: string;
+}) =>
+  rpc<string>("review_leader_roster_proposal", {
+    p_admin_token_hash: hash(input.adminToken),
+    p_proposal_id: input.proposalId,
+    p_decision: input.decision,
+    p_reason: input.reason,
   });

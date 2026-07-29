@@ -20,6 +20,7 @@ import {
 } from "../../../src/modules/communications/infrastructure/s03_4/calendar-oauth";
 import { runBrevoDemoSmoke, sendBrevoDemoEmail } from "../../../src/modules/communications/infrastructure/s03_2/brevo-mail";
 import { issuePersonInvitation, recordPersonInvitationDelivery } from "../../../src/modules/groups/infrastructure/s04_6/person-invitation-adapter";
+import { reviewLeaderRosterProposal } from "../../../src/modules/groups/infrastructure/s04_3/leader-transfer-adapter";
 
 export async function runBrevoDemoSmokeAction() {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
@@ -125,6 +126,18 @@ export async function revokeProfessionalProfileAction(formData: FormData) {
     adminToken: token,
     profileId: String(formData.get("profileId")),
     expectedVersion: Number(formData.get("version")),
+    reason: String(formData.get("reason") ?? ""),
+  });
+  revalidatePath("/quan-tri");
+}
+
+export async function reviewLeaderRosterProposalAction(formData: FormData) {
+  const token = (await cookies()).get("mentor_booking_admin_session")?.value;
+  if (!token) return;
+  await reviewLeaderRosterProposal({
+    adminToken: token,
+    proposalId: String(formData.get("proposalId") ?? ""),
+    decision: String(formData.get("decision") ?? "") as "APPROVE" | "REJECT",
     reason: String(formData.get("reason") ?? ""),
   });
   revalidatePath("/quan-tri");

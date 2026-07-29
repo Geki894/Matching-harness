@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { readLeaderRoster } from "../../../src/modules/groups/infrastructure/s04_3/leader-transfer-adapter";
 import { GroupTransferForm } from "../../../src/ui/story-s04_3/group-transfer-form";
+import { LeaderRosterProposalForm } from "../../../src/ui/story-s04_3/leader-roster-proposal-form";
 
 export default async function NhomPage() {
   const token = (await cookies()).get("mentor_booking_session")?.value;
@@ -27,6 +28,7 @@ export default async function NhomPage() {
             (member) => member.role === "MEMBER",
           )}
         />
+        <LeaderRosterProposalForm />
       </section>
     </main>
   );
