@@ -5,7 +5,10 @@ import {
   readEligibleCounterSlots,
   readProfileInvitations,
 } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
-import { respondInvitationAction } from "./actions";
+import {
+  reportProposalProblemAction,
+  respondInvitationAction,
+} from "./actions";
 
 export default async function LoiMoiPage() {
   const token = (await cookies()).get("mentor_booking_session")?.value;
@@ -43,73 +46,96 @@ export default async function LoiMoiPage() {
                   hồi.
                 </p>
               ) : (
-                <form
-                  action={respondInvitationAction}
-                  className="admin-login-form"
-                >
-                  <input type="hidden" name="invitationId" value={item.id} />
-                  <label>
-                    Chọn khung giờ nhóm đã đề xuất
-                    <select name="slot" required>
-                      {item.offeredSlots.map((slot: any) => (
-                        <option key={slot.value} value={slot.value}>
-                          {new Intl.DateTimeFormat("vi-VN", {
-                            dateStyle: "short",
-                            timeStyle: "short",
-                            timeZone: "Asia/Ho_Chi_Minh",
-                          }).format(new Date(slot.startsAt))}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Khung giờ đề xuất lại (trong 30 ngày tới)
-                    <select name="counterSlot">
-                      {counterSlots.map((slot: any) => (
-                        <option
-                          key={`${slot.slotVersionId}|${slot.startsAt}`}
-                          value={`${slot.slotVersionId}|${slot.startsAt}`}
-                        >
-                          {new Intl.DateTimeFormat("vi-VN", {
-                            dateStyle: "short",
-                            timeStyle: "short",
-                            timeZone: "Asia/Ho_Chi_Minh",
-                          }).format(new Date(slot.startsAt))}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    Hình thức
-                    <select name="mode">
-                      <option value="TRUC_TIEP">Trực tiếp</option>
-                      <option value="TRUC_TUYEN">Trực tuyến</option>
-                    </select>
-                  </label>
-                  <div className="button-row">
+                <>
+                  <form
+                    action={respondInvitationAction}
+                    className="admin-login-form"
+                  >
+                    <input type="hidden" name="invitationId" value={item.id} />
+                    <label>
+                      Chọn khung giờ nhóm đã đề xuất
+                      <select name="slot" required>
+                        {item.offeredSlots.map((slot: any) => (
+                          <option key={slot.value} value={slot.value}>
+                            {new Intl.DateTimeFormat("vi-VN", {
+                              dateStyle: "short",
+                              timeStyle: "short",
+                              timeZone: "Asia/Ho_Chi_Minh",
+                            }).format(new Date(slot.startsAt))}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Khung giờ đề xuất lại (trong 30 ngày tới)
+                      <select name="counterSlot">
+                        {counterSlots.map((slot: any) => (
+                          <option
+                            key={`${slot.slotVersionId}|${slot.startsAt}`}
+                            value={`${slot.slotVersionId}|${slot.startsAt}`}
+                          >
+                            {new Intl.DateTimeFormat("vi-VN", {
+                              dateStyle: "short",
+                              timeStyle: "short",
+                              timeZone: "Asia/Ho_Chi_Minh",
+                            }).format(new Date(slot.startsAt))}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Hình thức
+                      <select name="mode">
+                        <option value="TRUC_TIEP">Trực tiếp</option>
+                        <option value="TRUC_TUYEN">Trực tuyến</option>
+                      </select>
+                    </label>
+                    <div className="button-row">
+                      <button
+                        className="button button--primary"
+                        name="action"
+                        value="ACCEPT"
+                      >
+                        Chấp nhận
+                      </button>
+                      <button
+                        className="button button--secondary"
+                        name="action"
+                        value="COUNTER"
+                      >
+                        Đề xuất lại
+                      </button>
+                    </div>
+                    <label>
+                      Lý do từ chối (nếu từ chối)
+                      <input name="reason" />
+                    </label>
                     <button
-                      className="button button--primary"
+                      className="link-button"
                       name="action"
-                      value="ACCEPT"
+                      value="REJECT"
                     >
-                      Chấp nhận
+                      Từ chối lời mời
                     </button>
-                    <button
-                      className="button button--secondary"
-                      name="action"
-                      value="COUNTER"
-                    >
-                      Đề xuất lại
+                  </form>
+                  <form
+                    action={reportProposalProblemAction}
+                    className="admin-login-form"
+                  >
+                    <input type="hidden" name="invitationId" value={item.id} />
+                    <label>
+                      Báo lỗi proposal (nếu không mở được)
+                      <input
+                        name="proposalProblemReason"
+                        minLength={1}
+                        required
+                      />
+                    </label>
+                    <button className="link-button" type="submit">
+                      Gửi báo lỗi proposal
                     </button>
-                  </div>
-                  <label>
-                    Lý do từ chối (nếu từ chối)
-                    <input name="reason" />
-                  </label>
-                  <button className="link-button" name="action" value="REJECT">
-                    Từ chối lời mời
-                  </button>
-                </form>
+                  </form>
+                </>
               )}
             </article>
           ))

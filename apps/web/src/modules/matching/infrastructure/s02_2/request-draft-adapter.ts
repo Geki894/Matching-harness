@@ -197,6 +197,18 @@ export async function respondToProfileInvitation(input: {
   });
 }
 
+export async function reportProposalProblem(input: {
+  sessionToken: string;
+  invitationId: string;
+  reason: string;
+}) {
+  return rpc<string>("report_proposal_problem", {
+    p_token_hash: hash(input.sessionToken),
+    p_invitation_id: input.invitationId,
+    p_reason: input.reason,
+  });
+}
+
 export async function readGroupRoomConfirmations(sessionToken: string) {
   return rpc<{
     outcome: string;
