@@ -423,3 +423,93 @@ export async function resolveLateCancellation(input: {
     p_reason: input.reason,
   });
 }
+
+export type AdminConfiguration = {
+  outcome: string;
+  version?: number;
+  taxonomy?: Array<{
+    code: string;
+    label: string;
+    kind: string;
+    active: boolean;
+  }>;
+  rooms?: Array<{
+    code: string;
+    name: string;
+    capacity: number;
+    capabilities: string[];
+  }>;
+  slots?: Array<{
+    weekday: number;
+    slotNumber: number;
+    startsAt: string;
+    endsAt: string;
+    modes: string[];
+  }>;
+};
+
+export async function readAdminConfiguration(adminToken: string) {
+  return rpc<AdminConfiguration>("read_admin_configuration", {
+    p_admin_token_hash: hash(adminToken),
+  });
+}
+
+export async function upsertAdminTaxonomy(input: {
+  adminToken: string;
+  expectedVersion: number;
+  code: string;
+  label: string;
+  kind: string;
+  active: boolean;
+}) {
+  return rpc<string>("upsert_admin_taxonomy", {
+    p_admin_token_hash: hash(input.adminToken),
+    p_expected_config_version: input.expectedVersion,
+    p_code: input.code,
+    p_label_vi: input.label,
+    p_kind: input.kind,
+    p_active: input.active,
+  });
+}
+
+export async function upsertAdminRoom(input: {
+  adminToken: string;
+  expectedVersion: number;
+  code: string;
+  name: string;
+  capacity: number;
+  capabilities: string[];
+}) {
+  return rpc<string>("upsert_admin_room", {
+    p_admin_token_hash: hash(input.adminToken),
+    p_expected_config_version: input.expectedVersion,
+    p_code: input.code,
+    p_name: input.name,
+    p_capacity: input.capacity,
+    p_capabilities: input.capabilities,
+  });
+}
+
+export async function replaceAdminSchedule(input: {
+  adminToken: string;
+  expectedVersion: number;
+  slots: Array<{
+    weekday: number;
+    slotNumber: number;
+    startsAt: string;
+    endsAt: string;
+    modes: string[];
+  }>;
+}) {
+  return rpc<string>("replace_admin_schedule", {
+    p_admin_token_hash: hash(input.adminToken),
+    p_expected_config_version: input.expectedVersion,
+    p_slots: input.slots.map((slot) => ({
+      weekday: slot.weekday,
+      slot_number: slot.slotNumber,
+      starts_at: slot.startsAt,
+      ends_at: slot.endsAt,
+      modes: slot.modes,
+    })),
+  });
+}

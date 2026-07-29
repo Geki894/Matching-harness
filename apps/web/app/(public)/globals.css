@@ -685,6 +685,87 @@ a {
 .admin-card {
   width: min(100%, 680px);
 }
+.admin-card--wide {
+  width: min(100%, 1240px);
+}
+.configuration-section {
+  margin-top: 34px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line-200);
+}
+.configuration-section h2,
+.configuration-section h3 {
+  color: var(--blue-700);
+}
+.compact-form {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+}
+.compact-form fieldset {
+  grid-column: span 2;
+}
+.compact-form .button {
+  align-self: end;
+}
+.checkbox-label {
+  display: flex !important;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650 !important;
+}
+.checkbox-label input {
+  min-height: auto !important;
+}
+.configuration-list {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.configuration-list li {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--orange-50);
+  color: var(--ink-700);
+}
+.schedule-editor {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 20px 0;
+}
+.schedule-day {
+  padding: 16px;
+  border: 1px solid var(--line-200);
+  border-radius: 14px;
+  background: #fff;
+}
+.schedule-day h3 {
+  margin-top: 0;
+}
+.schedule-day fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 10px;
+  border: 1px solid var(--line-200);
+  border-radius: 10px;
+}
+.schedule-day label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-700);
+}
+.schedule-day input[type="time"] {
+  min-height: 38px;
+  padding: 0 7px;
+  border: 1px solid var(--line-200);
+  border-radius: 7px;
+}
 .admin-session-summary {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -930,6 +1011,10 @@ a {
 }
 
 @media (max-width: 960px) {
+  .compact-form,
+  .schedule-editor {
+    grid-template-columns: 1fr;
+  }
   .site-header {
     grid-template-columns: 1fr auto;
     padding: 0 24px;

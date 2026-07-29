@@ -53,6 +53,11 @@ export default async function QuanTriPage() {
             Kết nối Google Calendar
           </a>
         </p>
+        <p>
+          <a className="button button--secondary" href="/quan-tri/cau-hinh">
+            Cấu hình lịch, phòng và lĩnh vực
+          </a>
+        </p>
         <h2>Khôi phục tài nguyên cuộc họp</h2>
         {!recoveryIncidents.length ? (
           <p>Không có lỗi Google Meet/Calendar nào cần xử lý thủ công.</p>
@@ -76,7 +81,10 @@ export default async function QuanTriPage() {
                 Cặp nhóm và mentor/nhà đầu tư vẫn được giữ nguyên. Công cụ cấp
                 link Meet thủ công hoặc hủy không quy lỗi đang khả dụng.
               </p>
-              <form action={provideManualMeetAction} className="admin-login-form">
+              <form
+                action={provideManualMeetAction}
+                className="admin-login-form"
+              >
                 <input type="hidden" name="incidentId" value={incident.id} />
                 <label>
                   Link Google Meet đã kiểm tra
