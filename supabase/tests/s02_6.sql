@@ -1,5 +1,5 @@
 begin;
-select plan(14);
+select plan(15);
 select is(public.seed_matching_demo_actors(),'SEEDED','room meeting fixture has a real group and professional');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('7',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
@@ -15,6 +15,10 @@ where pr.title='Room confirmation fixture';
 select is((public.confirm_room_meeting_v2(repeat('7',64),(select id from public.invitations order by created_at desc limit 1),'A-201',clock_timestamp()+interval '2 days',1,'room-fixture-001')->>'outcome'),'CONFIRMED','room confirmation locks group, professional and room before confirming');
 select is((select status from public.meetings order by created_at desc limit 1),'CONFIRMED','meeting moves to confirmed only after room resource commits');
 select is((select count(*) from public.meeting_participants where meeting_id=(select id from public.meetings order by created_at desc limit 1)),3::bigint,'participant snapshot contains every active group member and professional');
+insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
+select a.id,r.id,r.context_key,repeat('8',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
+from public.accounts a join public.role_assignments r on r.account_id=a.id and r.role='MENTOR' join public.authority_epochs e on e.account_id=a.id where a.email='mentor.demo@mentor-booking.test';
+select is(jsonb_array_length(public.read_profile_confirmed_meetings(repeat('8',64))->'confirmedMeetings'),1,'invited mentor can read the same confirmed meeting for cancellation or logistics');
 insert into public.projects(leader_account_id,group_id,title,domain_code,description,requested_participant_type,supported_modes)
 select g.leader_account_id,g.id,'Room conflict fixture','CONG_NGHE','Mo ta du dai cho room conflict fixture.','MENTOR',array['TRUC_TIEP']::text[] from public.groups g where g.code='MB-DEMO-01';
 insert into public.matching_requests(project_id,group_id,status) select p.id,p.group_id,'OFFERED' from public.projects p where p.title='Room conflict fixture';

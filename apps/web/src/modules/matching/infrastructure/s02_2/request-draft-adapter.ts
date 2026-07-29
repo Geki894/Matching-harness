@@ -222,6 +222,15 @@ export async function readGroupRoomConfirmations(sessionToken: string) {
   }>("read_group_room_confirmations", { p_token_hash: hash(sessionToken) });
 }
 
+export async function readProfileConfirmedMeetings(sessionToken: string) {
+  return rpc<{
+    outcome: string;
+    confirmedMeetings?: Array<Record<string, unknown>>;
+  }>("read_profile_confirmed_meetings", {
+    p_token_hash: hash(sessionToken),
+  });
+}
+
 export async function confirmRoomMeeting(input: {
   sessionToken: string;
   invitationId: string;
