@@ -43,6 +43,7 @@ test("Epic 2: Leader lưu đề tài rồi đi đến bước chọn khung giờ
   ).toBeVisible();
   await page.locator('input[name="person"]').first().check();
   await page.getByRole("button", { name: "Tiếp tục" }).click();
+  await page.locator('input[name="proposalAcknowledged"]').check();
   await page.getByRole("button", { name: "Gửi lời mời" }).click();
   await expect(
     page.getByText(
