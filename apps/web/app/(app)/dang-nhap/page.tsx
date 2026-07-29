@@ -1,17 +1,16 @@
 import { cookies } from "next/headers";
 import { OtpForm } from "../../../src/ui/story-s01_3/otp-form";
-import { readProfessionalDraftFromProof } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
+import { readProfessionalDraftFromOnboardingSession } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
 export default async function DangNhapPage({
   searchParams,
 }: {
   searchParams: Promise<{ email?: string; flow?: string }>;
 }) {
   const params = await searchParams;
-  const proofValue = (await cookies()).get("mentor_booking_otp_proof")?.value;
-  const [proofId, proof] = String(proofValue ?? "").split(".");
+  const onboardingToken = (await cookies()).get("mentor_booking_professional_onboarding")?.value;
   const existingDraft =
-    params.flow === "professional" && proofId && proof
-      ? await readProfessionalDraftFromProof({ proofId, proof }).catch(() => ({ outcome: "FORBIDDEN" as const }))
+    params.flow === "professional" && onboardingToken
+      ? await readProfessionalDraftFromOnboardingSession(onboardingToken).catch(() => ({ outcome: "FORBIDDEN" as const }))
       : { outcome: "FORBIDDEN" as const };
   return (
     <main className="auth-shell">

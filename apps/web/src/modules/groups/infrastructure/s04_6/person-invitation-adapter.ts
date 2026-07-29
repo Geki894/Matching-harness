@@ -86,7 +86,12 @@ export async function recordPersonInvitationDelivery(input: {
   return (await response.json()) as string;
 }
 
-export async function claimPersonInvitation(input: { proofId: string; proof: string; token: string }) {
+export async function claimPersonInvitation(input: {
+  proofId: string;
+  proof: string;
+  token: string;
+  onboardingToken: string;
+}) {
   const { url, key } = config();
   const response = await fetch(`${url}/claim_person_invitation`, {
     method: "POST",
@@ -95,6 +100,7 @@ export async function claimPersonInvitation(input: { proofId: string; proof: str
       p_proof_id: input.proofId,
       p_proof_hash: hash(input.proof),
       p_token_hash: hash(input.token),
+      p_onboarding_token_hash: hash(input.onboardingToken),
     }),
     cache: "no-store",
   });

@@ -1,5 +1,6 @@
 "use server";
 import { cookies } from "next/headers";
+import { randomBytes } from "node:crypto";
 import { issueReservedOtp, verifyReservedOtp } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
 import { sendBrevoDemoEmail } from "../../../src/modules/communications/infrastructure/s03_2/brevo-mail";
 import { claimPersonInvitation } from "../../../src/modules/groups/infrastructure/s04_6/person-invitation-adapter";
@@ -31,13 +32,19 @@ export async function claimInvite(
   try {
     const proof = await verifyReservedOtp(email, otp);
     if (proof.outcome !== "VERIFIED" || !proof.proofId || !proof.proof) return { message: "Mã OTP không hợp lệ hoặc đã hết hạn." };
-    const outcome = await claimPersonInvitation({ proofId: proof.proofId, proof: proof.proof, token });
+    const onboardingToken = randomBytes(32).toString("base64url");
+    const outcome = await claimPersonInvitation({
+      proofId: proof.proofId,
+      proof: proof.proof,
+      token,
+      onboardingToken,
+    });
     if (outcome === "CLAIMED_NO_AUTHORITY") {
-      (await cookies()).set("mentor_booking_otp_proof", `${proof.proofId}.${proof.proof}`, {
+      (await cookies()).set("mentor_booking_professional_onboarding", onboardingToken, {
         httpOnly: true,
         sameSite: "lax",
         secure: process.env.NODE_ENV === "production",
-        maxAge: 10 * 60,
+        maxAge: 24 * 60 * 60,
         path: "/",
       });
       return {

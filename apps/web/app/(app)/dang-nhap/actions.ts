@@ -4,16 +4,20 @@ import { randomBytes } from "node:crypto";
 import { isSyntacticallyValidEmail } from "../../../src/modules/identity/application/s01_3/otp-service";
 import {
   createProfessionalDraftFromProof,
+  createProfessionalDraftFromOnboardingSession,
   createCourseSession,
   issueReservedOtp,
   readProfessionalDraftFromProof,
+  readProfessionalDraftFromOnboardingSession,
   resolveCourseContexts,
   submitProfessionalProfileFromProof,
+  submitProfessionalProfileFromOnboardingSession,
   verifyReservedOtp,
 } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
 import { sendBrevoDemoEmail } from "../../../src/modules/communications/infrastructure/s03_2/brevo-mail";
 
 const OTP_PROOF_COOKIE = "mentor_booking_otp_proof";
+const PROFESSIONAL_ONBOARDING_COOKIE = "mentor_booking_professional_onboarding";
 const SESSION_COOKIE = "mentor_booking_session";
 export type OtpActionState = {
   status: "idle" | "sent" | "verified" | "error";
@@ -206,26 +210,41 @@ async function readOtpProofCookie() {
   );
 }
 
+async function readProfessionalOnboardingCookie() {
+  return String((await cookies()).get(PROFESSIONAL_ONBOARDING_COOKIE)?.value ?? "");
+}
+
 export async function createProfessionalDraft(
   _: OtpActionState,
   formData: FormData,
 ): Promise<OtpActionState> {
+  const onboardingToken = await readProfessionalOnboardingCookie();
   const [proofId, proof] = await readOtpProofCookie();
   const profileType = String(formData.get("profileType") ?? "");
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!proofId || !proof || !["MENTOR", "NHA_DAU_TU"].includes(profileType)) {
+  if (
+    (!onboardingToken && (!proofId || !proof)) ||
+    !["MENTOR", "NHA_DAU_TU"].includes(profileType)
+  ) {
     return {
       status: "error",
       message: "Phiên xác minh đã hết hạn. Hãy nhận OTP mới.",
     };
   }
-  const result = await createProfessionalDraftFromProof({
-    proofId,
-    proof,
-    profileType: profileType as "MENTOR" | "NHA_DAU_TU",
-  });
+  const result = onboardingToken
+    ? await createProfessionalDraftFromOnboardingSession({
+        token: onboardingToken,
+        profileType: profileType as "MENTOR" | "NHA_DAU_TU",
+      })
+    : await createProfessionalDraftFromProof({
+        proofId,
+        proof,
+        profileType: profileType as "MENTOR" | "NHA_DAU_TU",
+      });
   if (result.outcome === "DRAFT_CREATED") {
-    const draft = await readProfessionalDraftFromProof({ proofId, proof });
+    const draft = onboardingToken
+      ? await readProfessionalDraftFromOnboardingSession(onboardingToken)
+      : await readProfessionalDraftFromProof({ proofId, proof });
     if (draft.outcome === "DRAFT" && draft.profileId && draft.profileType && typeof draft.version === "number") {
       return {
         status: "verified",
@@ -248,16 +267,15 @@ export async function submitProfessionalProfile(
   _: OtpActionState,
   formData: FormData,
 ): Promise<OtpActionState> {
+  const onboardingToken = await readProfessionalOnboardingCookie();
   const [proofId, proof] = await readOtpProofCookie();
-  if (!proofId || !proof) {
+  if (!onboardingToken && (!proofId || !proof)) {
     return {
       status: "error",
       message: "Phiên xác minh đã hết hạn. Hãy nhận OTP mới.",
     };
   }
-  const result = await submitProfessionalProfileFromProof({
-    proofId,
-    proof,
+  const payload = {
     profileId: String(formData.get("profileId") ?? ""),
     displayName: String(formData.get("displayName") ?? ""),
     organization: String(formData.get("organization") ?? ""),
@@ -266,8 +284,14 @@ export async function submitProfessionalProfile(
     interests: String(formData.get("interests") ?? ""),
     evidenceUrl: String(formData.get("evidenceUrl") ?? ""),
     expectedVersion: Number(formData.get("version")),
-  });
-  await clearOtpProof();
+  };
+  const result = onboardingToken
+    ? await submitProfessionalProfileFromOnboardingSession({
+        token: onboardingToken,
+        ...payload,
+      })
+    : await submitProfessionalProfileFromProof({ proofId, proof, ...payload });
+  if (!onboardingToken) await clearOtpProof();
   return result === "REQUESTED"
     ? {
         status: "verified",

@@ -76,6 +76,17 @@ export async function readProfessionalDraftFromProof(input: {
   });
 }
 
+export async function readProfessionalDraftFromOnboardingSession(token: string) {
+  return rpc<{
+    outcome: "DRAFT" | "NO_DRAFT" | "FORBIDDEN";
+    profileId?: string;
+    profileType?: "MENTOR" | "NHA_DAU_TU";
+    version?: number;
+  }>("read_professional_draft_from_onboarding_session", {
+    p_token_hash: hash(token),
+  });
+}
+
 export async function createProfessionalDraftFromProof(input: {
   proofId: string;
   proof: string;
@@ -88,6 +99,16 @@ export async function createProfessionalDraftFromProof(input: {
       p_proof_hash: hash(input.proof),
       p_profile_type: input.profileType,
     },
+  );
+}
+
+export async function createProfessionalDraftFromOnboardingSession(input: {
+  token: string;
+  profileType: "MENTOR" | "NHA_DAU_TU";
+}) {
+  return rpc<{ outcome: string; profileId?: string }>(
+    "create_professional_draft_from_onboarding_session",
+    { p_token_hash: hash(input.token), p_profile_type: input.profileType },
   );
 }
 
@@ -106,6 +127,30 @@ export async function submitProfessionalProfileFromProof(input: {
   return rpc<string>("submit_professional_profile_from_proof", {
     p_proof_id: input.proofId,
     p_proof_hash: hash(input.proof),
+    p_profile_id: input.profileId,
+    p_display_name: input.displayName,
+    p_organization: input.organization,
+    p_title: input.title,
+    p_bio: input.bio,
+    p_interests: input.interests,
+    p_evidence_url: input.evidenceUrl,
+    p_expected_version: String(input.expectedVersion),
+  });
+}
+
+export async function submitProfessionalProfileFromOnboardingSession(input: {
+  token: string;
+  profileId: string;
+  displayName: string;
+  organization: string;
+  title: string;
+  bio: string;
+  interests: string;
+  evidenceUrl: string;
+  expectedVersion: number;
+}) {
+  return rpc<string>("submit_professional_profile_from_onboarding_session", {
+    p_token_hash: hash(input.token),
     p_profile_id: input.profileId,
     p_display_name: input.displayName,
     p_organization: input.organization,

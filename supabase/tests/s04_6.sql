@@ -1,5 +1,5 @@
 begin;
-select plan(11);
+select plan(12);
 insert into public.accounts(id,auth_user_id,email) values ('00000000-0000-0000-0000-000000008301','00000000-0000-0000-0000-000000008302','invite-admin@example.test');
 insert into public.authority_epochs(account_id) values ('00000000-0000-0000-0000-000000008301');
 insert into public.role_assignments(id,account_id,role,context_key) values ('00000000-0000-0000-0000-000000008303','00000000-0000-0000-0000-000000008301','QUAN_TRI','admin');
@@ -9,8 +9,9 @@ select is(public.record_person_invitation_delivery(repeat('a',64),(select id fro
 select is((select status from public.outbox_messages where id=(select outbox_message_id from public.person_invitations where email='new-mentor@example.test')),'DELIVERED','person invitation outbox keeps the durable delivery result');
 select is((public.read_person_invitation_queue(repeat('a',64))->'invitations'->0->>'deliveryStatus'),'DELIVERED','Admin queue distinguishes accepted Brevo delivery from invitation claim state');
 insert into public.verified_login_proofs(id,email,purpose,proof_hash,expires_at) values ('00000000-0000-0000-0000-000000008304','new-mentor@example.test','ORDINARY_LOGIN',repeat('c',64),clock_timestamp()+interval '10 minutes');
-select is(public.claim_person_invitation('00000000-0000-0000-0000-000000008304',repeat('c',64),repeat('b',64)),'CLAIMED_NO_AUTHORITY','claim proves mailbox but grants no role');
-select ok(exists(select 1 from public.verified_login_proofs where id='00000000-0000-0000-0000-000000008304' and consumed_at is null),'claim proof remains usable only for the immediate profile-completion flow');
+select is(public.claim_person_invitation('00000000-0000-0000-0000-000000008304',repeat('c',64),repeat('b',64),repeat('e',64)),'CLAIMED_NO_AUTHORITY','claim proves mailbox but grants no role');
+select ok(exists(select 1 from public.professional_onboarding_sessions where email='new-mentor@example.test' and token_hash=repeat('e',64) and expires_at>clock_timestamp()),'claim creates a short-lived onboarding session after one OTP');
+select is((public.read_professional_draft_from_onboarding_session(repeat('e',64))->>'outcome'),'NO_DRAFT','onboarding session can continue to profile choice without another OTP');
 select ok(not exists(select 1 from public.role_assignments r join public.accounts a on a.id=r.account_id where a.email='new-mentor@example.test' and r.active),'accepted email does not manufacture authority');
 select is((public.read_person_invitation_queue(repeat('a',64))->>'outcome'),'OK','Admin can read only the invitation queue it issued');
 select is((public.issue_person_invitation(repeat('a',64),'rejected-mentor@example.test','MENTOR',repeat('d',64))->>'outcome'),'PENDING_DELIVERY','a later invitation starts internally queued before the provider responds');
