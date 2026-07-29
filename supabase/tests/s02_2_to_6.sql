@@ -1,5 +1,5 @@
 begin;
-select plan(26);
+select plan(30);
 select is(public.seed_matching_demo_actors(),'SEEDED','demo actors are ready for a leader-owned request');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('9',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
@@ -22,6 +22,10 @@ select is((public.dispatch_matching_invitation(repeat('9',64),(select id from pu
 select is(public.record_dispatch_accepted((select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'fixture-receipt-001',clock_timestamp()),'OFFERED','candidate deadline starts only after delivery receipt');
 select is(public.respond_to_profile_invitation(repeat('8',64),(select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'REJECT',null,null,'Lich cong tac da kin'),'REJECTED','only the invited active professional can reject with a reason');
 select is((select count(*) from public.outbox_messages where topic='notification.invitation'),1::bigint,'dispatch records a durable fake notification for later delivery');
+select is((public.dispatch_matching_invitation(repeat('9',64),(select id from public.matching_suggestions where candidate_profile_id is not null order by fit_score desc limit 1),'invite-demo-2')->>'outcome'),'PENDING_DELIVERY','group can make a fresh offer after the prior candidate response closes');
+select is(public.record_dispatch_accepted((select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'fixture-receipt-002',clock_timestamp()),'OFFERED','second delivery receipt starts its own candidate deadline');
+select is(public.respond_to_profile_invitation(repeat('8',64),(select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'COUNTER','Thứ Năm · Ca 1','TRUC_TIEP',null),'COUNTERED','candidate can counter with a mode and a new deadline');
+select is(public.respond_to_counter_as_group(repeat('9',64),(select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'ACCEPT',3,'counter-demo-001'),'ACCEPTED','leader can accept the versioned counter exactly once');
 delete from public.invitations where candidate_profile_id is not null;
 select is(public.seed_epic_two_demo(),'SEEDED','seeds an Epic 2 request');
 select is((select status from public.matching_requests order by created_at desc limit 1),'PENDING_SELECTION','request starts ready for matching');
