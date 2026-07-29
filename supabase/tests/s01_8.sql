@@ -1,8 +1,12 @@
 begin;
-select plan(14);
+select plan(16);
 select is((public.reserve_idempotency('fixture','key-a')->>'outcome'),'EXECUTE','first command owns execution');
 select is(public.complete_idempotency((public.reserve_idempotency('fixture','key-a')->>'executionId')::uuid,jsonb_build_object('ok',true)),true,'completes leased execution');
 select is((public.reserve_idempotency('fixture','key-a')->>'outcome'),'REPLAY','replay receives stored result');
+insert into public.idempotency_executions(scope_key,idempotency_key,lease_expires_at,created_at)
+values('fixture','live-lease',clock_timestamp()+interval '2 minutes',clock_timestamp()-interval '10 minutes');
+select is((public.reserve_idempotency('fixture','live-lease')->>'outcome'),'EXECUTE','live lease remains owned even when it was created earlier');
+select ok((select lease_expires_at > clock_timestamp()+interval '1 minute' from public.idempotency_executions where scope_key='fixture' and idempotency_key='live-lease'),'live lease is not replaced before its expiry');
 select is(public.admit_mail_quota('AUTH'),'ADMITTED','auth quota admits within cap');
 select is(public.admit_mail_quota('UNKNOWN'),'DENIED','unknown quota category denied');
 select is((select auth_count from public.provider_quota_buckets where bucket_date=current_date),1,'quota increment is atomic');
