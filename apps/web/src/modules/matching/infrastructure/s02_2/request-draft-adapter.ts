@@ -187,3 +187,30 @@ export async function respondToProfileInvitation(input: {
     p_reason: input.reason ?? null,
   });
 }
+
+export async function readGroupRoomConfirmations(sessionToken: string) {
+  return rpc<{
+    outcome: string;
+    meetings?: Array<Record<string, unknown>>;
+    rooms?: Array<Record<string, unknown>>;
+  }>("read_group_room_confirmations", { p_token_hash: hash(sessionToken) });
+}
+
+export async function confirmRoomMeeting(input: {
+  sessionToken: string;
+  invitationId: string;
+  roomCode: string;
+  phaseVersion: number;
+  idempotencyKey: string;
+}) {
+  return rpc<{ outcome: string; meetingId?: string }>(
+    "confirm_room_meeting_for_group",
+    {
+      p_token_hash: hash(input.sessionToken),
+      p_invitation_id: input.invitationId,
+      p_room_code: input.roomCode,
+      p_expected_invitation_version: input.phaseVersion,
+      p_idempotency_key: input.idempotencyKey,
+    },
+  );
+}
