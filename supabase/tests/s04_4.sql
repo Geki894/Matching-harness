@@ -1,0 +1,11 @@
+begin;
+insert into public.verified_login_proofs(id,email,purpose,proof_hash,expires_at) values('00000000-0000-0000-0000-000000005001','pro@example.test','ORDINARY_LOGIN',repeat('a',64),clock_timestamp()+interval '10 minutes');
+select plan(5);
+select is((public.create_professional_draft_from_proof('00000000-0000-0000-0000-000000005001',repeat('a',64),'MENTOR')->>'outcome'),'DRAFT_CREATED','verified mailbox creates draft without active role');
+select is((select profile_status from public.professional_profiles where contact_email='pro@example.test'),'PROFILE_COMPLETION_PENDING','draft is not matching-active');
+insert into public.verified_login_proofs(id,email,purpose,proof_hash,expires_at) values('00000000-0000-0000-0000-000000005002','pro@example.test','ORDINARY_LOGIN',repeat('b',64),clock_timestamp()+interval '10 minutes');
+select is(public.submit_professional_profile_from_proof('00000000-0000-0000-0000-000000005002',repeat('b',64),(select id from public.professional_profiles where contact_email='pro@example.test'),'Nguyen An','FPT','Mentor','Kinh nghiệm cố vấn sản phẩm SaaS và đội khởi nghiệp trong nhiều năm.','Công nghệ','https://example.test/evidence',1),'REQUESTED','profile needs explicit submission before review');
+select is((select profile_status from public.professional_profiles where contact_email='pro@example.test'),'REQUESTED','submitted profile remains inactive pending Admin');
+select ok(not exists(select 1 from public.role_assignments r join public.accounts a on a.id=r.account_id where a.email='pro@example.test' and r.active),'no role authority is granted by self-registration');
+select * from finish();
+rollback;
