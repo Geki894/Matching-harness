@@ -1,11 +1,12 @@
 import "server-only";
 
 export type ScheduleSlot = {
-  id: string;
+  slotVersionId: string;
   weekday: number;
   slotNumber: number;
   startsAt: string;
   endsAt: string;
+  supportedModes: string[];
 };
 
 export type CampusRoom = {
@@ -42,5 +43,24 @@ export async function readScheduleFoundation(): Promise<ScheduleFoundation> {
     },
   );
   if (!response.ok) throw new Error("SCHEDULE_FOUNDATION_UNAVAILABLE");
-  return (await response.json()) as ScheduleFoundation;
+  const foundation = (await response.json()) as ScheduleFoundation;
+  const occurrenceResponse = await fetch(
+    `${url.replace(/\/$/, "")}/rest/v1/rpc/read_eligible_slot_occurrences`,
+    {
+      method: "POST",
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+      },
+      body: "{}",
+      cache: "no-store",
+    },
+  );
+  if (!occurrenceResponse.ok)
+    throw new Error("SCHEDULE_OCCURRENCES_UNAVAILABLE");
+  return {
+    ...foundation,
+    slots: (await occurrenceResponse.json()) as ScheduleSlot[],
+  };
 }

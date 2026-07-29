@@ -62,7 +62,7 @@ export async function createMatchingDraft(input: {
 export async function saveSlotsAndRank(input: {
   sessionToken: string;
   requestId: string;
-  slotIds: string[];
+  occurrences: Array<{ slotVersionId: string; startsAt: string }>;
 }) {
   const tokenHash = hash(input.sessionToken);
   const created = await rpc<{
@@ -84,12 +84,14 @@ export async function saveSlotsAndRank(input: {
     outcome: string;
     version?: number;
     contentHash?: string;
-  }>("update_slot_selection_set", {
+  }>("update_slot_selection_occurrences", {
     p_token_hash: tokenHash,
     p_set_id: created.selectionSetId,
     p_expected_version: created.version,
-    p_add: input.slotIds,
-    p_remove: [],
+    p_occurrences: input.occurrences.map((occurrence) => ({
+      slot_version_id: occurrence.slotVersionId,
+      starts_at: occurrence.startsAt,
+    })),
   });
   if (
     updated.outcome !== "UPDATED" ||

@@ -8,11 +8,12 @@ import {
 } from "../../../app/(app)/cong-viec/actions";
 
 type Slot = {
-  id: string;
+  slotVersionId: string;
   weekday: number;
   slotNumber: number;
   startsAt: string;
   endsAt: string;
+  supportedModes: string[];
 };
 
 const weekdayLabels = [
@@ -52,7 +53,7 @@ export function MatchingWorkbench({
   );
 
   const slotLabel = (slot: Slot) =>
-    `${weekdayLabels[slot.weekday]} · Ca ${slot.slotNumber} (${slot.startsAt}–${slot.endsAt})`;
+    `${new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(slot.startsAt))} · Ca ${slot.slotNumber}`;
   const selectedCandidate = rankingState.candidates.find(
     (candidate) => candidate.id === person,
   );
@@ -160,17 +161,27 @@ export function MatchingWorkbench({
                 được mời chấp nhận.
               </p>
               {slots.map((slot) => (
-                <label key={slot.id}>
+                <label key={`${slot.slotVersionId}-${slot.startsAt}`}>
                   <input
-                    name="slotIds"
+                    name="slotOccurrences"
                     type="checkbox"
-                    value={slot.id}
-                    checked={picked.includes(slot.id)}
+                    value={`${slot.slotVersionId}|${slot.startsAt}`}
+                    checked={picked.includes(
+                      `${slot.slotVersionId}|${slot.startsAt}`,
+                    )}
                     onChange={() =>
                       setPicked((current) =>
-                        current.includes(slot.id)
-                          ? current.filter((id) => id !== slot.id)
-                          : [...current, slot.id],
+                        current.includes(
+                          `${slot.slotVersionId}|${slot.startsAt}`,
+                        )
+                          ? current.filter(
+                              (id) =>
+                                id !== `${slot.slotVersionId}|${slot.startsAt}`,
+                            )
+                          : [
+                              ...current,
+                              `${slot.slotVersionId}|${slot.startsAt}`,
+                            ],
                       )
                     }
                   />

@@ -96,8 +96,19 @@ export async function saveSlotsAndRankAction(
 ): Promise<SlotRankingState> {
   const sessionToken = (await cookies()).get("mentor_booking_session")?.value;
   const requestId = String(formData.get("requestId") ?? "");
-  const slotIds = formData.getAll("slotIds").map(String);
-  if (!sessionToken || !requestId || !slotIds.length) {
+  const occurrences = formData
+    .getAll("slotOccurrences")
+    .map(String)
+    .map((value) => {
+      const [slotVersionId, startsAt] = value.split("|");
+      return { slotVersionId, startsAt };
+    });
+  if (
+    !sessionToken ||
+    !requestId ||
+    !occurrences.length ||
+    occurrences.some((item) => !item.slotVersionId || !item.startsAt)
+  ) {
     return {
       status: "error",
       message: "Hãy chọn ít nhất một khung giờ.",
@@ -105,7 +116,11 @@ export async function saveSlotsAndRankAction(
     };
   }
   try {
-    const result = await saveSlotsAndRank({ sessionToken, requestId, slotIds });
+    const result = await saveSlotsAndRank({
+      sessionToken,
+      requestId,
+      occurrences,
+    });
     if (result.outcome !== "OK" || !result.candidates.length) {
       return {
         status: "error",
