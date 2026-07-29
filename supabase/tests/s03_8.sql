@@ -1,0 +1,14 @@
+begin;
+select plan(3);
+select public.seed_matching_demo_actors();
+insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at) select a.id,r.id,r.context_key,repeat('3',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days' from public.accounts a join public.role_assignments r on r.account_id=a.id and r.role='NHOM' join public.authority_epochs e on e.account_id=a.id where a.email='leader.demo@mentor-booking.test';
+insert into public.projects(leader_account_id,group_id,title,domain_code,description,requested_participant_type,supported_modes) select g.leader_account_id,g.id,'Containment fixture','CONG_NGHE','Mo ta du dai cho containment fixture.','MENTOR',array['TRUC_TUYEN']::text[] from public.groups g where g.code='MB-DEMO-01';
+insert into public.matching_requests(project_id,group_id,status) select p.id,p.group_id,'OFFERED' from public.projects p where p.title='Containment fixture';
+insert into public.invitations(request_id,candidate_name,candidate_profile_id,phase,phase_version,selected_slot,mode,expires_at) select r.id,p.display_name,p.id,'ACCEPTED',1,'fixture|'||(clock_timestamp()+interval '2 days')::text,'TRUC_TUYEN',clock_timestamp()+interval '2 days' from public.matching_requests r join public.projects pr on pr.id=r.project_id join public.professional_profiles p on p.profile_type='MENTOR' where pr.title='Containment fixture';
+select public.start_online_meeting_provisioning(repeat('3',64),(select id from public.invitations order by created_at desc limit 1),1,'contain-a');
+select public.commit_online_meeting_resource((select id from public.meetings order by created_at desc limit 1),'mbcontainment','https://meet.google.com/abc-defg-hij');
+update public.professional_profiles set profile_status='REVOKED',active=false where profile_type='MENTOR';
+select is((select status from public.recipient_containment_incidents order by created_at desc limit 1),'CONTAINING','profile revoke fences recipient before provider action');
+select is((select generation from public.calendar_event_projections order by created_at desc limit 1),2,'online projection generation advances on containment');
+select is(public.resolve_recipient_containment((select id from public.recipient_containment_incidents order by created_at desc limit 1),2,true,jsonb_build_object('targetAbsent',true)),'CONTAINED','provider proof records terminal containment');
+select * from finish(); rollback;
