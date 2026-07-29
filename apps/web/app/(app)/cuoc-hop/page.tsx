@@ -20,7 +20,21 @@ function formatDate(value: string) {
   }).format(new Date(value));
 }
 
-export default async function CuocHopPage() {
+const onlineNotice: Record<string, string> = {
+  confirmed:
+    "Đã cấp Google Calendar và Google Meet riêng cho cuộc gặp. Link họp đã sẵn sàng trong phần cuộc gặp đã xác nhận.",
+  retry:
+    "Chưa thể cấp Google Meet ở lần này. Cặp đã ghép vẫn được giữ nguyên; bạn có thể thử lại, tối đa ba lần trước khi Admin nhận yêu cầu hỗ trợ.",
+  unavailable:
+    "Không thể bắt đầu cấp cuộc họp trực tuyến với trạng thái hiện tại. Hãy tải lại danh sách cuộc gặp hoặc chọn lại phương án phù hợp.",
+};
+
+export default async function CuocHopPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ online?: string }>;
+}) {
+  const { online } = await searchParams;
   const token = (await cookies()).get("mentor_booking_session")?.value;
   if (!token) redirect("/dang-nhap");
 
@@ -49,6 +63,9 @@ export default async function CuocHopPage() {
           {isGroup ? "XÁC NHẬN CUỘC GẶP" : "LỊCH GẶP"}
         </p>
         <h1>{isGroup ? "Cuộc gặp đã được chấp nhận" : "Cuộc gặp của bạn"}</h1>
+        {online && onlineNotice[online] ? (
+          <p role="status">{onlineNotice[online]}</p>
+        ) : null}
 
         {isGroup &&
           (!pending.length ? (

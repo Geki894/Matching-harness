@@ -2,6 +2,7 @@
 import { cookies } from "next/headers";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import {
   deleteOnlineMeetingEvent,
   provisionOnlineMeeting,
@@ -32,7 +33,7 @@ export async function confirmRoomAction(formData: FormData) {
 
 export async function confirmOnlineMeetingAction(formData: FormData) {
   const token = (await cookies()).get("mentor_booking_session")?.value;
-  if (!token) return;
+  if (!token) redirect("/dang-nhap");
   let prepared: Awaited<ReturnType<typeof startOnlineMeetingProvisioning>>;
   try {
     prepared = await startOnlineMeetingProvisioning({
@@ -46,7 +47,7 @@ export async function confirmOnlineMeetingAction(formData: FormData) {
     const pendingMeetingId = String(formData.get("pendingMeetingId") ?? "");
     if (!pendingMeetingId) {
       revalidatePath("/cuoc-hop");
-      return;
+      redirect("/cuoc-hop?online=unavailable");
     }
     prepared = await readOnlineMeetingForGroup(token, pendingMeetingId);
   }
@@ -58,7 +59,7 @@ export async function confirmOnlineMeetingAction(formData: FormData) {
     !prepared.endsAt
   ) {
     revalidatePath("/cuoc-hop");
-    return;
+    redirect("/cuoc-hop?online=unavailable");
   }
 
   let resource: { eventId: string; meetUrl: string } | undefined;
@@ -77,6 +78,12 @@ export async function confirmOnlineMeetingAction(formData: FormData) {
     });
     if (committed !== "CONFIRMED") {
       await deleteOnlineMeetingEvent(resource.eventId);
+      await recordOnlineProvisioningFailure(
+        prepared.meetingId,
+        "CALENDAR_RESOURCE_COMMIT_REJECTED",
+      );
+      revalidatePath("/cuoc-hop");
+      redirect("/cuoc-hop?online=retry");
     }
   } catch (error) {
     const code =
@@ -88,6 +95,7 @@ export async function confirmOnlineMeetingAction(formData: FormData) {
     // third failed provider attempt creates an Admin incident.
   }
   revalidatePath("/cuoc-hop");
+  redirect(`/cuoc-hop?online=${resource ? "confirmed" : "retry"}`);
 }
 
 export async function cancelRoomAction(formData: FormData) {
