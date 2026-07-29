@@ -2,6 +2,7 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import {
   cancelFinalOnlineRecovery,
   completeRecipientContainmentWithRecreatedEvent,
@@ -16,6 +17,20 @@ import {
   recreateOnlineMeetingWithoutAttendee,
   removeOnlineMeetingAttendee,
 } from "../../../src/modules/communications/infrastructure/s03_4/calendar-oauth";
+import { runBrevoDemoSmoke } from "../../../src/modules/communications/infrastructure/s03_2/brevo-mail";
+
+export async function runBrevoDemoSmokeAction() {
+  const token = (await cookies()).get("mentor_booking_admin_session")?.value;
+  if (!token) redirect("/quan-tri/dang-nhap");
+  const { resolvePrivilegedSession } =
+    await import("../../../src/modules/identity/infrastructure/s01_3/otp-adapter");
+  if ((await resolvePrivilegedSession(token)).outcome !== "AUTHORIZED") {
+    redirect("/quan-tri/dang-nhap");
+  }
+  const result = await runBrevoDemoSmoke();
+  revalidatePath("/quan-tri");
+  redirect(`/quan-tri?mail=${result.outcome.toLowerCase()}`);
+}
 
 export async function resolveLateCancellationAction(formData: FormData) {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;

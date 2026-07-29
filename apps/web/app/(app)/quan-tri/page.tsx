@@ -15,10 +15,28 @@ import {
   provideManualMeetAction,
   reopenProfessionalProfileAction,
   revokeProfessionalProfileAction,
+  runBrevoDemoSmokeAction,
   resolveLateCancellationAction,
 } from "./actions";
 
-export default async function QuanTriPage() {
+const mailStatusMessage: Record<string, string> = {
+  accepted:
+    "Email kiểm tra đã được Brevo tiếp nhận. Hãy kiểm tra hộp thư allowlist.",
+  disarmed:
+    "Gửi email thật đang tắt. Chỉ bật egress khi bạn muốn gửi email kiểm tra.",
+  recipient_not_allowed: "Không có email allowlist hợp lệ để gửi kiểm tra.",
+  not_configured:
+    "Cấu hình Brevo chưa đủ; kiểm tra sender, API key và allowlist ở server.",
+  rejected:
+    "Brevo từ chối email kiểm tra. Kiểm tra sender đã xác minh và API key.",
+};
+
+export default async function QuanTriPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ mail?: string }>;
+}) {
+  const params = await searchParams;
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
   if (!token) redirect("/quan-tri/dang-nhap");
 
@@ -53,6 +71,20 @@ export default async function QuanTriPage() {
             <dd>Tự đăng xuất sau 60 phút không hoạt động</dd>
           </div>
         </dl>
+        <h2>Kiểm tra email demo</h2>
+        <p>
+          Email chỉ được gửi đến allowlist khi egress thật đã được bật trong cấu
+          hình server. Nội dung kiểm tra không chứa proposal hoặc dữ liệu cuộc
+          họp.
+        </p>
+        <form action={runBrevoDemoSmokeAction}>
+          <button className="button button--secondary">
+            Gửi email kiểm tra Brevo
+          </button>
+        </form>
+        {params.mail && mailStatusMessage[params.mail] ? (
+          <p role="status">{mailStatusMessage[params.mail]}</p>
+        ) : null}
         <p>
           <a className="button button--primary" href="/quan-tri/nhap-du-lieu">
             Import roster nhóm
