@@ -1,5 +1,5 @@
 begin;
-select plan(36);
+select plan(38);
 select is(public.seed_matching_demo_actors(),'SEEDED','demo actors are ready for a leader-owned request');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('9',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
@@ -50,6 +50,10 @@ insert into public.invitations(request_id,candidate_name,candidate_profile_id,ph
 select r.id,p.display_name,p.id,'OFFERED',clock_timestamp()-interval '1 second' from public.matching_requests r join public.projects pr on pr.id=r.project_id join public.professional_profiles p on p.profile_type='MENTOR' where pr.title='Expiry fixture';
 select is(public.expire_invitation((select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1)),'EXPIRED','deadline worker closes a due invitation once');
 select is((select status from public.matching_requests where project_id=(select id from public.projects where title='Expiry fixture')),'PENDING_SELECTION','expired invitation returns the group to candidate selection');
+insert into public.invitations(request_id,candidate_name,candidate_profile_id,phase,expires_at)
+select r.id,p.display_name,p.id,'COUNTERED',clock_timestamp()-interval '1 second' from public.matching_requests r join public.projects pr on pr.id=r.project_id join public.professional_profiles p on p.profile_type='MENTOR' where pr.title='Expiry fixture';
+select is(public.expire_invitation((select id from public.invitations where phase='COUNTERED' order by created_at desc limit 1)),'EXPIRED','counter deadline closes once at the server boundary');
+select is((select reason from public.candidate_cooldowns order by created_at desc limit 1),'GROUP_COUNTER_RESPONSE_TIMEOUT','counter timeout is attributed to the group, not candidate non-response');
 delete from public.invitations where candidate_profile_id is not null;
 select is(public.seed_epic_two_demo(),'SEEDED','seeds an Epic 2 request');
 select is((select status from public.matching_requests order by created_at desc limit 1),'PENDING_SELECTION','request starts ready for matching');
