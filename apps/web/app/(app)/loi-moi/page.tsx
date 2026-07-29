@@ -128,6 +128,11 @@ export default async function LoiMoiPage() {
                     className="admin-login-form"
                   >
                     <input type="hidden" name="invitationId" value={item.id} />
+                    <input
+                      type="hidden"
+                      name="phaseVersion"
+                      value={item.phaseVersion}
+                    />
                     <label>
                       Báo lỗi proposal (nếu không mở được)
                       <input

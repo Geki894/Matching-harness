@@ -32,9 +32,7 @@ export default async function CuocHopPage() {
         <p className="section-kicker">
           {isGroup ? "XÁC NHẬN PHÒNG" : "LỊCH GẶP"}
         </p>
-        <h1>
-          {isGroup ? "Cuộc gặp đã được chấp nhận" : "Cuộc gặp của bạn"}
-        </h1>
+        <h1>{isGroup ? "Cuộc gặp đã được chấp nhận" : "Cuộc gặp của bạn"}</h1>
 
         {isGroup &&
           (!pending.length ? (
@@ -80,7 +78,9 @@ export default async function CuocHopPage() {
           confirmed.map((item) => (
             <article key={item.meetingId} className="matching-summary">
               <h3>{item.projectTitle}</h3>
-              {!isGroup && item.groupCode ? <p>Nhóm: {item.groupCode}</p> : null}
+              {!isGroup && item.groupCode ? (
+                <p>Nhóm: {item.groupCode}</p>
+              ) : null}
               <p>
                 {item.roomName} ·{" "}
                 {new Intl.DateTimeFormat("vi-VN", {

@@ -205,11 +205,15 @@ export async function reportProposalProblem(input: {
   sessionToken: string;
   invitationId: string;
   reason: string;
+  phaseVersion: number;
+  idempotencyKey: string;
 }) {
   return rpc<string>("report_proposal_problem", {
     p_token_hash: hash(input.sessionToken),
     p_invitation_id: input.invitationId,
     p_reason: input.reason,
+    p_expected_phase_version: input.phaseVersion,
+    p_idempotency_key: input.idempotencyKey,
   });
 }
 

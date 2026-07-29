@@ -33,5 +33,7 @@ export async function reportProposalProblemAction(formData: FormData) {
     sessionToken: token,
     invitationId: String(formData.get("invitationId") ?? ""),
     reason: String(formData.get("proposalProblemReason") ?? ""),
+    phaseVersion: Number(formData.get("phaseVersion")),
+    idempotencyKey: `proposal-problem-${randomUUID()}`,
   });
 }

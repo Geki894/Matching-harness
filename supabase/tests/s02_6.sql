@@ -1,5 +1,5 @@
 begin;
-select plan(15);
+select plan(16);
 select is(public.seed_matching_demo_actors(),'SEEDED','room meeting fixture has a real group and professional');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('7',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
@@ -28,6 +28,22 @@ select is((public.confirm_room_meeting_v2(repeat('7',64),(select id from public.
 select is((select count(*) from public.meetings),1::bigint,'conflict does not leave a partial second meeting');
 select is(public.cancel_room_meeting_v2(repeat('7',64),(select id from public.meetings order by created_at desc limit 1),'Doi lich hoc dot xuat','room-cancel-001'),'CANCELLED','leader can cancel a confirmed room meeting before the twelve hour cutoff');
 select is((select status from public.professional_reservations order by id desc limit 1),'CANCELLED','ordinary cancellation releases the professional reservation');
+insert into public.projects(leader_account_id,group_id,title,domain_code,description,requested_participant_type,supported_modes)
+select g.leader_account_id,g.id,'Professional cancellation fixture','CONG_NGHE','Mo ta du dai cho professional cancellation fixture.','MENTOR',array['TRUC_TIEP']::text[] from public.groups g where g.code='MB-DEMO-01';
+insert into public.matching_requests(project_id,group_id,status)
+select p.id,p.group_id,'FULFILLED' from public.projects p where p.title='Professional cancellation fixture';
+insert into public.invitations(request_id,candidate_name,candidate_profile_id,phase,selected_slot,mode,expires_at)
+select r.id,p.display_name,p.id,'ACCEPTED','fixture-slot','TRUC_TIEP',clock_timestamp()+interval '4 days'
+from public.matching_requests r
+join public.projects pr on pr.id=r.project_id
+join public.professional_profiles p on p.profile_type='MENTOR'
+where pr.title='Professional cancellation fixture';
+insert into public.meetings(invitation_id,room_id,starts_at,ends_at,mode,status,participant_count)
+select i.id,r.id,clock_timestamp()+interval '4 days',clock_timestamp()+interval '4 days 90 minutes','TRUC_TIEP','CONFIRMED',3
+from public.invitations i cross join public.rooms r
+where i.request_id=(select mr.id from public.matching_requests mr join public.projects p on p.id=mr.project_id where p.title='Professional cancellation fixture')
+  and r.code='A-201';
+select is(public.cancel_room_meeting_v2(repeat('8',64),(select id from public.meetings order by created_at desc limit 1),'Mentor can cancel this meeting','professional-cancel-001'),'CANCELLED','the invited professional can cancel a confirmed meeting before the cutoff');
 insert into public.accounts(id,auth_user_id,email) values('00000000-0000-0000-0000-000000006001','00000000-0000-0000-0000-000000006002','admin.room.fixture@test');
 insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-000000006001');
 insert into public.role_assignments(account_id,role,context_key) values('00000000-0000-0000-0000-000000006001','QUAN_TRI','room-fixture-admin');
