@@ -7,7 +7,15 @@ export async function requestInviteOtp(_: { message: string; sent?: boolean }, f
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   if (!/^\S+@\S+\.\S+$/.test(email)) return { message: "Hãy nhập email hợp lệ." };
   const result = await issueReservedOtp(email);
-  if (result.outcome !== "ISSUED") return { message: "Chưa thể gửi mã OTP. Hãy thử lại sau." };
+  if (result.outcome === "RESEND_TOO_SOON") {
+    return { message: "Bạn vừa nhận mã OTP. Vui lòng chờ ít nhất 60 giây trước khi gửi lại." };
+  }
+  if (result.outcome === "RATE_LIMITED") {
+    return { message: "Email này đã dùng hết 5 lượt gửi OTP trong một giờ. Hãy chờ hết cửa sổ giới hạn rồi thử lại." };
+  }
+  if (result.outcome !== "ISSUED") {
+    return { message: "Không thể tạo mã OTP lúc này. Hãy thử lại sau." };
+  }
   const mail = await sendBrevoDemoEmail({ recipient: email, subject: "Mentor Booking · Mã xác minh lời mời", textContent: `Mã OTP của bạn là ${result.code}. Mã có hiệu lực 10 phút.`, htmlContent: `<p>Mã OTP của bạn là <strong>${result.code}</strong>.</p>` });
   return mail.outcome === "ACCEPTED" ? { message: "Mã OTP đã được gửi đến email của bạn.", sent: true } : { message: "Không thể gửi OTP thật đến email này trong môi trường demo." };
 }
