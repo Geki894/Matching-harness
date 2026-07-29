@@ -1,7 +1,10 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { resolveCourseSession } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
-import { readProfileInvitations } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
+import {
+  readEligibleCounterSlots,
+  readProfileInvitations,
+} from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
 import { respondInvitationAction } from "./actions";
 
 export default async function LoiMoiPage() {
@@ -9,7 +12,10 @@ export default async function LoiMoiPage() {
   if (!token) redirect("/dang-nhap");
   const session = await resolveCourseSession(token);
   if (session.outcome !== "AUTHORIZED") redirect("/dang-nhap");
-  const data = await readProfileInvitations(token);
+  const [data, counterSlots] = await Promise.all([
+    readProfileInvitations(token),
+    readEligibleCounterSlots(),
+  ]);
   const invitations = (data.invitations ?? []) as Array<any>;
   return (
     <main className="auth-shell">
@@ -47,6 +53,23 @@ export default async function LoiMoiPage() {
                     <select name="slot" required>
                       {item.offeredSlots.map((slot: any) => (
                         <option key={slot.value} value={slot.value}>
+                          {new Intl.DateTimeFormat("vi-VN", {
+                            dateStyle: "short",
+                            timeStyle: "short",
+                            timeZone: "Asia/Ho_Chi_Minh",
+                          }).format(new Date(slot.startsAt))}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Khung giờ đề xuất lại (trong 30 ngày tới)
+                    <select name="counterSlot">
+                      {counterSlots.map((slot: any) => (
+                        <option
+                          key={`${slot.slotVersionId}|${slot.startsAt}`}
+                          value={`${slot.slotVersionId}|${slot.startsAt}`}
+                        >
                           {new Intl.DateTimeFormat("vi-VN", {
                             dateStyle: "short",
                             timeStyle: "short",

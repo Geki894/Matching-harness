@@ -170,6 +170,13 @@ export async function readProfileInvitations(sessionToken: string) {
   );
 }
 
+export async function readEligibleCounterSlots() {
+  return rpc<Array<Record<string, unknown>>>(
+    "read_eligible_slot_occurrences",
+    {},
+  );
+}
+
 export async function respondToProfileInvitation(input: {
   sessionToken: string;
   invitationId: string;
