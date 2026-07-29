@@ -35,7 +35,8 @@
     "test:database": "supabase test db --local supabase/tests",
     "test:security": "node tests/architecture/client-secret-scan.mjs && node tests/architecture/client-secret-scan-negative.mjs",
     "test:e2e": "node tests/e2e/run-local-otp.mjs",
-    "test:e2e:otp-local": "node tests/e2e/run-local-otp.mjs"
+    "test:e2e:otp-local": "node tests/e2e/run-local-otp.mjs",
+    "bootstrap:local-owner": "node scripts/bootstrap-local-owner.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.12.1",

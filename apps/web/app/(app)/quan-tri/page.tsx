@@ -1,7 +1,10 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { resolvePrivilegedSession } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
-import { readLateCancellationQueue } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
+import {
+  readLateCancellationQueue,
+  readResourceRecoveryQueue,
+} from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
 import { SessionControls } from "../../../src/ui/foundation/session-controls";
 import { resolveLateCancellationAction } from "./actions";
 
@@ -13,6 +16,8 @@ export default async function QuanTriPage() {
   if (session.outcome !== "AUTHORIZED") redirect("/quan-tri/dang-nhap");
   const queue = await readLateCancellationQueue(token);
   const lateRequests = (queue.requests ?? []) as Array<any>;
+  const recovery = await readResourceRecoveryQueue(token);
+  const recoveryIncidents = (recovery.incidents ?? []) as Array<any>;
 
   return (
     <main className="admin-shell">
@@ -39,6 +44,37 @@ export default async function QuanTriPage() {
             Import roster nhóm
           </a>
         </p>
+        <p>
+          <a className="button button--secondary" href="/quan-tri/calendar">
+            Kết nối Google Calendar
+          </a>
+        </p>
+        <h2>Khôi phục tài nguyên cuộc họp</h2>
+        {!recoveryIncidents.length ? (
+          <p>Không có lỗi Google Meet/Calendar nào cần xử lý thủ công.</p>
+        ) : (
+          recoveryIncidents.map((incident) => (
+            <article key={incident.id} className="matching-summary">
+              <h3>{incident.projectTitle}</h3>
+              <p>
+                Google chưa cấp được tài nguyên sau {incident.attemptCount}/3
+                lần thử. Mã lỗi: <code>{incident.lastErrorCode}</code>
+              </p>
+              <p>
+                Cuộc gặp:{" "}
+                {new Intl.DateTimeFormat("vi-VN", {
+                  dateStyle: "short",
+                  timeStyle: "short",
+                  timeZone: "Asia/Ho_Chi_Minh",
+                }).format(new Date(incident.startsAt))}
+              </p>
+              <p>
+                Cặp nhóm và mentor/nhà đầu tư vẫn được giữ nguyên. Công cụ cấp
+                link/phòng thủ công sẽ được bổ sung trong bước recovery kế tiếp.
+              </p>
+            </article>
+          ))
+        )}
         <h2>Yêu cầu hủy muộn</h2>
         {!lateRequests.length ? (
           <p>Không có yêu cầu hủy muộn nào đang chờ xử lý.</p>

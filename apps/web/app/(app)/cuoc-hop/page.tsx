@@ -5,7 +5,19 @@ import {
   readGroupRoomConfirmations,
   readProfileConfirmedMeetings,
 } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
-import { cancelRoomAction, confirmRoomAction } from "./actions";
+import {
+  cancelRoomAction,
+  confirmOnlineMeetingAction,
+  confirmRoomAction,
+} from "./actions";
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat("vi-VN", {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: "Asia/Ho_Chi_Minh",
+  }).format(new Date(value));
+}
 
 export default async function CuocHopPage() {
   const token = (await cookies()).get("mentor_booking_session")?.value;
@@ -30,50 +42,92 @@ export default async function CuocHopPage() {
     <main className="auth-shell">
       <section className="otp-card">
         <p className="section-kicker">
-          {isGroup ? "XÁC NHẬN PHÒNG" : "LỊCH GẶP"}
+          {isGroup ? "XÁC NHẬN CUỘC GẶP" : "LỊCH GẶP"}
         </p>
         <h1>{isGroup ? "Cuộc gặp đã được chấp nhận" : "Cuộc gặp của bạn"}</h1>
 
         {isGroup &&
           (!pending.length ? (
-            <p>Chưa có cuộc gặp trực tiếp nào chờ cấp phòng.</p>
+            <p>Chưa có cuộc gặp nào chờ cấp phòng hoặc tạo Google Meet.</p>
           ) : (
             pending.map((item) => (
               <article key={item.invitationId} className="matching-summary">
                 <h2>{item.projectTitle}</h2>
                 <p>Đồng hành cùng: {item.candidateName}</p>
-                <form action={confirmRoomAction} className="admin-login-form">
-                  <input
-                    type="hidden"
-                    name="invitationId"
-                    value={item.invitationId}
-                  />
-                  <input
-                    type="hidden"
-                    name="phaseVersion"
-                    value={item.phaseVersion}
-                  />
-                  <label>
-                    Phòng họp
-                    <select name="roomCode">
-                      {rooms.map((room) => (
-                        <option key={room.code} value={room.code}>
-                          {room.name} · {room.capacity} chỗ
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <button className="button button--primary">
-                    Xác nhận phòng
-                  </button>
-                </form>
+                {item.mode === "TRUC_TUYEN" ? (
+                  <>
+                    <p>
+                      Hình thức online đã được mentor/nhà đầu tư chọn. Hệ thống
+                      sẽ tạo Calendar event và Google Meet riêng cho cuộc gặp.
+                    </p>
+                    <form
+                      action={confirmOnlineMeetingAction}
+                      className="admin-login-form"
+                    >
+                      <input
+                        type="hidden"
+                        name="invitationId"
+                        value={item.invitationId}
+                      />
+                      <input
+                        type="hidden"
+                        name="phaseVersion"
+                        value={item.phaseVersion}
+                      />
+                      {item.pendingMeetingId ? (
+                        <input
+                          type="hidden"
+                          name="pendingMeetingId"
+                          value={item.pendingMeetingId}
+                        />
+                      ) : null}
+                      {item.recoveryAttempts ? (
+                        <p role="status">
+                          Đã thử tạo tài nguyên {item.recoveryAttempts}/3 lần.
+                          Hệ thống vẫn giữ nguyên cặp đã ghép.
+                        </p>
+                      ) : null}
+                      <button className="button button--primary">
+                        {item.pendingMeetingId
+                          ? "Thử tạo Google Meet lại"
+                          : "Tạo Google Meet"}
+                      </button>
+                    </form>
+                  </>
+                ) : (
+                  <form action={confirmRoomAction} className="admin-login-form">
+                    <input
+                      type="hidden"
+                      name="invitationId"
+                      value={item.invitationId}
+                    />
+                    <input
+                      type="hidden"
+                      name="phaseVersion"
+                      value={item.phaseVersion}
+                    />
+                    <label>
+                      Phòng họp
+                      <select name="roomCode">
+                        {rooms.map((room) => (
+                          <option key={room.code} value={room.code}>
+                            {room.name} · {room.capacity} chỗ
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <button className="button button--primary">
+                      Xác nhận phòng
+                    </button>
+                  </form>
+                )}
               </article>
             ))
           ))}
 
         <h2>Cuộc gặp đã xác nhận</h2>
         {!confirmed.length ? (
-          <p>Chưa có cuộc gặp nào đã được cấp phòng.</p>
+          <p>Chưa có cuộc gặp nào được cấp tài nguyên.</p>
         ) : (
           confirmed.map((item) => (
             <article key={item.meetingId} className="matching-summary">
@@ -82,13 +136,19 @@ export default async function CuocHopPage() {
                 <p>Nhóm: {item.groupCode}</p>
               ) : null}
               <p>
-                {item.roomName} ·{" "}
-                {new Intl.DateTimeFormat("vi-VN", {
-                  dateStyle: "short",
-                  timeStyle: "short",
-                  timeZone: "Asia/Ho_Chi_Minh",
-                }).format(new Date(item.startsAt))}
+                {item.mode === "TRUC_TUYEN"
+                  ? "Trực tuyến qua Google Meet"
+                  : item.roomName}
+                {" · "}
+                {formatDate(item.startsAt)}
               </p>
+              {item.meetUrl ? (
+                <p>
+                  <a href={item.meetUrl} target="_blank" rel="noreferrer">
+                    Mở Google Meet
+                  </a>
+                </p>
+              ) : null}
               <form action={cancelRoomAction} className="admin-login-form">
                 <input type="hidden" name="meetingId" value={item.meetingId} />
                 <label>

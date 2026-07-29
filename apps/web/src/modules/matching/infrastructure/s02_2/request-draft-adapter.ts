@@ -254,6 +254,67 @@ export async function confirmRoomMeeting(input: {
   );
 }
 
+export async function startOnlineMeetingProvisioning(input: {
+  sessionToken: string;
+  invitationId: string;
+  phaseVersion: number;
+  idempotencyKey: string;
+}) {
+  return rpc<{
+    outcome: string;
+    meetingId?: string;
+    projectTitle?: string;
+    startsAt?: string;
+    endsAt?: string;
+    attendees?: string[];
+  }>("start_online_meeting_provisioning", {
+    p_token_hash: hash(input.sessionToken),
+    p_invitation_id: input.invitationId,
+    p_expected_invitation_version: input.phaseVersion,
+    p_idempotency_key: input.idempotencyKey,
+  });
+}
+
+export async function readOnlineMeetingForGroup(
+  sessionToken: string,
+  meetingId: string,
+) {
+  return rpc<{
+    outcome: string;
+    meetingId?: string;
+    projectTitle?: string;
+    startsAt?: string;
+    endsAt?: string;
+    attendees?: string[];
+    attemptCount?: number;
+  }>("read_online_meeting_for_group", {
+    p_token_hash: hash(sessionToken),
+    p_meeting_id: meetingId,
+  });
+}
+
+export async function recordOnlineProvisioningFailure(
+  meetingId: string,
+  errorCode: string,
+) {
+  return rpc<string>("record_online_provisioning_failure", {
+    p_meeting_id: meetingId,
+    p_error_code: errorCode,
+  });
+}
+
+export async function commitOnlineMeetingResource(input: {
+  meetingId: string;
+  providerEventId: string;
+  meetUrl: string;
+}) {
+  return rpc<string>("commit_online_meeting_resource", {
+    p_meeting_id: input.meetingId,
+    p_provider_event_id: input.providerEventId,
+    p_meet_url: input.meetUrl,
+  });
+}
+
 export async function cancelRoomMeeting(input: {
   sessionToken: string;
   meetingId: string;
@@ -265,6 +326,28 @@ export async function cancelRoomMeeting(input: {
     p_meeting_id: input.meetingId,
     p_reason: input.reason,
     p_idempotency_key: input.idempotencyKey,
+  });
+}
+
+export async function readCalendarProjectionForSession(
+  sessionToken: string,
+  meetingId: string,
+) {
+  return rpc<{ outcome: string; providerEventId?: string; status?: string }>(
+    "read_calendar_projection_for_session",
+    { p_token_hash: hash(sessionToken), p_meeting_id: meetingId },
+  );
+}
+
+export async function markCalendarCancellationPending(meetingId: string) {
+  return rpc<string>("mark_calendar_cancellation_pending", {
+    p_meeting_id: meetingId,
+  });
+}
+
+export async function completeCalendarCancellation(meetingId: string) {
+  return rpc<string>("complete_calendar_cancellation", {
+    p_meeting_id: meetingId,
   });
 }
 
@@ -294,6 +377,13 @@ export async function respondToCounter(input: {
 export async function readLateCancellationQueue(adminToken: string) {
   return rpc<{ outcome: string; requests?: Array<Record<string, unknown>> }>(
     "read_late_cancellation_queue_as_admin",
+    { p_admin_token_hash: hash(adminToken) },
+  );
+}
+
+export async function readResourceRecoveryQueue(adminToken: string) {
+  return rpc<{ outcome: string; incidents?: Array<Record<string, unknown>> }>(
+    "read_resource_recovery_queue_as_admin",
     { p_admin_token_hash: hash(adminToken) },
   );
 }
