@@ -6,8 +6,7 @@ import {
   createMatchingDraft,
   dispatchInvitation,
   readMatchingInvitationDeliveryTarget,
-  recordMatchingInvitationDeliveryAccepted,
-  recordMatchingInvitationDeliveryRejected,
+  recordMatchingInvitationDeliveryResult,
   saveSlotsAndRank,
 } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
 import { sendBrevoDemoEmail } from "../../../src/modules/communications/infrastructure/s03_2/brevo-mail";
@@ -177,18 +176,20 @@ export async function dispatchInvitationAction(
       htmlContent: "<p>Bạn có một lời mời hỗ trợ từ nhóm trên <strong>Mentor Booking</strong>.</p><p>Hãy đăng nhập hệ thống để xem đề tài, các khung giờ và phản hồi. Thời hạn 36 giờ chỉ bắt đầu sau khi email được Brevo tiếp nhận.</p>",
     });
     if (mail.outcome === "ACCEPTED" && mail.receipt) {
-      const outcome = await recordMatchingInvitationDeliveryAccepted({
+      const outcome = await recordMatchingInvitationDeliveryResult({
         invitationId: result.invitationId,
         providerReceipt: mail.receipt,
+        outcome: "ACCEPTED",
       });
       if (outcome === "OFFERED") {
         return { status: "offered", message: "Brevo đã tiếp nhận lời mời. Người nhận có 36 giờ để phản hồi." };
       }
     }
     if (mail.outcome === "REJECTED") {
-      await recordMatchingInvitationDeliveryRejected({
+      await recordMatchingInvitationDeliveryResult({
         invitationId: result.invitationId,
         providerReceipt: `brevo-rejected:${mail.status ?? "unknown"}`,
+        outcome: "REJECTED",
         reason: "EMAIL_REJECTED",
       });
       return { status: "error", message: "Brevo từ chối email; lời mời đã được thu hồi để nhóm chọn người khác." };

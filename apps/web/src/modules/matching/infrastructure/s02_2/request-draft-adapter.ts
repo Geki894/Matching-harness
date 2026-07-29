@@ -177,24 +177,17 @@ export const readMatchingInvitationDeliveryTarget = (invitationId: string) =>
     { p_invitation_id: invitationId },
   );
 
-export const recordMatchingInvitationDeliveryAccepted = (input: {
+export const recordMatchingInvitationDeliveryResult = (input: {
   invitationId: string;
   providerReceipt: string;
+  outcome: "ACCEPTED" | "REJECTED";
+  reason?: string;
 }) =>
-  rpc<string>("record_dispatch_accepted", {
+  rpc<string>("record_matching_invitation_delivery_result", {
     p_invitation_id: input.invitationId,
     p_provider_receipt: input.providerReceipt,
-  });
-
-export const recordMatchingInvitationDeliveryRejected = (input: {
-  invitationId: string;
-  providerReceipt: string;
-  reason: string;
-}) =>
-  rpc<string>("record_dispatch_terminal_unsent", {
-    p_invitation_id: input.invitationId,
-    p_provider_receipt: input.providerReceipt,
-    p_reason: input.reason,
+    p_outcome: input.outcome,
+    p_reason: input.reason ?? "",
   });
 
 export async function readProfileInvitations(sessionToken: string) {
