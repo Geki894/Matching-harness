@@ -1,5 +1,5 @@
 begin;
-select plan(8);
+select plan(10);
 select is(public.seed_matching_demo_actors(),'SEEDED','room meeting fixture has a real group and professional');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('7',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
@@ -15,6 +15,13 @@ where pr.title='Room confirmation fixture';
 select is((public.confirm_room_meeting_v2(repeat('7',64),(select id from public.invitations order by created_at desc limit 1),'A-201',clock_timestamp()+interval '2 days',1,'room-fixture-001')->>'outcome'),'CONFIRMED','room confirmation locks group, professional and room before confirming');
 select is((select status from public.meetings order by created_at desc limit 1),'CONFIRMED','meeting moves to confirmed only after room resource commits');
 select is((select count(*) from public.meeting_participants where meeting_id=(select id from public.meetings order by created_at desc limit 1)),3::bigint,'participant snapshot contains every active group member and professional');
+insert into public.projects(leader_account_id,group_id,title,domain_code,description,requested_participant_type,supported_modes)
+select g.leader_account_id,g.id,'Room conflict fixture','CONG_NGHE','Mo ta du dai cho room conflict fixture.','MENTOR',array['TRUC_TIEP']::text[] from public.groups g where g.code='MB-DEMO-01';
+insert into public.matching_requests(project_id,group_id,status) select p.id,p.group_id,'OFFERED' from public.projects p where p.title='Room conflict fixture';
+insert into public.invitations(request_id,candidate_name,candidate_profile_id,phase,selected_slot,mode,expires_at)
+select r.id,p.display_name,p.id,'ACCEPTED','fixture-slot','TRUC_TIEP',clock_timestamp()+interval '2 days' from public.matching_requests r join public.projects pr on pr.id=r.project_id join public.professional_profiles p on p.profile_type='MENTOR' where pr.title='Room conflict fixture';
+select is((public.confirm_room_meeting_v2(repeat('7',64),(select id from public.invitations where request_id=(select mr.id from public.matching_requests mr join public.projects p on p.id=mr.project_id where p.title='Room conflict fixture')),'A-201',clock_timestamp()+interval '2 days',1,'room-conflict-001')->>'outcome'),'MEETING_CONFLICT_OR_STALE','overlapping room and professional reservation rolls back atomically');
+select is((select count(*) from public.meetings),1::bigint,'conflict does not leave a partial second meeting');
 select is(public.cancel_room_meeting_v2(repeat('7',64),(select id from public.meetings order by created_at desc limit 1),'Doi lich hoc dot xuat','room-cancel-001'),'CANCELLED','leader can cancel a confirmed room meeting before the twelve hour cutoff');
 select is((select status from public.professional_reservations order by id desc limit 1),'CANCELLED','ordinary cancellation releases the professional reservation');
 insert into public.accounts(id,auth_user_id,email) values('00000000-0000-0000-0000-000000006001','00000000-0000-0000-0000-000000006002','admin.room.fixture@test');
