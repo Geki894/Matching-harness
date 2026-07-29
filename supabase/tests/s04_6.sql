@@ -1,10 +1,12 @@
 begin;
-select plan(4);
+select plan(6);
 insert into public.accounts(id,auth_user_id,email) values ('00000000-0000-0000-0000-000000008301','00000000-0000-0000-0000-000000008302','invite-admin@example.test');
 insert into public.authority_epochs(account_id) values ('00000000-0000-0000-0000-000000008301');
 insert into public.role_assignments(id,account_id,role,context_key) values ('00000000-0000-0000-0000-000000008303','00000000-0000-0000-0000-000000008301','QUAN_TRI','admin');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at) values ('00000000-0000-0000-0000-000000008301','00000000-0000-0000-0000-000000008303','admin',repeat('a',64),1,clock_timestamp()+interval '1 hour',clock_timestamp()+interval '2 hour');
 select is((public.issue_person_invitation(repeat('a',64),'new-mentor@example.test','MENTOR',repeat('b',64))->>'outcome'),'PENDING_DELIVERY','Admin issues bounded invitation through delivery outbox');
+select is(public.record_person_invitation_delivery(repeat('a',64),(select id from public.person_invitations where email='new-mentor@example.test'), 'brevo-fixture-001','ACCEPTED'),'DELIVERED','accepted provider receipt marks the invite outbox delivered');
+select is((select status from public.outbox_messages where id=(select outbox_message_id from public.person_invitations where email='new-mentor@example.test')),'DELIVERED','person invitation outbox keeps the durable delivery result');
 insert into public.verified_login_proofs(id,email,purpose,proof_hash,expires_at) values ('00000000-0000-0000-0000-000000008304','new-mentor@example.test','ORDINARY_LOGIN',repeat('c',64),clock_timestamp()+interval '10 minutes');
 select is(public.claim_person_invitation('00000000-0000-0000-0000-000000008304',repeat('c',64),repeat('b',64)),'CLAIMED_NO_AUTHORITY','claim proves mailbox but grants no role');
 select ok(not exists(select 1 from public.role_assignments r join public.accounts a on a.id=r.account_id where a.email='new-mentor@example.test' and r.active),'accepted email does not manufacture authority');
