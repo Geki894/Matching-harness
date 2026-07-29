@@ -56,10 +56,18 @@ const invitationDeliveryLabel: Record<string, string> = {
   FAILED: "Email gửi thất bại",
 };
 
+const professionalStatusMessage: Record<string, string> = {
+  active: "Đã duyệt hồ sơ. Quyền nhận lời mời chỉ có hiệu lực sau khi giao dịch này hoàn tất.",
+  rejected: "Đã từ chối hồ sơ và lưu ghi chú quyết định.",
+  reopened: "Đã mở lại hồ sơ để người đăng ký bổ sung; hồ sơ chưa được kích hoạt.",
+  revoked: "Đã thu hồi hồ sơ. Các lượt ghép mới bị chặn, lịch sử cuộc gặp vẫn được giữ.",
+  failed: "Không thể áp dụng quyết định. Phiên Admin có thể đã quá 15 phút hoặc hồ sơ đã đổi trạng thái; hãy tải lại và thử lại.",
+};
+
 export default async function QuanTriPage({
   searchParams,
 }: {
-  searchParams: Promise<{ mail?: string; invite?: string }>;
+  searchParams: Promise<{ mail?: string; invite?: string; professional?: string }>;
 }) {
   const params = await searchParams;
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
@@ -151,6 +159,9 @@ export default async function QuanTriPage({
         </form>
         {params.invite && invitationStatusMessage[params.invite] ? (
           <p role="status">{invitationStatusMessage[params.invite]}</p>
+        ) : null}
+        {params.professional && professionalStatusMessage[params.professional] ? (
+          <p role="status">{professionalStatusMessage[params.professional]}</p>
         ) : null}
         {issuedInvitations.length ? (
           <ul className="meeting-list" aria-label="Lời mời đã tạo">

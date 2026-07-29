@@ -98,8 +98,8 @@ export async function resolveLateCancellationAction(formData: FormData) {
 
 export async function decideProfessionalProfileAction(formData: FormData) {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
-  if (!token) return;
-  await reviewProfessionalProfile({
+  if (!token) redirect("/quan-tri/dang-nhap");
+  const outcome = await reviewProfessionalProfile({
     adminToken: token,
     profileId: String(formData.get("profileId")),
     expectedVersion: Number(formData.get("version")),
@@ -107,28 +107,31 @@ export async function decideProfessionalProfileAction(formData: FormData) {
     reason: String(formData.get("reason") ?? ""),
   });
   revalidatePath("/quan-tri");
+  redirect(`/quan-tri?professional=${outcome === "ACTIVE" || outcome === "REJECTED" ? outcome.toLowerCase() : "failed"}`);
 }
 export async function reopenProfessionalProfileAction(formData: FormData) {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
-  if (!token) return;
-  await reopenProfessionalProfile({
+  if (!token) redirect("/quan-tri/dang-nhap");
+  const outcome = await reopenProfessionalProfile({
     adminToken: token,
     profileId: String(formData.get("profileId")),
     expectedVersion: Number(formData.get("version")),
     reason: String(formData.get("reason") ?? ""),
   });
   revalidatePath("/quan-tri");
+  redirect(`/quan-tri?professional=${outcome === "REOPENED" ? "reopened" : "failed"}`);
 }
 export async function revokeProfessionalProfileAction(formData: FormData) {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
-  if (!token) return;
-  await revokeProfessionalProfile({
+  if (!token) redirect("/quan-tri/dang-nhap");
+  const outcome = await revokeProfessionalProfile({
     adminToken: token,
     profileId: String(formData.get("profileId")),
     expectedVersion: Number(formData.get("version")),
     reason: String(formData.get("reason") ?? ""),
   });
   revalidatePath("/quan-tri");
+  redirect(`/quan-tri?professional=${outcome === "REVOKED" ? "revoked" : "failed"}`);
 }
 
 export async function reviewLeaderRosterProposalAction(formData: FormData) {
