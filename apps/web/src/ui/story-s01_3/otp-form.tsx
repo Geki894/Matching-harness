@@ -72,7 +72,17 @@ export function OtpForm({
         <p className="section-kicker">HỒ SƠ ĐÃ GỬI</p>
         <h1 id="profile-submitted-title">Admin sẽ xem xét hồ sơ của bạn</h1>
         <p>{profileState.message}</p>
-        <a className="button button--primary" href="/">Về trang chủ</a>
+        <div className="button-row">
+          <a className="button button--primary" href="/">
+            Về trang chủ
+          </a>
+          <a
+            className="button button--secondary"
+            href="/dang-nhap?flow=professional"
+          >
+            Đăng ký thêm vai trò khác
+          </a>
+        </div>
       </section>
     );
   }
