@@ -1,7 +1,11 @@
 ---
 name: geki-run
-description: Start and drive the autonomous engineering loop for an explicit Epic or Story scope after planning, readiness, and module sync. Use only when the user deliberately invokes geki-run with scopes such as epic 1 or epic 1,2,3.
+description: Legacy-disabled Geki orchestrator for Mentor Booking. Never start the Geki runtime, state machine, worktrees, gates, or autonomous loop.
 ---
+
+## Project override — legacy disabled
+
+For Mentor Booking, do **not** run `geki-run`, preflight, state commands, module sync, worktrees, gates, review packets, or automated repair loops. Use Epic and Story files only as a read-only backlog. Work directly on `main` unless the user explicitly requests otherwise. The instructions below are historical and must not be followed.
 
 # Geki Run
 

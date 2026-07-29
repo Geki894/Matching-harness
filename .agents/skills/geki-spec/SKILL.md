@@ -1,7 +1,11 @@
 ---
 name: geki-spec
-description: Run Geki's interactive BMAD-derived planning workflow to create durable business, product, UX, architecture, Epic, and Story artifacts. Use for greenfield ideas, major brownfield features, or when the user asks to clarify and specify a product before coding.
+description: Lightweight read-only product backlog helper for Mentor Booking. Do not run the Geki planning workflow or generate planning artifacts automatically.
 ---
+
+## Project override — lightweight backlog only
+
+Use existing product documents and Story files as read-only requirements. Ask only for a decision that materially changes scope. Do not create Geki state, planning artifacts, reviews, readiness checks, or automatic follow-up loops. The instructions below are historical and must not be followed.
 
 # Geki Spec
 

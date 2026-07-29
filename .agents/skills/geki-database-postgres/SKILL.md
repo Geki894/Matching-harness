@@ -1,7 +1,18 @@
 ---
 name: geki-database-postgres
-description: Design, implement, migrate, and verify PostgreSQL, Docker Postgres, or Supabase persistence selected by Geki Architecture. Use for schemas, migrations, RLS, SQL, ORM mappings, transactions, integration tests, and Supabase-backed Stories.
+description: Pragmatic Supabase/PostgreSQL checklist for Mentor Booking. Use for durable product data and migrations; avoid speculative database hardening and Geki workflows.
 ---
+
+## Mentor Booking delivery policy — takes priority
+
+- Add a migration only for a durable, user-facing business rule or a real data-integrity defect. Do not add schema/RPC layers solely to satisfy a hypothetical gate.
+- Batch related schema changes and test them with one reset of the explicitly identified disposable local database.
+- The local Supabase database is the real PostgreSQL schema with disposable test data; migrations are production assets, fixtures are not.
+- Prefer existing RPCs and direct SQL migrations. Do not add repositories, wrappers, audit tables, queues, or abstractions unless the active product flow requires them.
+- Stop after the agreed vertical slice works. Defer provider integrations, scale work, and security hardening that do not block the current demo to their assigned Epic.
+- Never expose server credentials to the browser.
+
+The safety notes below remain useful only where they do not conflict with this policy.
 
 # Geki Database PostgreSQL
 

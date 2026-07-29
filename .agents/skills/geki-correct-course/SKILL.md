@@ -1,7 +1,11 @@
 ---
 name: geki-correct-course
-description: Reopen approved specifications when implementation exposes a material product or architecture gap, propagate the change, and revalidate downstream artifacts. Use when coding cannot proceed safely without changing contracts, data, security, NFRs, or cross-cutting architecture.
+description: Legacy-disabled Geki planning correction workflow for Mentor Booking. Do not reopen or propagate Geki artifacts automatically.
 ---
+
+## Project override — legacy disabled
+
+If a material product decision is missing, ask the user directly. Do not mutate planning hashes, architecture state, contracts, or downstream Geki artifacts. The instructions below are historical and must not be followed.
 
 # Geki Correct Course
 

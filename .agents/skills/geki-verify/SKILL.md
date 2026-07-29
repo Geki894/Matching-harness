@@ -1,7 +1,11 @@
 ---
 name: geki-verify
-description: Prove Story or Epic completion from fresh command, review, API, Playwright, migration, and GitHub evidence. Use before marking work complete, integrating a Story, or auto-merging an Epic PR into coding.
+description: Legacy-disabled Geki verification gate for Mentor Booking. Do not run Geki evidence or GitHub gate workflows.
 ---
+
+## Project override — legacy disabled
+
+Completion is based on agreed product scope and one proportionate test run. Do not require Geki evidence files, state updates, PRs, or GitHub checks unless the user explicitly asks. The instructions below are historical and must not be followed.
 
 # Geki Verify
 

@@ -1,7 +1,11 @@
 ---
 name: geki-dashboard
-description: Launch or explain Geki's read-only local dashboard showing planning profile and stage, delivery scope, Epics, Stories, gates, events, pull requests, and GitHub Actions. Use when the user wants progress visibility without controlling the workflow.
+description: Legacy-disabled Geki dashboard for Mentor Booking. Do not launch or rely on the Geki dashboard.
 ---
+
+## Project override — legacy disabled
+
+Use Git log, Git status, and the application itself for progress. Do not launch the local Geki dashboard. The instructions below are historical and must not be followed.
 
 # Geki Dashboard
 

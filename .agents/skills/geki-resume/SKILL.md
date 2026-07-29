@@ -1,7 +1,11 @@
 ---
 name: geki-resume
-description: Resume an interrupted Geki Story or Epic across Codex and Antigravity using durable state, Git, evidence, and a handoff packet. Use after context loss, token exhaustion, a tool switch, or a paused execution run.
+description: Legacy-disabled Geki resume workflow for Mentor Booking. Do not rehydrate Geki state or resume its runtime.
 ---
+
+## Project override — legacy disabled
+
+Do not read or mutate Geki runtime state, evidence records, handoff packets, or worktrees. Resume from Git status, current code, and the relevant read-only backlog only. The instructions below are historical and must not be followed.
 
 # Geki Resume
 

@@ -1,7 +1,11 @@
 ---
 name: geki-review
-description: Review an implementation independently from the author for specification compliance, code quality, architecture, data integrity, security, and test strength. Use as a mandatory Story gate or from a clean fallback session via geki-review current.
+description: Legacy-disabled mandatory review gate for Mentor Booking. Do not create review packets or autonomous repair loops.
 ---
+
+## Project override — legacy disabled
+
+Do not invoke Geki review, reviewer agents, review packets, state transitions, or delta-review loops. Use ordinary code review only when the user explicitly asks. The instructions below are historical and must not be followed.
 
 # Geki Review
 

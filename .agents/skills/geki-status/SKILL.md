@@ -1,7 +1,11 @@
 ---
 name: geki-status
-description: Produce an evidence-backed planning and execution status snapshot for a Geki project or run. Use when the user asks for planning stage, delivery scope, current Epic/Story, gate results, repair attempts, GitHub checks, or cross-agent handoff status.
+description: Legacy-disabled Geki status workflow for Mentor Booking. Report Git and implemented product scope only.
 ---
+
+## Project override — legacy disabled
+
+Do not inspect Geki execution state or gates. Report current branch, latest commit, implemented user flows, known blockers, and proportionate test evidence. The instructions below are historical and must not be followed.
 
 # Geki Status
 

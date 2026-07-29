@@ -1,7 +1,18 @@
 ---
 name: geki-frontend
-description: Route and implement approved web UI Stories with surface-appropriate design and production-quality React/web practices. Use for landing pages, portfolios, dashboards, product interfaces, responsive UI, accessibility, performance, and Playwright journeys.
+description: Demo-first frontend checklist for Mentor Booking. Use for Vietnamese desktop web flows, practical UI polish, and one critical journey test per completed batch.
 ---
+
+## Mentor Booking delivery policy — takes priority
+
+- Build the complete interaction a user can see and operate before polishing hidden architecture.
+- Keep all UI and notices in Vietnamese; prioritize desktop/laptop use and realistic safe demo data.
+- Reuse the existing visual language. Use Taste/Impeccable guidance only for design judgment, never as a process gate.
+- Implement loading, empty, error, permission, and success feedback only when they apply to the active flow; do not manufacture states to satisfy a checklist.
+- After a UI batch, run typecheck and the affected Playwright journey. Run the whole browser suite only at a commit/push milestone.
+- Do not create worktrees, Geki artifacts, or review loops from frontend work.
+
+The guidance below is reference material, not a mandatory Geki workflow.
 
 # Geki Frontend
 

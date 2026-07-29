@@ -1,7 +1,11 @@
 ---
 name: geki-readiness
-description: Decide whether selected Epics and Stories are safe for autonomous implementation by checking cross-artifact consistency, testability, architecture, dependencies, and unresolved decisions. Use immediately before Geki module sync or any geki-run.
+description: Legacy-disabled Geki readiness gate for Mentor Booking. Do not run readiness checks or use them as a coding blocker.
 ---
+
+## Project override — legacy disabled
+
+Do not run readiness, contract compilation, module sync, or Geki gates. Read a Story only to identify the next user-visible slice and a real dependency. The instructions below are historical and must not be followed.
 
 # Geki Readiness
 

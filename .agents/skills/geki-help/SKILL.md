@@ -1,7 +1,11 @@
 ---
 name: geki-help
-description: Inspect durable Geki state and explain the current phase, blockers, and safest next action. Use whenever the user is lost, asks what to do next, resumes a project, or invokes geki-help; never rely on chat memory alone.
+description: Legacy-disabled Geki help workflow for Mentor Booking. Explain progress from Git and backlog, never from Geki runtime state.
 ---
+
+## Project override — legacy disabled
+
+When asked for next steps, inspect Git and the relevant Epic/Story as a read-only backlog. Never invoke Geki state, doctor, dashboard, or runtime commands. The instructions below are historical and must not be followed.
 
 # Geki Help
 

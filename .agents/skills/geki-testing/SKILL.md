@@ -1,7 +1,21 @@
 ---
 name: geki-testing
-description: Plan and execute evidence-driven tests for Geki Stories across unit, integration, REST API, database, external sandbox, email, and Playwright layers. Use while implementing, repairing, reviewing, or verifying any Story.
+description: Batch-first testing checklist for Mentor Booking. Use to choose the smallest proportionate verification after a user-visible implementation batch; never create test loops or Geki gates.
 ---
+
+## Mentor Booking delivery policy — takes priority
+
+- Finish one coherent user-visible batch before running tests. Do not test after every patch merely because a boundary exists.
+- Use one test plan per batch:
+  - UI-only: typecheck/lint plus the affected Playwright journey.
+  - Migration/RPC batch: apply migrations to the disposable local Supabase database once, then run the affected pgTAP files.
+  - Milestone before commit/push: run the full database suite, app checks, and Playwright once.
+- Do not reset a database unless the batch changed migrations or a test needs a clean fixture. Never reset repeatedly during diagnosis.
+- If infrastructure fails before assertions run, diagnose the infrastructure once; do not rerun the generic suite.
+- Fix all findings discovered in the same scan when they share a user journey. Do not invent hardening work outside an agreed Epic.
+- Report only the failing command, the cause, and the next action. Do not emit progress checkpoints that end the task.
+
+The test ladder below is reference material, not a mandatory per-patch workflow.
 
 # Geki Testing
 

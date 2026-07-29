@@ -1,7 +1,11 @@
 ---
 name: geki-spec-review
-description: Pressure-test a planning artifact with independent, risk-selected reviewers and structured findings. Use after material BRD, PRD, UX, Architecture, Epic, or Story changes and before implementation readiness.
+description: Legacy-disabled Geki specification review workflow for Mentor Booking. Do not launch independent review loops.
 ---
+
+## Project override — legacy disabled
+
+Read product documents only when they answer a concrete business question. Do not create findings, review packets, or readiness gates unless the user explicitly asks for a focused review. The instructions below are historical and must not be followed.
 
 # Geki Spec Review
 

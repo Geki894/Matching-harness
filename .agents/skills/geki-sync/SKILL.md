@@ -1,7 +1,11 @@
 ---
 name: geki-sync
-description: Reconcile project-local Geki modules with an approved architecture after readiness or an architecture change. Use automatically after readiness passes, when architecture.json changes, or when geki-help reports module drift.
+description: Legacy-disabled Geki module synchronizer for Mentor Booking. Never alter modules or architecture through Geki sync.
 ---
+
+## Project override — legacy disabled
+
+Do not run module sync or alter generated Geki files. The instructions below are historical and must not be followed.
 
 # Geki Sync
 
