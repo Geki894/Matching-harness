@@ -31,59 +31,63 @@ export default async function LoiMoiPage() {
                   timeZone: "Asia/Ho_Chi_Minh",
                 }).format(new Date(item.deadlineAt))}
               </p>
-              <form
-                action={respondInvitationAction}
-                className="admin-login-form"
-              >
-                <input type="hidden" name="invitationId" value={item.id} />
-                <label>
-                  Chọn khung giờ{" "}
-                  {item.phase === "COUNTERED"
-                    ? "đề xuất lại"
-                    : "nhóm đã đề xuất"}
-                  <select name="slot" required>
-                    {item.offeredSlots.map((slot: any) => (
-                      <option key={slot.value} value={slot.value}>
-                        {new Intl.DateTimeFormat("vi-VN", {
-                          dateStyle: "short",
-                          timeStyle: "short",
-                          timeZone: "Asia/Ho_Chi_Minh",
-                        }).format(new Date(slot.startsAt))}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Hình thức
-                  <select name="mode">
-                    <option value="TRUC_TIEP">Trực tiếp</option>
-                    <option value="TRUC_TUYEN">Trực tuyến</option>
-                  </select>
-                </label>
-                <div className="button-row">
-                  <button
-                    className="button button--primary"
-                    name="action"
-                    value="ACCEPT"
-                  >
-                    Chấp nhận
+              {item.phase === "COUNTERED" ? (
+                <p role="status">
+                  Bạn đã đề xuất thời gian khác. Nhóm có tối đa 12 giờ để phản
+                  hồi.
+                </p>
+              ) : (
+                <form
+                  action={respondInvitationAction}
+                  className="admin-login-form"
+                >
+                  <input type="hidden" name="invitationId" value={item.id} />
+                  <label>
+                    Chọn khung giờ nhóm đã đề xuất
+                    <select name="slot" required>
+                      {item.offeredSlots.map((slot: any) => (
+                        <option key={slot.value} value={slot.value}>
+                          {new Intl.DateTimeFormat("vi-VN", {
+                            dateStyle: "short",
+                            timeStyle: "short",
+                            timeZone: "Asia/Ho_Chi_Minh",
+                          }).format(new Date(slot.startsAt))}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Hình thức
+                    <select name="mode">
+                      <option value="TRUC_TIEP">Trực tiếp</option>
+                      <option value="TRUC_TUYEN">Trực tuyến</option>
+                    </select>
+                  </label>
+                  <div className="button-row">
+                    <button
+                      className="button button--primary"
+                      name="action"
+                      value="ACCEPT"
+                    >
+                      Chấp nhận
+                    </button>
+                    <button
+                      className="button button--secondary"
+                      name="action"
+                      value="COUNTER"
+                    >
+                      Đề xuất lại
+                    </button>
+                  </div>
+                  <label>
+                    Lý do từ chối (nếu từ chối)
+                    <input name="reason" />
+                  </label>
+                  <button className="link-button" name="action" value="REJECT">
+                    Từ chối lời mời
                   </button>
-                  <button
-                    className="button button--secondary"
-                    name="action"
-                    value="COUNTER"
-                  >
-                    Đề xuất lại
-                  </button>
-                </div>
-                <label>
-                  Lý do từ chối (nếu từ chối)
-                  <input name="reason" />
-                </label>
-                <button className="link-button" name="action" value="REJECT">
-                  Từ chối lời mời
-                </button>
-              </form>
+                </form>
+              )}
             </article>
           ))
         )}
