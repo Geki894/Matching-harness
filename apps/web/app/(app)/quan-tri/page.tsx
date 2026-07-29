@@ -6,7 +6,11 @@ import {
   readResourceRecoveryQueue,
 } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
 import { SessionControls } from "../../../src/ui/foundation/session-controls";
-import { resolveLateCancellationAction } from "./actions";
+import {
+  cancelFinalRecoveryAction,
+  provideManualMeetAction,
+  resolveLateCancellationAction,
+} from "./actions";
 
 export default async function QuanTriPage() {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
@@ -70,8 +74,29 @@ export default async function QuanTriPage() {
               </p>
               <p>
                 Cặp nhóm và mentor/nhà đầu tư vẫn được giữ nguyên. Công cụ cấp
-                link/phòng thủ công sẽ được bổ sung trong bước recovery kế tiếp.
+                link Meet thủ công hoặc hủy không quy lỗi đang khả dụng.
               </p>
+              <form action={provideManualMeetAction} className="admin-login-form">
+                <input type="hidden" name="incidentId" value={incident.id} />
+                <label>
+                  Link Google Meet đã kiểm tra
+                  <input
+                    name="meetUrl"
+                    type="url"
+                    required
+                    placeholder="https://meet.google.com/xxx-xxxx-xxx"
+                  />
+                </label>
+                <button className="button button--primary">
+                  Cấp link thủ công
+                </button>
+              </form>
+              <form action={cancelFinalRecoveryAction}>
+                <input type="hidden" name="incidentId" value={incident.id} />
+                <button className="link-button">
+                  Hủy không quy lỗi khi đã vào mốc 6 giờ
+                </button>
+              </form>
             </article>
           ))
         )}

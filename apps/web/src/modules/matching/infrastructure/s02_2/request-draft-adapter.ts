@@ -388,6 +388,28 @@ export async function readResourceRecoveryQueue(adminToken: string) {
   );
 }
 
+export async function resolveOnlineRecoveryWithManualMeet(input: {
+  adminToken: string;
+  incidentId: string;
+  meetUrl: string;
+}) {
+  return rpc<string>("resolve_online_recovery_with_manual_meet", {
+    p_admin_token_hash: hash(input.adminToken),
+    p_incident_id: input.incidentId,
+    p_meet_url: input.meetUrl,
+  });
+}
+
+export async function cancelFinalOnlineRecovery(
+  adminToken: string,
+  incidentId: string,
+) {
+  return rpc<string>("cancel_final_online_recovery", {
+    p_admin_token_hash: hash(adminToken),
+    p_incident_id: incidentId,
+  });
+}
+
 export async function resolveLateCancellation(input: {
   adminToken: string;
   lateRequestId: string;

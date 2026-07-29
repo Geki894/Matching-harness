@@ -1,5 +1,5 @@
 begin;
-select plan(5);
+select plan(7);
 select is(public.seed_matching_demo_actors(), 'SEEDED', 'recovery fixture has actors');
 insert into public.app_sessions(account_id, role_assignment_id, context_key, token_hash, authority_epoch, idle_expires_at, absolute_expires_at)
 select a.id, r.id, r.context_key, repeat('4',64), e.epoch, clock_timestamp()+interval '1 day', clock_timestamp()+interval '7 days'
@@ -33,6 +33,28 @@ select is(
 select is(
   public.record_online_provisioning_failure((select id from public.meetings order by created_at desc limit 1),'GOOGLE_MEET_NOT_READY'),
   'INCIDENT_OPEN','third provider error opens one Admin recovery incident'
+);
+insert into public.accounts(id,auth_user_id,email)
+values('00000000-0000-0000-0000-000000009101','00000000-0000-0000-0000-000000009102','recovery.admin@test');
+insert into public.authority_epochs(account_id)
+values('00000000-0000-0000-0000-000000009101');
+insert into public.role_assignments(account_id,role,context_key)
+values('00000000-0000-0000-0000-000000009101','QUAN_TRI','recovery-admin');
+insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
+select a.id,r.id,r.context_key,repeat('5',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
+from public.accounts a join public.role_assignments r on r.account_id=a.id join public.authority_epochs e on e.account_id=a.id
+where a.email='recovery.admin@test';
+select is(
+  public.resolve_online_recovery_with_manual_meet(
+    repeat('5',64),
+    (select id from public.resource_recovery_incidents order by created_at desc limit 1),
+    'https://meet.google.com/abc-defg-hij'
+  ),
+  'CONFIRMED','Admin can resolve an open incident with a verified manual Meet link'
+);
+select is(
+  (select provider_kind from public.calendar_event_projections order by created_at desc limit 1),
+  'MANUAL','manual recovery records a distinct provider projection kind'
 );
 select * from finish();
 rollback;
