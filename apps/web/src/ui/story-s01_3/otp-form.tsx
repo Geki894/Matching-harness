@@ -15,9 +15,15 @@ const initialState = {
   message: "Nhập email để nhận mã xác thực.",
 };
 
-export function OtpForm() {
+export function OtpForm({
+  initialEmail = "",
+  professionalFlow = false,
+}: {
+  initialEmail?: string;
+  professionalFlow?: boolean;
+}) {
   const router = useRouter();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(initialEmail);
   const [requestState, requestAction, requesting] = useActionState(
     requestOtp,
     initialState,
@@ -73,6 +79,7 @@ export function OtpForm() {
       {sent && (
         <form action={verifyAction} className="otp-verify">
           <input name="email" type="hidden" value={email} />
+          {professionalFlow ? <input name="flow" type="hidden" value="professional" /> : null}
           <label htmlFor="otp">Mã xác thực gồm 6 chữ số</label>
           <input id="otp" name="otp" inputMode="numeric" maxLength={6} />
           <button
@@ -91,11 +98,13 @@ export function OtpForm() {
         <p data-testid="demo-otp-code">Mã demo: {requestState.demoCode}</p>
       )}
       {verifyState.status === "verified" &&
-        (verifyState.contexts ?? []).length > 0 && (
+        (verifyState.contexts ?? []).length > 0 &&
+        !professionalFlow &&
+        !verifyState.professionalDraft && (
           <ContextSelector contexts={verifyState.contexts ?? []} />
         )}
       {verifyState.status === "verified" &&
-      (verifyState.contexts ?? []).length === 0 &&
+      ((verifyState.contexts ?? []).length === 0 || professionalFlow) &&
       !verifyState.professionalDraft ? (
         <form action={draftAction} className="otp-verify">
           <h2>Đăng ký hồ sơ chuyên môn</h2>

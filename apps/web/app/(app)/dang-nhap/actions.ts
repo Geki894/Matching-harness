@@ -128,6 +128,7 @@ export async function verifyOtp(
     .trim()
     .toLowerCase();
   const code = String(formData.get("otp") ?? "");
+  const professionalFlow = String(formData.get("flow") ?? "") === "professional";
   try {
     const verified = await verifyReservedOtp(email, code);
     if (verified.outcome !== "VERIFIED" || !verified.proofId)
@@ -144,27 +145,41 @@ export async function verifyOtp(
       maxAge: 10 * 60,
       path: "/",
     });
+    const draft = await readProfessionalDraftFromProof({
+      proofId: verified.proofId,
+      proof: verified.proof,
+    });
+    if (
+      draft.outcome === "DRAFT" &&
+      draft.profileId &&
+      draft.profileType &&
+      typeof draft.version === "number"
+    ) {
+      return {
+        status: "verified",
+        message:
+          "Email đã xác minh. Hãy hoàn thiện hồ sơ chuyên môn trước khi chờ Admin duyệt.",
+        contexts,
+        professionalDraft: {
+          profileId: draft.profileId,
+          profileType: draft.profileType,
+          version: draft.version,
+        },
+      };
+    }
+    if (professionalFlow) {
+      return {
+        status: "verified",
+        message:
+          "Email đã xác minh. Chọn loại hồ sơ chuyên môn để gửi Admin xem xét.",
+        contexts,
+      };
+    }
     if (contexts.length === 0) {
-      const draft = await readProfessionalDraftFromProof({
-        proofId: verified.proofId,
-        proof: verified.proof,
-      });
       return {
         status: "verified",
         message: "Email đã xác minh nhưng chưa có ngữ cảnh làm việc.",
         contexts,
-        ...(draft.outcome === "DRAFT" &&
-        draft.profileId &&
-        draft.profileType &&
-        typeof draft.version === "number"
-          ? {
-              professionalDraft: {
-                profileId: draft.profileId,
-                profileType: draft.profileType,
-                version: draft.version,
-              },
-            }
-          : {}),
       };
     }
     if (contexts.length === 1) {

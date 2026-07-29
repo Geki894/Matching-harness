@@ -12,7 +12,10 @@ export async function requestInviteOtp(_: { message: string; sent?: boolean }, f
   return mail.outcome === "ACCEPTED" ? { message: "Mã OTP đã được gửi đến email của bạn.", sent: true } : { message: "Không thể gửi OTP thật đến email này trong môi trường demo." };
 }
 
-export async function claimInvite(_: { message: string }, form: FormData) {
+export async function claimInvite(
+  _: { message: string; claimed?: boolean },
+  form: FormData,
+) {
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   const token = String(form.get("token") ?? "");
   const otp = String(form.get("otp") ?? "");
@@ -20,6 +23,15 @@ export async function claimInvite(_: { message: string }, form: FormData) {
     const proof = await verifyReservedOtp(email, otp);
     if (proof.outcome !== "VERIFIED" || !proof.proofId || !proof.proof) return { message: "Mã OTP không hợp lệ hoặc đã hết hạn." };
     const outcome = await claimPersonInvitation({ proofId: proof.proofId, proof: proof.proof, token });
-    return { message: outcome === "CLAIMED_NO_AUTHORITY" ? "Đã xác nhận mailbox. Lời mời không tự cấp quyền; hãy hoàn thiện hồ sơ hoặc chờ Admin duyệt." : "Lời mời không hợp lệ, đã hết hạn hoặc email không khớp." };
+    return outcome === "CLAIMED_NO_AUTHORITY"
+      ? {
+          claimed: true,
+          message:
+            "Đã xác nhận mailbox. Lời mời không tự cấp quyền; hãy hoàn thiện hồ sơ hoặc chờ Admin duyệt.",
+        }
+      : {
+          message:
+            "Lời mời không hợp lệ, đã hết hạn hoặc email không khớp.",
+        };
   } catch { return { message: "Không thể xác nhận lời mời lúc này." }; }
 }
