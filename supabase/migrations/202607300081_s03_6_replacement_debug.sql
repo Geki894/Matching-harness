@@ -1,0 +1,2 @@
+-- Reserved migration number from an abandoned local diagnostic run.
+-- The final replacement implementation is defined by 202607300082.
