@@ -12,9 +12,16 @@ export default async function CongViecPage() {
   if (session.outcome !== "AUTHORIZED") redirect("/dang-nhap");
   const schedule = await readScheduleFoundation();
   return (
-    <MatchingWorkbench
-      sessionControls={<SessionControls />}
-      slots={schedule.slots}
-    />
+    <>
+      {session.role === "NHOM" ? (
+        <p className="course-demo-badge">
+          <a href="/nhom">Quản lý nhóm</a>
+        </p>
+      ) : null}
+      <MatchingWorkbench
+        sessionControls={<SessionControls />}
+        slots={schedule.slots}
+      />
+    </>
   );
 }
