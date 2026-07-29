@@ -1,5 +1,17 @@
 begin;
-select plan(10);
+select plan(19);
+select is(public.seed_matching_demo_actors(),'SEEDED','demo actors are ready for a leader-owned request');
+insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
+select a.id,r.id,r.context_key,repeat('9',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
+from public.accounts a join public.role_assignments r on r.account_id=a.id and r.role='NHOM' join public.authority_epochs e on e.account_id=a.id where a.email='leader.demo@mentor-booking.test';
+select is((public.create_matching_request_draft(repeat('9',64),'Nền tảng ghép mentor','CONG_NGHE','Mô tả đề tài đủ dài để tạo draft thật.','MENTOR','https://drive.google.com/file/d/proposal-demo/view',array['TRUC_TIEP']::text[])->>'outcome'),'CREATED','leader creates an authorized persisted request draft');
+select is(public.update_matching_request_draft(repeat('9',64),(select id from public.matching_requests where group_id=(select id from public.groups where code='MB-DEMO-01') order by created_at desc limit 1),1,'Nền tảng ghép mentor cập nhật','Mô tả đề tài đủ dài đã được leader cập nhật.','https://drive.google.com/file/d/proposal-demo/view',array['TRUC_TIEP']::text[]),'UPDATED','leader autosave uses expected version');
+select is(public.update_matching_request_draft(repeat('9',64),(select id from public.matching_requests where group_id=(select id from public.groups where code='MB-DEMO-01') order by created_at desc limit 1),1,'Sai version','Mô tả đề tài đủ dài nhưng version đã cũ.','https://drive.google.com/file/d/proposal-demo/view',array['TRUC_TIEP']::text[]),'DRAFT_STALE_OR_INVALID','stale draft mutation is rejected');
+select is((public.create_slot_selection_set(repeat('9',64),(select id from public.matching_requests where group_id=(select id from public.groups where code='MB-DEMO-01') order by created_at desc limit 1))->>'outcome'),'CREATED','leader creates server-side slot selection set');
+select is((public.update_slot_selection_set(repeat('9',64),(select id from public.slot_selection_sets order by created_at desc limit 1),1,array[(select id from public.slot_versions order by weekday,slot_number limit 1)]::uuid[],array[]::uuid[])->>'outcome'),'UPDATED','leader adds an active schedule slot with CAS');
+select is((public.update_slot_selection_set(repeat('9',64),(select id from public.slot_selection_sets order by created_at desc limit 1),1,array[]::uuid[],array[]::uuid[])->>'outcome'),'STALE_OR_INVALID','stale slot batch is rejected');
+select is(public.freeze_slot_selection_set(repeat('9',64),(select id from public.slot_selection_sets order by created_at desc limit 1),2,(select content_hash from public.slot_selection_sets order by created_at desc limit 1)),'FROZEN','freeze binds slot selection to matching request');
+select is((select status from public.matching_requests where group_id=(select id from public.groups where code='MB-DEMO-01') order by created_at desc limit 1),'PENDING_SELECTION','frozen selection advances request to candidate selection');
 select is(public.seed_epic_two_demo(),'SEEDED','seeds an Epic 2 request');
 select is((select status from public.matching_requests order by created_at desc limit 1),'PENDING_SELECTION','request starts ready for matching');
 select is((select count(*) from public.matching_suggestions),3::bigint,'seed provides ranked candidates');
