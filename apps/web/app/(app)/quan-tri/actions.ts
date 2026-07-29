@@ -64,7 +64,16 @@ export async function issuePersonInvitationAction(formData: FormData) {
       if (mail.outcome === "ACCEPTED" && mail.receipt) {
         await recordPersonInvitationDelivery({ adminToken: token, invitationId: result.invitationId, providerReceipt: mail.receipt, outcome: "ACCEPTED" });
         destination = "/quan-tri?invite=delivered";
+      } else if (mail.outcome === "REJECTED") {
+        await recordPersonInvitationDelivery({
+          adminToken: token,
+          invitationId: result.invitationId,
+          providerReceipt: `brevo-rejected:${mail.status ?? "unknown"}`,
+          outcome: "REJECTED",
+        });
+        destination = "/quan-tri?invite=failed";
       } else {
+        // A disarmed or allowlist-blocked adapter creates only the durable internal invite.
         destination = "/quan-tri?invite=queued";
       }
     }

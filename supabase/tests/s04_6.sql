@@ -1,5 +1,5 @@
 begin;
-select plan(8);
+select plan(11);
 insert into public.accounts(id,auth_user_id,email) values ('00000000-0000-0000-0000-000000008301','00000000-0000-0000-0000-000000008302','invite-admin@example.test');
 insert into public.authority_epochs(account_id) values ('00000000-0000-0000-0000-000000008301');
 insert into public.role_assignments(id,account_id,role,context_key) values ('00000000-0000-0000-0000-000000008303','00000000-0000-0000-0000-000000008301','QUAN_TRI','admin');
@@ -13,4 +13,7 @@ select is(public.claim_person_invitation('00000000-0000-0000-0000-000000008304',
 select ok(exists(select 1 from public.verified_login_proofs where id='00000000-0000-0000-0000-000000008304' and consumed_at is null),'claim proof remains usable only for the immediate profile-completion flow');
 select ok(not exists(select 1 from public.role_assignments r join public.accounts a on a.id=r.account_id where a.email='new-mentor@example.test' and r.active),'accepted email does not manufacture authority');
 select is((public.read_person_invitation_queue(repeat('a',64))->>'outcome'),'OK','Admin can read only the invitation queue it issued');
+select is((public.issue_person_invitation(repeat('a',64),'rejected-mentor@example.test','MENTOR',repeat('d',64))->>'outcome'),'PENDING_DELIVERY','a later invitation starts internally queued before the provider responds');
+select is(public.record_person_invitation_delivery(repeat('a',64),(select id from public.person_invitations where email='rejected-mentor@example.test'),'brevo-rejected-400','REJECTED'),'FAILED','provider rejection is recorded as a durable failed delivery');
+select is((select status from public.outbox_messages where id=(select outbox_message_id from public.person_invitations where email='rejected-mentor@example.test')),'DEAD','rejected delivery is never presented as queued or delivered');
 select * from finish(); rollback;
