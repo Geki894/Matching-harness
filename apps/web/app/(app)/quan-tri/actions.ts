@@ -18,8 +18,8 @@ import {
   recreateOnlineMeetingWithoutAttendee,
   removeOnlineMeetingAttendee,
 } from "../../../src/modules/communications/infrastructure/s03_4/calendar-oauth";
-import { runBrevoDemoSmoke } from "../../../src/modules/communications/infrastructure/s03_2/brevo-mail";
-import { issuePersonInvitation } from "../../../src/modules/groups/infrastructure/s04_6/person-invitation-adapter";
+import { runBrevoDemoSmoke, sendBrevoDemoEmail } from "../../../src/modules/communications/infrastructure/s03_2/brevo-mail";
+import { issuePersonInvitation, recordPersonInvitationDelivery } from "../../../src/modules/groups/infrastructure/s04_6/person-invitation-adapter";
 
 export async function runBrevoDemoSmokeAction() {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
@@ -52,10 +52,22 @@ export async function issuePersonInvitationAction(formData: FormData) {
       targetKind: targetKind as "LEADER" | "MENTOR" | "NHA_DAU_TU",
       token: invitationToken,
     });
-    destination =
-      result.outcome === "PENDING_DELIVERY"
-        ? "/quan-tri?invite=queued"
-        : "/quan-tri?invite=failed";
+    if (result.outcome !== "PENDING_DELIVERY" || !result.invitationId) {
+      destination = "/quan-tri?invite=failed";
+    } else {
+      const mail = await sendBrevoDemoEmail({
+        recipient: email,
+        subject: "Mentor Booking · Lời mời tham gia demo",
+        textContent: `Bạn nhận được lời mời ${targetKind} cho Mentor Booking. Đây là email demo; việc nhận email không tự cấp quyền. Hãy đăng nhập và hoàn thiện luồng hồ sơ theo hướng dẫn của quản trị viên.`,
+        htmlContent: `<p>Bạn nhận được lời mời <strong>${targetKind}</strong> cho Mentor Booking.</p><p>Đây là email demo; việc nhận email không tự cấp quyền. Hãy đăng nhập và hoàn thiện luồng hồ sơ theo hướng dẫn của quản trị viên.</p>`,
+      });
+      if (mail.outcome === "ACCEPTED" && mail.receipt) {
+        await recordPersonInvitationDelivery({ adminToken: token, invitationId: result.invitationId, providerReceipt: mail.receipt, outcome: "ACCEPTED" });
+        destination = "/quan-tri?invite=delivered";
+      } else {
+        destination = "/quan-tri?invite=queued";
+      }
+    }
   } catch {
     destination = "/quan-tri?invite=failed";
   }

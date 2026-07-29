@@ -34,6 +34,7 @@ const mailStatusMessage: Record<string, string> = {
 };
 
 const invitationStatusMessage: Record<string, string> = {
+  delivered: "Brevo đã tiếp nhận email lời mời. Việc nhận email không tự cấp quyền; người nhận vẫn cần hoàn tất luồng phù hợp.",
   queued:
     "Đã tạo lời mời nội bộ và ghi vào outbox demo. Email lời mời chưa được gửi thật; email xác thực cũng không tự cấp quyền.",
   invalid: "Email hoặc loại lời mời chưa hợp lệ.",

@@ -62,3 +62,25 @@ export async function readPersonInvitationQueue(adminToken: string) {
     }>;
   };
 }
+
+export async function recordPersonInvitationDelivery(input: {
+  adminToken: string;
+  invitationId: string;
+  providerReceipt: string;
+  outcome: "ACCEPTED" | "REJECTED";
+}) {
+  const { url, key } = config();
+  const response = await fetch(`${url}/record_person_invitation_delivery`, {
+    method: "POST",
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      p_admin_token_hash: hash(input.adminToken),
+      p_invitation_id: input.invitationId,
+      p_provider_receipt: input.providerReceipt,
+      p_outcome: input.outcome,
+    }),
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error(`PERSON_INVITATION_RPC_${response.status}`);
+  return (await response.json()) as string;
+}
