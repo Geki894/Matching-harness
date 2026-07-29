@@ -34,6 +34,11 @@ export default async function QuanTriPage() {
             <dd>Tự đăng xuất sau 60 phút không hoạt động</dd>
           </div>
         </dl>
+        <p>
+          <a className="button button--primary" href="/quan-tri/nhap-du-lieu">
+            Import roster nhóm
+          </a>
+        </p>
         <h2>Yêu cầu hủy muộn</h2>
         {!lateRequests.length ? (
           <p>Không có yêu cầu hủy muộn nào đang chờ xử lý.</p>

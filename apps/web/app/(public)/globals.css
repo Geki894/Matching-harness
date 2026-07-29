@@ -705,6 +705,57 @@ a {
   color: var(--ink-950);
   font-weight: 750;
 }
+.template-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0;
+}
+.admin-login-form select {
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid var(--line-200);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink-950);
+  font: inherit;
+}
+.form-hint {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+.form-error {
+  color: var(--danger-600);
+  font-weight: 700;
+}
+.roster-preview {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line-200);
+}
+.roster-preview h2,
+.roster-preview h3 {
+  color: var(--blue-700);
+}
+.roster-preview ul {
+  padding-left: 20px;
+  color: var(--ink-700);
+}
+.issue-list li {
+  margin: 8px 0;
+  color: var(--danger-600);
+}
+.preview-ok {
+  padding: 12px;
+  border-radius: 10px;
+  color: var(--green-text);
+  background: var(--green-50);
+  font-weight: 700;
+}
+.inline-form {
+  display: inline;
+  margin-left: 10px;
+}
 .totp-secret,
 .recovery-code {
   display: block;
