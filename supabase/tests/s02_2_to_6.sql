@@ -1,5 +1,5 @@
 begin;
-select plan(38);
+select plan(39);
 select is(public.seed_matching_demo_actors(),'SEEDED','demo actors are ready for a leader-owned request');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('9',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
@@ -54,6 +54,18 @@ insert into public.invitations(request_id,candidate_name,candidate_profile_id,ph
 select r.id,p.display_name,p.id,'COUNTERED',clock_timestamp()-interval '1 second' from public.matching_requests r join public.projects pr on pr.id=r.project_id join public.professional_profiles p on p.profile_type='MENTOR' where pr.title='Expiry fixture';
 select is(public.expire_invitation((select id from public.invitations where phase='COUNTERED' order by created_at desc limit 1)),'EXPIRED','counter deadline closes once at the server boundary');
 select is((select reason from public.candidate_cooldowns order by created_at desc limit 1),'GROUP_COUNTER_RESPONSE_TIMEOUT','counter timeout is attributed to the group, not candidate non-response');
+insert into public.projects(leader_account_id,group_id,title,domain_code,description,requested_participant_type,supported_modes)
+select g.leader_account_id,g.id,'Tried candidate rematch fixture','CONG_NGHE','Mo ta du dai cho tried candidate rematch fixture.','MENTOR',array['TRUC_TIEP']::text[] from public.groups g where g.code='MB-DEMO-01';
+insert into public.matching_requests(project_id,group_id,status)
+select p.id,p.group_id,'PENDING_SELECTION' from public.projects p where p.title='Tried candidate rematch fixture';
+insert into public.matching_suggestions(request_id,candidate_name,candidate_type,candidate_profile_id,fit_score,explanation,relevance,tried)
+select r.id,p.display_name,'Mentor',p.id,100,'Da duoc thu truoc do','RELEVANT',true
+from public.matching_requests r
+join public.projects pr on pr.id=r.project_id
+join public.professional_profiles p on p.profile_type='MENTOR'
+where pr.title='Tried candidate rematch fixture'
+limit 1;
+select is((public.refresh_matching_suggestions(repeat('9',64),(select r.id from public.matching_requests r join public.projects p on p.id=r.project_id where p.title='Tried candidate rematch fixture'))->>'outcome'),'WAITLISTED','rematch excludes a candidate already tried for the same request');
 delete from public.invitations where candidate_profile_id is not null;
 select is(public.seed_epic_two_demo(),'SEEDED','seeds an Epic 2 request');
 select is((select status from public.matching_requests order by created_at desc limit 1),'PENDING_SELECTION','request starts ready for matching');
