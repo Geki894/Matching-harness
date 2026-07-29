@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
 import {
   createRosterPreview,
   type RosterMode,
@@ -84,12 +85,40 @@ export async function previewRosterImport(
   }
 }
 
-export async function applyRosterComponentAction(formData: FormData) {
+export type RosterApplyState = {
+  outcome: "idle" | "success" | "error";
+  message: string;
+};
+
+export async function applyRosterComponentAction(
+  _: RosterApplyState,
+  formData: FormData,
+): Promise<RosterApplyState> {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
-  if (!token) return;
-  await applyRosterComponent({
-    adminToken: token,
-    previewId: String(formData.get("previewId") ?? ""),
-    groupCode: String(formData.get("groupCode") ?? ""),
-  });
+  if (!token) {
+    return { outcome: "error", message: "Phiên quản trị đã hết hạn. Hãy đăng nhập lại." };
+  }
+  try {
+    const result = await applyRosterComponent({
+      adminToken: token,
+      previewId: String(formData.get("previewId") ?? ""),
+      groupCode: String(formData.get("groupCode") ?? ""),
+    });
+    if (result.outcome === "APPLIED") {
+      revalidatePath("/quan-tri/nhap-du-lieu");
+      return {
+        outcome: "success",
+        message: `Đã áp roster nhóm ${result.groupCode ?? "này"} và kích hoạt quyền cho Leader.`,
+      };
+    }
+    if (result.outcome === "ALREADY_APPLIED") {
+      return { outcome: "success", message: "Nhóm này đã được áp từ preview hiện tại." };
+    }
+    if (result.outcome === "PREVIEW_EXPIRED") {
+      return { outcome: "error", message: "Preview đã hết hạn. Hãy tạo lại preview trước khi áp dụng." };
+    }
+    return { outcome: "error", message: "Không thể áp nhóm này vì dữ liệu hoặc phiên bản đã thay đổi." };
+  } catch {
+    return { outcome: "error", message: "Không thể áp roster ở thời điểm này. Hãy thử lại." };
+  }
 }

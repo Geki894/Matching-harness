@@ -7,6 +7,34 @@ import {
 } from "../../../app/(app)/quan-tri/nhap-du-lieu/actions";
 
 const initialState = { status: "idle" as const, message: "" };
+const initialApplyState = { outcome: "idle" as const, message: "" };
+
+function RosterApplyButton({
+  previewId,
+  groupCode,
+}: {
+  previewId: string;
+  groupCode: string;
+}) {
+  const [state, action, pending] = useActionState(
+    applyRosterComponentAction,
+    initialApplyState,
+  );
+  return (
+    <form action={action} className="inline-form">
+      <input type="hidden" name="previewId" value={previewId} />
+      <input type="hidden" name="groupCode" value={groupCode} />
+      <button className="link-button" type="submit" disabled={pending}>
+        {pending ? "Đang áp…" : "Áp nhóm này"}
+      </button>
+      {state.outcome !== "idle" ? (
+        <span className={state.outcome === "error" ? "form-error" : "form-hint"} role="status">
+          {state.message}
+        </span>
+      ) : null}
+    </form>
+  );
+}
 
 export function RosterImportForm() {
   const [state, action, pending] = useActionState(
@@ -109,20 +137,10 @@ export function RosterImportForm() {
                 !state.preview.issues.some(
                   (issue) => issue.groupCode === group.code,
                 ) ? (
-                  <form
-                    action={applyRosterComponentAction}
-                    className="inline-form"
-                  >
-                    <input
-                      type="hidden"
-                      name="previewId"
-                      value={state.preview.id}
-                    />
-                    <input type="hidden" name="groupCode" value={group.code} />
-                    <button className="link-button" type="submit">
-                      Áp nhóm này
-                    </button>
-                  </form>
+                  <RosterApplyButton
+                    previewId={state.preview.id}
+                    groupCode={group.code}
+                  />
                 ) : null}
               </li>
             ))}
