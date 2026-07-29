@@ -23,6 +23,20 @@ test("S01.3: route làm việc tự xác minh lại opaque session", async ({
   ).toBeVisible();
 });
 
+test("S04.4: lời mời chuyên môn chuyển đúng sang OTP hoàn thiện hồ sơ", async ({
+  page,
+}) => {
+  await page.goto(
+    "/dang-nhap?flow=professional&email=mentor.demo@example.test",
+  );
+  await expect(page.getByLabel("Email đã đăng ký")).toHaveValue(
+    "mentor.demo@example.test",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Đăng nhập bằng mã OTP" }),
+  ).toBeVisible();
+});
+
 test("S04.4: email chưa có vai trò có thể bắt đầu đăng ký Mentor/Nhà đầu tư", async ({
   page,
 }) => {
