@@ -513,3 +513,51 @@ export async function replaceAdminSchedule(input: {
     })),
   });
 }
+
+export async function readProfessionalReviewQueue(adminToken: string) {
+  return rpc<{ outcome: string; profiles?: Array<Record<string, unknown>> }>(
+    "read_professional_review_queue",
+    { p_admin_token_hash: hash(adminToken) },
+  );
+}
+export async function reviewProfessionalProfile(input: {
+  adminToken: string;
+  profileId: string;
+  expectedVersion: number;
+  decision: "APPROVE" | "REJECT";
+  reason: string;
+}) {
+  return rpc<string>("review_professional_profile", {
+    p_admin_token_hash: hash(input.adminToken),
+    p_profile_id: input.profileId,
+    p_expected_version: input.expectedVersion,
+    p_decision: input.decision,
+    p_reason: input.reason,
+  });
+}
+export async function reopenProfessionalProfile(input: {
+  adminToken: string;
+  profileId: string;
+  expectedVersion: number;
+  reason: string;
+}) {
+  return rpc<string>("reopen_professional_profile", {
+    p_admin_token_hash: hash(input.adminToken),
+    p_profile_id: input.profileId,
+    p_expected_version: input.expectedVersion,
+    p_reason: input.reason,
+  });
+}
+export async function revokeProfessionalProfile(input: {
+  adminToken: string;
+  profileId: string;
+  expectedVersion: number;
+  reason: string;
+}) {
+  return rpc<string>("revoke_professional_profile", {
+    p_admin_token_hash: hash(input.adminToken),
+    p_profile_id: input.profileId,
+    p_expected_version: input.expectedVersion,
+    p_reason: input.reason,
+  });
+}

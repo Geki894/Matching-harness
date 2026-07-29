@@ -4,11 +4,15 @@ import { resolvePrivilegedSession } from "../../../src/modules/identity/infrastr
 import {
   readLateCancellationQueue,
   readResourceRecoveryQueue,
+  readProfessionalReviewQueue,
 } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
 import { SessionControls } from "../../../src/ui/foundation/session-controls";
 import {
   cancelFinalRecoveryAction,
+  decideProfessionalProfileAction,
   provideManualMeetAction,
+  reopenProfessionalProfileAction,
+  revokeProfessionalProfileAction,
   resolveLateCancellationAction,
 } from "./actions";
 
@@ -22,6 +26,8 @@ export default async function QuanTriPage() {
   const lateRequests = (queue.requests ?? []) as Array<any>;
   const recovery = await readResourceRecoveryQueue(token);
   const recoveryIncidents = (recovery.incidents ?? []) as Array<any>;
+  const profileQueue = await readProfessionalReviewQueue(token);
+  const profiles = (profileQueue.profiles ?? []) as Array<any>;
 
   return (
     <main className="admin-shell">
@@ -58,6 +64,79 @@ export default async function QuanTriPage() {
             Cấu hình lịch, phòng và lĩnh vực
           </a>
         </p>
+        <h2>Duyệt mentor và nhà đầu tư</h2>
+        {!profiles.length ? (
+          <p>Không có hồ sơ chuyên gia cần xử lý.</p>
+        ) : (
+          profiles.map((profile) => (
+            <article key={profile.id} className="matching-summary">
+              <h3>
+                {profile.name || profile.email} · {profile.type}
+              </h3>
+              <p>
+                {profile.organization || ""}{" "}
+                {profile.title ? `· ${profile.title}` : ""}
+              </p>
+              <p>
+                Trạng thái: <strong>{profile.status}</strong>
+              </p>
+              {profile.evidenceUrl ? (
+                <p>
+                  <a
+                    href={profile.evidenceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Xem minh chứng hồ sơ
+                  </a>
+                </p>
+              ) : null}
+              <form
+                action={
+                  profile.status === "REQUESTED"
+                    ? decideProfessionalProfileAction
+                    : profile.status === "ACTIVE"
+                      ? revokeProfessionalProfileAction
+                      : reopenProfessionalProfileAction
+                }
+                className="admin-login-form"
+              >
+                <input type="hidden" name="profileId" value={profile.id} />
+                <input type="hidden" name="version" value={profile.version} />
+                <label>
+                  Ghi chú quyết định
+                  <input name="reason" minLength={1} required />
+                </label>
+                {profile.status === "REQUESTED" ? (
+                  <div className="button-row">
+                    <button
+                      className="button button--primary"
+                      name="decision"
+                      value="APPROVE"
+                    >
+                      Duyệt hồ sơ
+                    </button>
+                    <button
+                      className="button button--secondary"
+                      name="decision"
+                      value="REJECT"
+                    >
+                      Từ chối
+                    </button>
+                  </div>
+                ) : profile.status === "ACTIVE" ? (
+                  <button className="button button--secondary">
+                    Thu hồi profile
+                  </button>
+                ) : (
+                  <button className="button button--primary">
+                    Mở lại để bổ sung
+                  </button>
+                )}
+              </form>
+            </article>
+          ))
+        )}
         <h2>Khôi phục tài nguyên cuộc họp</h2>
         {!recoveryIncidents.length ? (
           <p>Không có lỗi Google Meet/Calendar nào cần xử lý thủ công.</p>
