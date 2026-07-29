@@ -168,15 +168,34 @@ export async function dispatchInvitation(input: {
       p_proposal_acknowledged: input.proposalAcknowledged,
     },
   );
-  if (dispatched.outcome !== "PENDING_DELIVERY" || !dispatched.invitationId) {
-    return dispatched;
-  }
-  const receipt = await rpc<string>("record_dispatch_accepted", {
-    p_invitation_id: dispatched.invitationId,
-    p_provider_receipt: `fake-in-app:${dispatched.invitationId}`,
-  });
-  return { outcome: receipt, invitationId: dispatched.invitationId };
+  return dispatched;
 }
+
+export const readMatchingInvitationDeliveryTarget = (invitationId: string) =>
+  rpc<{ outcome: string; email?: string; candidateName?: string }>(
+    "read_matching_invitation_delivery_target",
+    { p_invitation_id: invitationId },
+  );
+
+export const recordMatchingInvitationDeliveryAccepted = (input: {
+  invitationId: string;
+  providerReceipt: string;
+}) =>
+  rpc<string>("record_dispatch_accepted", {
+    p_invitation_id: input.invitationId,
+    p_provider_receipt: input.providerReceipt,
+  });
+
+export const recordMatchingInvitationDeliveryRejected = (input: {
+  invitationId: string;
+  providerReceipt: string;
+  reason: string;
+}) =>
+  rpc<string>("record_dispatch_terminal_unsent", {
+    p_invitation_id: input.invitationId,
+    p_provider_receipt: input.providerReceipt,
+    p_reason: input.reason,
+  });
 
 export async function readProfileInvitations(sessionToken: string) {
   return rpc<{ outcome: string; invitations?: Array<Record<string, unknown>> }>(
