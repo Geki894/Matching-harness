@@ -1,5 +1,5 @@
 begin;
-select plan(19);
+select plan(22);
 select is(public.seed_matching_demo_actors(),'SEEDED','demo actors are ready for a leader-owned request');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('9',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
@@ -12,9 +12,12 @@ select is((public.update_slot_selection_set(repeat('9',64),(select id from publi
 select is((public.update_slot_selection_set(repeat('9',64),(select id from public.slot_selection_sets order by created_at desc limit 1),1,array[]::uuid[],array[]::uuid[])->>'outcome'),'STALE_OR_INVALID','stale slot batch is rejected');
 select is(public.freeze_slot_selection_set(repeat('9',64),(select id from public.slot_selection_sets order by created_at desc limit 1),2,(select content_hash from public.slot_selection_sets order by created_at desc limit 1)),'FROZEN','freeze binds slot selection to matching request');
 select is((select status from public.matching_requests where group_id=(select id from public.groups where code='MB-DEMO-01') order by created_at desc limit 1),'PENDING_SELECTION','frozen selection advances request to candidate selection');
+select is((public.refresh_matching_suggestions(repeat('9',64),(select id from public.matching_requests where group_id=(select id from public.groups where code='MB-DEMO-01') order by created_at desc limit 1))->>'outcome'),'RANKED','leader receives deterministic ranked professional suggestions');
+select is((select count(*) from public.matching_suggestions where candidate_profile_id is not null),1::bigint,'ranking filters profiles by the requested Mentor type instead of hard-coded names');
+select is(public.evaluate_matching_suggestion(repeat('9',64),(select id from public.matching_suggestions where candidate_profile_id is not null order by fit_score desc limit 1),'RELEVANT','Đúng chuyên môn'),'EVALUATED','leader records candidate relevance with provenance');
 select is(public.seed_epic_two_demo(),'SEEDED','seeds an Epic 2 request');
 select is((select status from public.matching_requests order by created_at desc limit 1),'PENDING_SELECTION','request starts ready for matching');
-select is((select count(*) from public.matching_suggestions),3::bigint,'seed provides ranked candidates');
+select ok((select count(*) from public.matching_suggestions) >= 3,'seed keeps its fixture candidates alongside ranked profile evidence');
 select lives_ok($$insert into public.invitations(request_id,candidate_name) select id,'TS. Nguyễn Hải An' from public.matching_requests order by created_at desc limit 1$$,'one active invitation is created');
 select throws_ok($$insert into public.invitations(request_id,candidate_name) select id,'Lê Thanh Vy' from public.matching_requests order by created_at desc limit 1$$,'23505',null,'second active invitation is prevented');
 select ok((select bool_and(expires_at > created_at) from public.invitations),'invitation has a response deadline');
