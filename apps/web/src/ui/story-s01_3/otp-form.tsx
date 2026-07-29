@@ -50,8 +50,9 @@ export function OtpForm({
           ? verifyState
           : requestState;
   useEffect(() => {
-    if (verifyState.destination) router.push(verifyState.destination);
-  }, [router, verifyState.destination]);
+    const destination = verifyState.destination ?? draftState.destination;
+    if (destination) router.push(destination);
+  }, [draftState.destination, router, verifyState.destination]);
   return (
     <section className="otp-card" aria-labelledby="otp-title">
       <p className="section-kicker">XÁC MINH DANH TÍNH</p>
@@ -107,6 +108,7 @@ export function OtpForm({
       ((verifyState.contexts ?? []).length === 0 || professionalFlow) &&
       !verifyState.professionalDraft ? (
         <form action={draftAction} className="otp-verify">
+          <input name="email" type="hidden" value={email} />
           <h2>Đăng ký hồ sơ chuyên môn</h2>
           <p>
             Nếu bạn là mentor hoặc nhà đầu tư, hãy tạo hồ sơ để Admin xem xét.

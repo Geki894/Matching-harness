@@ -211,6 +211,7 @@ export async function createProfessionalDraft(
 ): Promise<OtpActionState> {
   const [proofId, proof] = await readOtpProofCookie();
   const profileType = String(formData.get("profileType") ?? "");
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   if (!proofId || !proof || !["MENTOR", "NHA_DAU_TU"].includes(profileType)) {
     return {
       status: "error",
@@ -225,9 +226,10 @@ export async function createProfessionalDraft(
   await clearOtpProof();
   return result.outcome === "DRAFT_CREATED"
     ? {
-        status: "verified",
-        message:
-          "Đã tạo bản nháp hồ sơ. Hãy xác minh OTP một lần nữa để hoàn thiện và gửi yêu cầu duyệt.",
+      status: "verified",
+      message:
+        "Đã tạo bản nháp hồ sơ. Hãy xác minh OTP một lần nữa để hoàn thiện và gửi yêu cầu duyệt.",
+      destination: `/dang-nhap?flow=professional&email=${encodeURIComponent(email)}`,
       }
     : {
         status: "error",
