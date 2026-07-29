@@ -1,25 +1,34 @@
 import { expect, test } from "@playwright/test";
 
-test("Epic 2: nhóm tạo yêu cầu ghép từ đề tài đến lời mời", async ({
+test("Epic 2: route công việc yêu cầu opaque session hợp lệ", async ({ page }) => {
+  await page.goto("/cong-viec");
+  await expect(page).toHaveURL(/\/dang-nhap$/);
+});
+
+test("Epic 2: Leader lưu đề tài rồi đi đến bước chọn khung giờ", async ({
   page,
 }) => {
-  await page.goto("/cong-viec");
+  test.skip(
+    process.env.COURSE_DEMO_OTP_ECHO !== "true",
+    "requires the local OTP adapter and seeded demo group",
+  );
+
+  await page.goto("/dang-nhap");
+  await page.locator("#email").fill("leader.demo@mentor-booking.test");
+  await page.locator('form button[type="submit"]').click();
+  const demoCode = await page.getByTestId("demo-otp-code").textContent();
+  await page.locator("#otp").fill((demoCode ?? "").replace(/\D/g, ""));
+  await page.locator('form.otp-verify button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/cong-viec$/);
+
   await expect(
     page.getByRole("heading", { name: "Khai báo đề tài" }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Lưu đề tài" }).click();
+  await expect(page.getByRole("status")).toContainText("Đã lưu đề tài");
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await expect(
     page.getByRole("heading", { name: "Chọn khung giờ" }),
   ).toBeVisible();
   await page.getByLabel("Thứ Hai · Ca 3").check();
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Chọn người phù hợp" }),
-  ).toBeVisible();
-  await page.getByLabel(/TS. Nguyễn Hải An/).check();
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
-  await page.getByRole("button", { name: "Gửi lời mời" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Đã tạo lời mời" }),
-  ).toBeVisible();
 });

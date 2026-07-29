@@ -19,6 +19,27 @@ if (!values.API_URL || !values.SERVICE_ROLE_KEY) {
   );
 }
 
+const reset = spawnSync("supabase", ["db", "reset", "--local"], {
+  stdio: "inherit",
+});
+if (reset.error || reset.status !== 0) {
+  throw new Error("Không thể reset Supabase local disposable trước khi chạy E2E.");
+}
+
+const seedResponse = await fetch(
+  `${values.API_URL.replace(/\/$/, "")}/rest/v1/rpc/seed_matching_demo_actors`,
+  {
+    method: "POST",
+    headers: {
+      apikey: values.SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${values.SERVICE_ROLE_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: "{}",
+  },
+);
+if (!seedResponse.ok) throw new Error("Không thể seed fixture Epic 2 local.");
+
 const result = spawnSync(
   process.execPath,
   [resolve("node_modules", "playwright", "cli.js"), "test"],
