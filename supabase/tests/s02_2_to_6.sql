@@ -1,5 +1,5 @@
 begin;
-select plan(30);
+select plan(32);
 select is(public.seed_matching_demo_actors(),'SEEDED','demo actors are ready for a leader-owned request');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('9',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
@@ -26,6 +26,14 @@ select is((public.dispatch_matching_invitation(repeat('9',64),(select id from pu
 select is(public.record_dispatch_accepted((select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'fixture-receipt-002',clock_timestamp()),'OFFERED','second delivery receipt starts its own candidate deadline');
 select is(public.respond_to_profile_invitation(repeat('8',64),(select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'COUNTER','Thứ Năm · Ca 1','TRUC_TIEP',null),'COUNTERED','candidate can counter with a mode and a new deadline');
 select is(public.respond_to_counter_as_group(repeat('9',64),(select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'ACCEPT',3,'counter-demo-001'),'ACCEPTED','leader can accept the versioned counter exactly once');
+delete from public.invitations where candidate_profile_id is not null;
+insert into public.projects(leader_account_id,group_id,title,domain_code,description,requested_participant_type,supported_modes)
+select g.leader_account_id,g.id,'Proposal review fixture','CONG_NGHE','Mo ta du dai cho proposal review fixture.','MENTOR',array['TRUC_TIEP']::text[] from public.groups g where g.code='MB-DEMO-01';
+insert into public.matching_requests(project_id,group_id,status) select p.id,p.group_id,'OFFERED' from public.projects p where p.title='Proposal review fixture';
+insert into public.invitations(request_id,candidate_name,candidate_profile_id,phase,expires_at)
+select r.id,p.display_name,p.id,'OFFERED',clock_timestamp()+interval '36 hours' from public.matching_requests r join public.projects pr on pr.id=r.project_id join public.professional_profiles p on p.profile_type='MENTOR' where pr.title='Proposal review fixture';
+select is(public.report_proposal_problem(repeat('9',64),(select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'Khong the mo proposal'),'PROPOSAL_REVIEW_OPENED','group can pause one invitation for a proposal access problem');
+select is((select phase from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'PROPOSAL_UNAVAILABLE','proposal review removes the active response deadline while Admin investigates');
 delete from public.invitations where candidate_profile_id is not null;
 select is(public.seed_epic_two_demo(),'SEEDED','seeds an Epic 2 request');
 select is((select status from public.matching_requests order by created_at desc limit 1),'PENDING_SELECTION','request starts ready for matching');
