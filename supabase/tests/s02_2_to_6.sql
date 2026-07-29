@@ -1,5 +1,5 @@
 begin;
-select plan(39);
+select plan(41);
 select is(public.seed_matching_demo_actors(),'SEEDED','demo actors are ready for a leader-owned request');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('9',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
@@ -77,4 +77,18 @@ select is(public.respond_to_invitation((select id from public.invitations limit 
 select is(public.respond_to_invitation((select id from public.invitations limit 1),'ACCEPT','Thứ Năm · Ca 1','TRUC_TIEP'),'ACCEPTED','candidate can accept slot and mode');
 select is(public.confirm_room_meeting((select id from public.invitations limit 1),'A-201',clock_timestamp()+interval '3 days',8),'CONFIRMED','accepted invitation creates room-confirmed meeting');
 select is(public.cancel_room_meeting((select id from public.meetings limit 1),'Nhóm thay đổi lịch học'),'CANCELLED','group can cancel with reason before 12 hour cutoff');
+update public.professional_profiles set accepting_requests=false where profile_type='MENTOR';
+insert into public.projects(leader_account_id,group_id,title,domain_code,description,requested_participant_type,supported_modes)
+select g.leader_account_id,g.id,'Opt-out exclusion fixture','CONG_NGHE','Mo ta du dai cho opt-out exclusion fixture.','MENTOR',array['TRUC_TIEP']::text[] from public.groups g where g.code='MB-DEMO-01';
+insert into public.matching_requests(project_id,group_id,status) select p.id,p.group_id,'PENDING_SELECTION' from public.projects p where p.title='Opt-out exclusion fixture';
+insert into public.candidate_opt_outs(group_id,candidate_profile_id,expires_at)
+select g.id,p.id,clock_timestamp()+interval '30 days' from public.groups g join public.professional_profiles p on p.profile_type='MENTOR' where g.code='MB-DEMO-01' limit 1;
+select is((public.refresh_matching_suggestions(repeat('9',64),(select r.id from public.matching_requests r join public.projects p on p.id=r.project_id where p.title='Opt-out exclusion fixture'))->>'outcome'),'WAITLISTED','an active 30-day candidate opt-out privately excludes the profile');
+delete from public.candidate_opt_outs;
+insert into public.projects(leader_account_id,group_id,title,domain_code,description,requested_participant_type,supported_modes)
+select g.leader_account_id,g.id,'Sanction exclusion fixture','CONG_NGHE','Mo ta du dai cho sanction exclusion fixture.','MENTOR',array['TRUC_TIEP']::text[] from public.groups g where g.code='MB-DEMO-01';
+insert into public.matching_requests(project_id,group_id,status) select p.id,p.group_id,'PENDING_SELECTION' from public.projects p where p.title='Sanction exclusion fixture';
+insert into public.profile_matching_sanctions(candidate_profile_id,effective_until)
+select p.id,clock_timestamp()+interval '7 days' from public.professional_profiles p where p.profile_type='MENTOR' limit 1;
+select is((public.refresh_matching_suggestions(repeat('9',64),(select r.id from public.matching_requests r join public.projects p on p.id=r.project_id where p.title='Sanction exclusion fixture'))->>'outcome'),'WAITLISTED','an active matching sanction privately excludes the profile');
 select * from finish(); rollback;
