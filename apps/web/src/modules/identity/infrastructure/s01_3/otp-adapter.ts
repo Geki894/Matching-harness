@@ -85,6 +85,13 @@ export async function resolveCourseSession(token: string) {
   );
 }
 
+export async function revokeAppSession(token: string, everyDevice = false) {
+  return rpc<string>(
+    everyDevice ? "revoke_all_app_sessions" : "revoke_current_app_session",
+    { p_token_hash: hash(token) },
+  );
+}
+
 export async function verifyPrivilegedLogin(input: {
   email: string;
   password: string;

@@ -12,7 +12,7 @@ insert into public.role_assignments (id, account_id, role, context_key) values
 
 commit;
 begin;
-select plan(20);
+select plan(24);
 
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000201';
@@ -81,6 +81,13 @@ set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000201';
 select throws_ok($$ set local role authenticated; select * from public.accounts; $$, '42501', 'permission denied for table accounts', 'authenticated cannot read raw domain table');
 select throws_ok($$ set local role service_role; select * from public.accounts; $$, '42501', 'permission denied for table accounts', 'service role cannot read raw domain table');
+select public.create_app_session(repeat('f', 64), '00000000-0000-0000-0000-000000000301', 'team-a');
+set local role none;
+select is(public.revoke_current_app_session(repeat('e', 64)), 'REVOKED', 'logout revokes only the current opaque session');
+select is((select revoke_reason from public.app_sessions where token_hash = repeat('e',64)), 'USER_LOGOUT', 'current logout leaves an audited revoke reason');
+set local role none;
+select is(public.revoke_all_app_sessions(repeat('d', 64)), 'REVOKED_ALL', 'logout all revokes every session for the same account');
+select is((select count(*) from public.app_sessions where account_id = '00000000-0000-0000-0000-000000000101' and token_hash in (repeat('d',64),repeat('f',64)) and revoked_at is not null), 2::bigint, 'logout all includes sibling sessions');
 
 select * from finish();
 rollback;

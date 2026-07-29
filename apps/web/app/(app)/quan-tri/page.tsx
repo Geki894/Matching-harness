@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { resolvePrivilegedSession } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
+import { SessionControls } from "../../../src/ui/foundation/session-controls";
 
 export default async function QuanTriPage() {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
@@ -29,6 +30,7 @@ export default async function QuanTriPage() {
             <dd>Tự đăng xuất sau 60 phút không hoạt động</dd>
           </div>
         </dl>
+        <SessionControls />
       </section>
     </main>
   );

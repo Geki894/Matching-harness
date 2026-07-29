@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 const slots = [
   "Thứ Hai · Ca 3",
   "Thứ Ba · Ca 2",
@@ -13,7 +13,11 @@ const people = [
   "Lê Thanh Vy · Nhà đầu tư EdTech",
   "Phạm Minh Khoa · Mentor marketing",
 ];
-export function MatchingWorkbench() {
+export function MatchingWorkbench({
+  sessionControls,
+}: {
+  sessionControls?: ReactNode;
+}) {
   const [step, setStep] = useState(1);
   const [picked, setPicked] = useState<string[]>([]);
   const [person, setPerson] = useState("");
@@ -117,6 +121,7 @@ export function MatchingWorkbench() {
             </button>
           )}
         </div>
+        {sessionControls}
       </section>
     </main>
   );
