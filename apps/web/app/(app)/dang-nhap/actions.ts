@@ -25,6 +25,7 @@ export type OtpActionState = {
     profileType: "MENTOR" | "NHA_DAU_TU";
     version: number;
   };
+  profileSubmitted?: boolean;
   destination?: string;
 };
 
@@ -223,18 +224,24 @@ export async function createProfessionalDraft(
     proof,
     profileType: profileType as "MENTOR" | "NHA_DAU_TU",
   });
-  await clearOtpProof();
-  return result.outcome === "DRAFT_CREATED"
-    ? {
-      status: "verified",
-      message:
-        "Đã tạo bản nháp hồ sơ. Hãy xác minh OTP một lần nữa để hoàn thiện và gửi yêu cầu duyệt.",
-      destination: `/dang-nhap?flow=professional&email=${encodeURIComponent(email)}`,
-      }
-    : {
-        status: "error",
-        message: "Không thể tạo hồ sơ chuyên môn. Hãy xác minh lại email.",
+  if (result.outcome === "DRAFT_CREATED") {
+    const draft = await readProfessionalDraftFromProof({ proofId, proof });
+    if (draft.outcome === "DRAFT" && draft.profileId && draft.profileType && typeof draft.version === "number") {
+      return {
+        status: "verified",
+        message: "Đã tạo bản nháp. Hoàn thiện hồ sơ và gửi Admin xét duyệt.",
+        professionalDraft: {
+          profileId: draft.profileId,
+          profileType: draft.profileType,
+          version: draft.version,
+        },
       };
+    }
+  }
+  return {
+    status: "error",
+    message: "Không thể tạo hồ sơ chuyên môn. Hãy xác minh lại email.",
+  };
 }
 
 export async function submitProfessionalProfile(
@@ -264,6 +271,7 @@ export async function submitProfessionalProfile(
   return result === "REQUESTED"
     ? {
         status: "verified",
+        profileSubmitted: true,
         message:
           "Hồ sơ đã được gửi. Admin sẽ xem xét trước khi cấp quyền nhận lời mời.",
       }

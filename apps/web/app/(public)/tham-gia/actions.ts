@@ -1,4 +1,5 @@
 "use server";
+import { cookies } from "next/headers";
 import { issueReservedOtp, verifyReservedOtp } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
 import { sendBrevoDemoEmail } from "../../../src/modules/communications/infrastructure/s03_2/brevo-mail";
 import { claimPersonInvitation } from "../../../src/modules/groups/infrastructure/s04_6/person-invitation-adapter";
@@ -31,15 +32,23 @@ export async function claimInvite(
     const proof = await verifyReservedOtp(email, otp);
     if (proof.outcome !== "VERIFIED" || !proof.proofId || !proof.proof) return { message: "Mã OTP không hợp lệ hoặc đã hết hạn." };
     const outcome = await claimPersonInvitation({ proofId: proof.proofId, proof: proof.proof, token });
-    return outcome === "CLAIMED_NO_AUTHORITY"
-      ? {
-          claimed: true,
-          message:
-            "Đã xác nhận mailbox. Lời mời không tự cấp quyền; hãy hoàn thiện hồ sơ hoặc chờ Admin duyệt.",
-        }
-      : {
-          message:
-            "Lời mời không hợp lệ, đã hết hạn hoặc email không khớp.",
-        };
+    if (outcome === "CLAIMED_NO_AUTHORITY") {
+      (await cookies()).set("mentor_booking_otp_proof", `${proof.proofId}.${proof.proof}`, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        maxAge: 10 * 60,
+        path: "/",
+      });
+      return {
+        claimed: true,
+        message:
+          "Đã xác nhận mailbox. Bạn có thể hoàn thiện hồ sơ trong cùng phiên xác minh này.",
+      };
+    }
+    return {
+      message:
+        "Lời mời không hợp lệ, đã hết hạn hoặc email không khớp.",
+    };
   } catch { return { message: "Không thể xác nhận lời mời lúc này." }; }
 }

@@ -3,10 +3,8 @@ insert into public.verified_login_proofs(id,email,purpose,proof_hash,expires_at)
 select plan(6);
 select is((public.create_professional_draft_from_proof('00000000-0000-0000-0000-000000005001',repeat('a',64),'MENTOR')->>'outcome'),'DRAFT_CREATED','verified mailbox creates draft without active role');
 select is((select profile_status from public.professional_profiles where contact_email='pro@example.test'),'PROFILE_COMPLETION_PENDING','draft is not matching-active');
-insert into public.verified_login_proofs(id,email,purpose,proof_hash,expires_at) values('00000000-0000-0000-0000-000000005003','pro@example.test','ORDINARY_LOGIN',repeat('c',64),clock_timestamp()+interval '10 minutes');
-select is((public.read_professional_draft_from_proof('00000000-0000-0000-0000-000000005003',repeat('c',64))->>'outcome'),'DRAFT','fresh OTP proof can resume the profile draft');
-insert into public.verified_login_proofs(id,email,purpose,proof_hash,expires_at) values('00000000-0000-0000-0000-000000005002','pro@example.test','ORDINARY_LOGIN',repeat('b',64),clock_timestamp()+interval '10 minutes');
-select is(public.submit_professional_profile_from_proof('00000000-0000-0000-0000-000000005002',repeat('b',64),(select id from public.professional_profiles where contact_email='pro@example.test'),'Nguyen An','FPT','Mentor','Kinh nghiệm cố vấn sản phẩm SaaS và đội khởi nghiệp trong nhiều năm.','Công nghệ','https://example.test/evidence',1),'REQUESTED','profile needs explicit submission before review');
+select is((public.read_professional_draft_from_proof('00000000-0000-0000-0000-000000005001',repeat('a',64))->>'outcome'),'DRAFT','the same OTP proof can immediately resume its new profile draft');
+select is(public.submit_professional_profile_from_proof('00000000-0000-0000-0000-000000005001',repeat('a',64),(select id from public.professional_profiles where contact_email='pro@example.test'),'Nguyen An','FPT','Mentor','Experienced SaaS product advisor supporting early startup teams.','Technology','https://example.test/evidence',1),'REQUESTED','the same OTP proof submits the completed profile before it is consumed');
 select is((select profile_status from public.professional_profiles where contact_email='pro@example.test'),'REQUESTED','submitted profile remains inactive pending Admin');
 select ok(not exists(select 1 from public.role_assignments r join public.accounts a on a.id=r.account_id where a.email='pro@example.test' and r.active),'no role authority is granted by self-registration');
 select * from finish();

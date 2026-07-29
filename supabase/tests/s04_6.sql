@@ -1,5 +1,5 @@
 begin;
-select plan(7);
+select plan(8);
 insert into public.accounts(id,auth_user_id,email) values ('00000000-0000-0000-0000-000000008301','00000000-0000-0000-0000-000000008302','invite-admin@example.test');
 insert into public.authority_epochs(account_id) values ('00000000-0000-0000-0000-000000008301');
 insert into public.role_assignments(id,account_id,role,context_key) values ('00000000-0000-0000-0000-000000008303','00000000-0000-0000-0000-000000008301','QUAN_TRI','admin');
@@ -10,6 +10,7 @@ select is((select status from public.outbox_messages where id=(select outbox_mes
 select is((public.read_person_invitation_queue(repeat('a',64))->'invitations'->0->>'deliveryStatus'),'DELIVERED','Admin queue distinguishes accepted Brevo delivery from invitation claim state');
 insert into public.verified_login_proofs(id,email,purpose,proof_hash,expires_at) values ('00000000-0000-0000-0000-000000008304','new-mentor@example.test','ORDINARY_LOGIN',repeat('c',64),clock_timestamp()+interval '10 minutes');
 select is(public.claim_person_invitation('00000000-0000-0000-0000-000000008304',repeat('c',64),repeat('b',64)),'CLAIMED_NO_AUTHORITY','claim proves mailbox but grants no role');
+select ok(exists(select 1 from public.verified_login_proofs where id='00000000-0000-0000-0000-000000008304' and consumed_at is null),'claim proof remains usable only for the immediate profile-completion flow');
 select ok(not exists(select 1 from public.role_assignments r join public.accounts a on a.id=r.account_id where a.email='new-mentor@example.test' and r.active),'accepted email does not manufacture authority');
 select is((public.read_person_invitation_queue(repeat('a',64))->>'outcome'),'OK','Admin can read only the invitation queue it issued');
 select * from finish(); rollback;

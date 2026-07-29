@@ -18,9 +18,17 @@ const initialState = {
 export function OtpForm({
   initialEmail = "",
   professionalFlow = false,
+  hasProfessionalProof = false,
+  initialProfessionalDraft,
 }: {
   initialEmail?: string;
   professionalFlow?: boolean;
+  hasProfessionalProof?: boolean;
+  initialProfessionalDraft?: {
+    profileId: string;
+    profileType: "MENTOR" | "NHA_DAU_TU";
+    version: number;
+  };
 }) {
   const router = useRouter();
   const [email, setEmail] = useState(initialEmail);
@@ -41,6 +49,11 @@ export function OtpForm({
     initialState,
   );
   const sent = requestState.status === "sent";
+  const professionalDraft =
+    draftState.professionalDraft ??
+    verifyState.professionalDraft ??
+    initialProfessionalDraft;
+  const canContinueProfessionalFlow = professionalFlow && hasProfessionalProof;
   const state =
     profileState.status !== "idle"
       ? profileState
@@ -53,12 +66,30 @@ export function OtpForm({
     const destination = verifyState.destination ?? draftState.destination;
     if (destination) router.push(destination);
   }, [draftState.destination, router, verifyState.destination]);
+  if (profileState.profileSubmitted) {
+    return (
+      <section className="otp-card" aria-labelledby="profile-submitted-title">
+        <p className="section-kicker">HỒ SƠ ĐÃ GỬI</p>
+        <h1 id="profile-submitted-title">Admin sẽ xem xét hồ sơ của bạn</h1>
+        <p>{profileState.message}</p>
+        <a className="button button--primary" href="/">Về trang chủ</a>
+      </section>
+    );
+  }
   return (
     <section className="otp-card" aria-labelledby="otp-title">
-      <p className="section-kicker">XÁC MINH DANH TÍNH</p>
-      <h1 id="otp-title">Đăng nhập bằng mã OTP</h1>
-      <p>Mentor Booking chỉ dùng email để xác minh.</p>
-      <form action={requestAction} noValidate>
+      <p className="section-kicker">
+        {canContinueProfessionalFlow ? "HỒ SƠ CHUYÊN MÔN" : "XÁC MINH DANH TÍNH"}
+      </p>
+      <h1 id="otp-title">
+        {canContinueProfessionalFlow ? "Hoàn thiện hồ sơ chuyên môn" : "Đăng nhập bằng mã OTP"}
+      </h1>
+      <p>
+        {canContinueProfessionalFlow
+          ? "Bạn đã xác minh email. Chọn loại hồ sơ để tiếp tục, không cần nhập OTP lần nữa."
+          : "Mentor Booking chỉ dùng email để xác minh."}
+      </p>
+      {!canContinueProfessionalFlow && !professionalDraft ? <form action={requestAction} noValidate>
         <label htmlFor="email">Email đã đăng ký</label>
         <input
           id="email"
@@ -77,6 +108,7 @@ export function OtpForm({
           {requesting ? "Đang gửi mã…" : "Gửi mã OTP"}
         </button>
       </form>
+      : null}
       {sent && (
         <form action={verifyAction} className="otp-verify">
           <input name="email" type="hidden" value={email} />
@@ -98,15 +130,15 @@ export function OtpForm({
       {requestState.demoCode && (
         <p data-testid="demo-otp-code">Mã demo: {requestState.demoCode}</p>
       )}
-      {verifyState.status === "verified" &&
+      {(verifyState.status === "verified" || canContinueProfessionalFlow) &&
         (verifyState.contexts ?? []).length > 0 &&
         !professionalFlow &&
         !verifyState.professionalDraft && (
           <ContextSelector contexts={verifyState.contexts ?? []} />
         )}
-      {verifyState.status === "verified" &&
+      {(verifyState.status === "verified" || canContinueProfessionalFlow) &&
       ((verifyState.contexts ?? []).length === 0 || professionalFlow) &&
-      !verifyState.professionalDraft ? (
+      !professionalDraft ? (
         <form action={draftAction} className="otp-verify">
           <input name="email" type="hidden" value={email} />
           <h2>Đăng ký hồ sơ chuyên môn</h2>
@@ -135,11 +167,11 @@ export function OtpForm({
           </div>
         </form>
       ) : null}
-      {verifyState.status === "verified" && verifyState.professionalDraft ? (
+      {professionalDraft ? (
         <form action={profileAction} className="otp-verify">
           <h2>
             Hoàn thiện hồ sơ{" "}
-            {verifyState.professionalDraft.profileType === "MENTOR"
+            {professionalDraft.profileType === "MENTOR"
               ? "Mentor"
               : "Nhà đầu tư"}
           </h2>
@@ -147,12 +179,12 @@ export function OtpForm({
           <input
             name="profileId"
             type="hidden"
-            value={verifyState.professionalDraft.profileId}
+            value={professionalDraft.profileId}
           />
           <input
             name="version"
             type="hidden"
-            value={verifyState.professionalDraft.version}
+            value={professionalDraft.version}
           />
           <label>
             Họ và tên
