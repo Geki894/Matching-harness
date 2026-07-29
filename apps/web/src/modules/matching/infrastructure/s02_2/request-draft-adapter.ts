@@ -163,3 +163,28 @@ export async function dispatchInvitation(input: {
   });
   return { outcome: receipt, invitationId: dispatched.invitationId };
 }
+
+export async function readProfileInvitations(sessionToken: string) {
+  return rpc<{ outcome: string; invitations?: Array<Record<string, unknown>> }>(
+    "read_profile_invitations_for_session",
+    { p_token_hash: hash(sessionToken) },
+  );
+}
+
+export async function respondToProfileInvitation(input: {
+  sessionToken: string;
+  invitationId: string;
+  action: "ACCEPT" | "COUNTER" | "REJECT";
+  slot?: string;
+  mode?: string;
+  reason?: string;
+}) {
+  return rpc<string>("respond_to_profile_invitation", {
+    p_token_hash: hash(input.sessionToken),
+    p_invitation_id: input.invitationId,
+    p_action: input.action,
+    p_slot: input.slot ?? null,
+    p_mode: input.mode ?? null,
+    p_reason: input.reason ?? null,
+  });
+}
