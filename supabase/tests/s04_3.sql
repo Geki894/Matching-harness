@@ -1,0 +1,14 @@
+begin;
+insert into public.accounts(id,auth_user_id,email) values('00000000-0000-0000-0000-000000006001','00000000-0000-0000-0000-000000006002','old-leader@example.test');
+insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-000000006001');
+insert into public.role_assignments(id,account_id,role,context_key) values('00000000-0000-0000-0000-000000006003','00000000-0000-0000-0000-000000006001','NHOM','group:00000000-0000-0000-0000-000000006004');
+insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at) values('00000000-0000-0000-0000-000000006001','00000000-0000-0000-0000-000000006003','group:00000000-0000-0000-0000-000000006004',repeat('a',64),1,clock_timestamp()+interval '1 hour',clock_timestamp()+interval '8 hours');
+insert into public.groups(id,code,name,leader_account_id) values('00000000-0000-0000-0000-000000006004','MB-TRANSFER','Transfer group','00000000-0000-0000-0000-000000006001');
+insert into public.group_members(group_id,email,full_name,member_role,active) values('00000000-0000-0000-0000-000000006004','old-leader@example.test','Old','LEADER',true),('00000000-0000-0000-0000-000000006004','new-leader@example.test','New','MEMBER',true);
+select plan(4);
+select is((public.create_leader_transfer(repeat('a',64),'new-leader@example.test',repeat('b',64))->>'outcome'),'PENDING','leader can offer 48h transfer to active roster member');
+insert into public.verified_login_proofs(id,email,purpose,proof_hash,expires_at) values('00000000-0000-0000-0000-000000006005','new-leader@example.test','ORDINARY_LOGIN',repeat('c',64),clock_timestamp()+interval '10 minutes');
+select is(public.claim_leader_transfer_from_proof((select id from public.leader_transfers), '00000000-0000-0000-0000-000000006005',repeat('c',64)),'CLAIMED','target OTP claims transfer once');
+select is((select email from public.accounts where id=(select leader_account_id from public.groups where id='00000000-0000-0000-0000-000000006004')),'new-leader@example.test','group keeps ID while leader changes');
+select is((select member_role from public.group_members where group_id='00000000-0000-0000-0000-000000006004' and email='old-leader@example.test'),'MEMBER','old leader authority is removed');
+select * from finish(); rollback;
