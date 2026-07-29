@@ -229,3 +229,26 @@ export async function cancelRoomMeeting(input: {
     p_idempotency_key: input.idempotencyKey,
   });
 }
+
+export async function readGroupCounterInvitations(sessionToken: string) {
+  return rpc<{ outcome: string; invitations?: Array<Record<string, unknown>> }>(
+    "read_group_counter_invitations",
+    { p_token_hash: hash(sessionToken) },
+  );
+}
+
+export async function respondToCounter(input: {
+  sessionToken: string;
+  invitationId: string;
+  phaseVersion: number;
+  action: "ACCEPT" | "REJECT";
+  idempotencyKey: string;
+}) {
+  return rpc<string>("respond_to_counter_as_group", {
+    p_token_hash: hash(input.sessionToken),
+    p_invitation_id: input.invitationId,
+    p_expected_phase_version: input.phaseVersion,
+    p_action: input.action,
+    p_idempotency_key: input.idempotencyKey,
+  });
+}
