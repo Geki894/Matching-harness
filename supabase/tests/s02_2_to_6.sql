@@ -1,5 +1,5 @@
 begin;
-select plan(43);
+select plan(44);
 select is(public.seed_matching_demo_actors(),'SEEDED','demo actors are ready for a leader-owned request');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('9',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
@@ -21,7 +21,8 @@ from public.accounts a join public.role_assignments r on r.account_id=a.id and r
 select is((public.dispatch_matching_invitation(repeat('9',64),(select id from public.matching_suggestions where candidate_profile_id is not null order by fit_score desc limit 1),'invite-no-ack',false)->>'outcome'),'PROPOSAL_ACKNOWLEDGEMENT_REQUIRED','dispatch is blocked until the leader acknowledges the proposal declaration');
 select is((public.dispatch_matching_invitation(repeat('9',64),(select id from public.matching_suggestions where candidate_profile_id is not null order by fit_score desc limit 1),'invite-demo-1',true)->>'outcome'),'PENDING_DELIVERY','leader confirms and freezes the proposal before dispatch');
 select is((select count(*) from public.proposal_declarations),1::bigint,'first valid dispatch creates exactly one immutable proposal declaration');
-select is(public.record_dispatch_accepted((select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'fixture-receipt-001',clock_timestamp()),'OFFERED','candidate deadline starts only after delivery receipt');
+select is(public.record_dispatch_accepted((select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'fixture-receipt-001',clock_timestamp()+interval '7 days'),'OFFERED','candidate deadline starts only after delivery receipt');
+select ok((select expires_at < clock_timestamp()+interval '37 hours' from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'delivery deadline uses PostgreSQL clock instead of caller-supplied time');
 select is(public.respond_to_profile_invitation(repeat('8',64),(select id from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'REJECT',null,null,'Lich cong tac da kin'),'REJECTED','only the invited active professional can reject with a reason');
 delete from public.candidate_cooldowns;
 select is((select count(*) from public.outbox_messages where topic='notification.invitation'),1::bigint,'dispatch records a durable fake notification for later delivery');
