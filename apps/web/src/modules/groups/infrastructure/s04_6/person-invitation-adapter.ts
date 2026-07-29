@@ -84,3 +84,19 @@ export async function recordPersonInvitationDelivery(input: {
   if (!response.ok) throw new Error(`PERSON_INVITATION_RPC_${response.status}`);
   return (await response.json()) as string;
 }
+
+export async function claimPersonInvitation(input: { proofId: string; proof: string; token: string }) {
+  const { url, key } = config();
+  const response = await fetch(`${url}/claim_person_invitation`, {
+    method: "POST",
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      p_proof_id: input.proofId,
+      p_proof_hash: hash(input.proof),
+      p_token_hash: hash(input.token),
+    }),
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error(`PERSON_INVITATION_CLAIM_RPC_${response.status}`);
+  return (await response.json()) as string;
+}

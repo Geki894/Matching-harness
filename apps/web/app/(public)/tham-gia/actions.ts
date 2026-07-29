@@ -1,0 +1,25 @@
+"use server";
+import { issueReservedOtp, verifyReservedOtp } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
+import { sendBrevoDemoEmail } from "../../../src/modules/communications/infrastructure/s03_2/brevo-mail";
+import { claimPersonInvitation } from "../../../src/modules/groups/infrastructure/s04_6/person-invitation-adapter";
+
+export async function requestInviteOtp(_: { message: string; sent?: boolean }, form: FormData) {
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  if (!/^\S+@\S+\.\S+$/.test(email)) return { message: "Hãy nhập email hợp lệ." };
+  const result = await issueReservedOtp(email);
+  if (result.outcome !== "ISSUED") return { message: "Chưa thể gửi mã OTP. Hãy thử lại sau." };
+  const mail = await sendBrevoDemoEmail({ recipient: email, subject: "Mentor Booking · Mã xác minh lời mời", textContent: `Mã OTP của bạn là ${result.code}. Mã có hiệu lực 10 phút.`, htmlContent: `<p>Mã OTP của bạn là <strong>${result.code}</strong>.</p>` });
+  return mail.outcome === "ACCEPTED" ? { message: "Mã OTP đã được gửi đến email của bạn.", sent: true } : { message: "Không thể gửi OTP thật đến email này trong môi trường demo." };
+}
+
+export async function claimInvite(_: { message: string }, form: FormData) {
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  const token = String(form.get("token") ?? "");
+  const otp = String(form.get("otp") ?? "");
+  try {
+    const proof = await verifyReservedOtp(email, otp);
+    if (proof.outcome !== "VERIFIED" || !proof.proofId || !proof.proof) return { message: "Mã OTP không hợp lệ hoặc đã hết hạn." };
+    const outcome = await claimPersonInvitation({ proofId: proof.proofId, proof: proof.proof, token });
+    return { message: outcome === "CLAIMED_NO_AUTHORITY" ? "Đã xác nhận mailbox. Lời mời không tự cấp quyền; hãy hoàn thiện hồ sơ hoặc chờ Admin duyệt." : "Lời mời không hợp lệ, đã hết hạn hoặc email không khớp." };
+  } catch { return { message: "Không thể xác nhận lời mời lúc này." }; }
+}

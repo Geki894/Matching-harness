@@ -58,8 +58,8 @@ export async function issuePersonInvitationAction(formData: FormData) {
       const mail = await sendBrevoDemoEmail({
         recipient: email,
         subject: "Mentor Booking · Lời mời tham gia demo",
-        textContent: `Bạn nhận được lời mời ${targetKind} cho Mentor Booking. Đây là email demo; việc nhận email không tự cấp quyền. Hãy đăng nhập và hoàn thiện luồng hồ sơ theo hướng dẫn của quản trị viên.`,
-        htmlContent: `<p>Bạn nhận được lời mời <strong>${targetKind}</strong> cho Mentor Booking.</p><p>Đây là email demo; việc nhận email không tự cấp quyền. Hãy đăng nhập và hoàn thiện luồng hồ sơ theo hướng dẫn của quản trị viên.</p>`,
+        textContent: `Bạn nhận được lời mời ${targetKind} cho Mentor Booking. Xác nhận mailbox tại http://localhost:3000/tham-gia?token=${invitationToken}. Việc nhận email không tự cấp quyền.`,
+        htmlContent: `<p>Bạn nhận được lời mời <strong>${targetKind}</strong> cho Mentor Booking.</p><p><a href="http://localhost:3000/tham-gia?token=${invitationToken}">Xác nhận mailbox</a></p><p>Việc nhận email không tự cấp quyền.</p>`,
       });
       if (mail.outcome === "ACCEPTED" && mail.receipt) {
         await recordPersonInvitationDelivery({ adminToken: token, invitationId: result.invitationId, providerReceipt: mail.receipt, outcome: "ACCEPTED" });
