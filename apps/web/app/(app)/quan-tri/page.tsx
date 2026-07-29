@@ -35,9 +35,16 @@ const mailStatusMessage: Record<string, string> = {
 
 const invitationStatusMessage: Record<string, string> = {
   queued:
-    "Đã tạo lời mời và ghi nhận yêu cầu gửi. Email xác thực không tự cấp quyền; người nhận vẫn phải hoàn tất luồng phù hợp và được duyệt khi cần.",
+    "Đã tạo lời mời nội bộ và ghi vào outbox demo. Email lời mời chưa được gửi thật; email xác thực cũng không tự cấp quyền.",
   invalid: "Email hoặc loại lời mời chưa hợp lệ.",
   failed: "Không thể tạo lời mời ở thời điểm này. Hãy thử lại sau.",
+};
+
+const invitationStatusLabel: Record<string, string> = {
+  PENDING: "Chờ xử lý nội bộ",
+  CLAIMED: "Đã xác nhận email",
+  EXPIRED: "Đã hết hạn",
+  CANCELLED: "Đã hủy",
 };
 
 export default async function QuanTriPage({
@@ -138,7 +145,7 @@ export default async function QuanTriPage({
           <ul className="meeting-list" aria-label="Lời mời đã tạo">
             {issuedInvitations.slice(0, 5).map((invitation) => (
               <li key={invitation.id}>
-                <strong>{invitation.email}</strong> · {invitation.targetKind} · {invitation.status}
+                <strong>{invitation.email}</strong> · {invitation.targetKind} · {invitationStatusLabel[invitation.status] ?? "Không xác định"}
               </li>
             ))}
           </ul>
