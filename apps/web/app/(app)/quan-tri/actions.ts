@@ -1,6 +1,7 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -18,6 +19,7 @@ import {
   removeOnlineMeetingAttendee,
 } from "../../../src/modules/communications/infrastructure/s03_4/calendar-oauth";
 import { runBrevoDemoSmoke } from "../../../src/modules/communications/infrastructure/s03_2/brevo-mail";
+import { issuePersonInvitation } from "../../../src/modules/groups/infrastructure/s04_6/person-invitation-adapter";
 
 export async function runBrevoDemoSmokeAction() {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
@@ -30,6 +32,33 @@ export async function runBrevoDemoSmokeAction() {
   const result = await runBrevoDemoSmoke();
   revalidatePath("/quan-tri");
   redirect(`/quan-tri?mail=${result.outcome.toLowerCase()}`);
+}
+
+export async function issuePersonInvitationAction(formData: FormData) {
+  const token = (await cookies()).get("mentor_booking_admin_session")?.value;
+  if (!token) redirect("/quan-tri/dang-nhap");
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const targetKind = String(formData.get("targetKind") ?? "");
+  if (!/^\S+@\S+\.\S+$/.test(email) || !["LEADER", "MENTOR", "NHA_DAU_TU"].includes(targetKind)) {
+    redirect("/quan-tri?invite=invalid");
+  }
+
+  try {
+    const invitationToken = randomBytes(32).toString("base64url");
+    const result = await issuePersonInvitation({
+      adminToken: token,
+      email,
+      targetKind: targetKind as "LEADER" | "MENTOR" | "NHA_DAU_TU",
+      token: invitationToken,
+    });
+    redirect(
+      result.outcome === "PENDING_DELIVERY"
+        ? "/quan-tri?invite=queued"
+        : "/quan-tri?invite=failed",
+    );
+  } catch {
+    redirect("/quan-tri?invite=failed");
+  }
 }
 
 export async function resolveLateCancellationAction(formData: FormData) {

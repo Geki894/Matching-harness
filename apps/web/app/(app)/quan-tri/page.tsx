@@ -16,6 +16,7 @@ import {
   reopenProfessionalProfileAction,
   revokeProfessionalProfileAction,
   runBrevoDemoSmokeAction,
+  issuePersonInvitationAction,
   resolveLateCancellationAction,
 } from "./actions";
 
@@ -31,10 +32,17 @@ const mailStatusMessage: Record<string, string> = {
     "Brevo từ chối email kiểm tra. Kiểm tra sender đã xác minh và API key.",
 };
 
+const invitationStatusMessage: Record<string, string> = {
+  queued:
+    "Đã tạo lời mời và ghi nhận yêu cầu gửi. Email xác thực không tự cấp quyền; người nhận vẫn phải hoàn tất luồng phù hợp và được duyệt khi cần.",
+  invalid: "Email hoặc loại lời mời chưa hợp lệ.",
+  failed: "Không thể tạo lời mời ở thời điểm này. Hãy thử lại sau.",
+};
+
 export default async function QuanTriPage({
   searchParams,
 }: {
-  searchParams: Promise<{ mail?: string }>;
+  searchParams: Promise<{ mail?: string; invite?: string }>;
 }) {
   const params = await searchParams;
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
@@ -99,6 +107,29 @@ export default async function QuanTriPage({
         </form>
         {params.mail && mailStatusMessage[params.mail] ? (
           <p role="status">{mailStatusMessage[params.mail]}</p>
+        ) : null}
+        <h2>Mời người tham gia</h2>
+        <p>
+          Lời mời chỉ xác nhận email; không tự cấp quyền Nhóm, Mentor hoặc Nhà đầu
+          tư. Quyền chỉ xuất hiện sau roster hoặc quy trình duyệt phù hợp.
+        </p>
+        <form action={issuePersonInvitationAction} className="admin-login-form">
+          <label>
+            Email người nhận
+            <input name="email" type="email" required placeholder="tennguoinhan@example.com" />
+          </label>
+          <label>
+            Mục đích lời mời
+            <select name="targetKind" defaultValue="MENTOR">
+              <option value="MENTOR">Mentor</option>
+              <option value="NHA_DAU_TU">Nhà đầu tư</option>
+              <option value="LEADER">Nhóm trưởng</option>
+            </select>
+          </label>
+          <button className="button button--secondary">Tạo lời mời</button>
+        </form>
+        {params.invite && invitationStatusMessage[params.invite] ? (
+          <p role="status">{invitationStatusMessage[params.invite]}</p>
         ) : null}
         <p>
           <a className="button button--primary" href="/quan-tri/nhap-du-lieu">
