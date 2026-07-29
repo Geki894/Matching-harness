@@ -6,10 +6,12 @@ import {
   cancelFinalOnlineRecovery,
   resolveLateCancellation,
   resolveOnlineRecoveryWithManualMeet,
+  resolveRecipientContainment,
   reviewProfessionalProfile,
   reopenProfessionalProfile,
   revokeProfessionalProfile,
 } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
+import { removeOnlineMeetingAttendee } from "../../../src/modules/communications/infrastructure/s03_4/calendar-oauth";
 
 export async function resolveLateCancellationAction(formData: FormData) {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
@@ -54,6 +56,29 @@ export async function revokeProfessionalProfileAction(formData: FormData) {
     profileId: String(formData.get("profileId")),
     expectedVersion: Number(formData.get("version")),
     reason: String(formData.get("reason") ?? ""),
+  });
+  revalidatePath("/quan-tri");
+}
+
+export async function containRecipientAction(formData: FormData) {
+  const token = (await cookies()).get("mentor_booking_admin_session")?.value;
+  if (!token) return;
+  const eventId = String(formData.get("providerEventId") ?? "");
+  const email = String(formData.get("recipientEmail") ?? "");
+  let removed = false;
+  try {
+    removed = eventId
+      ? await removeOnlineMeetingAttendee(eventId, email)
+      : false;
+  } catch {
+    removed = false;
+  }
+  await resolveRecipientContainment({
+    adminToken: token,
+    incidentId: String(formData.get("incidentId")),
+    generation: Number(formData.get("generation")),
+    targetAbsent: removed,
+    providerProof: { eventId, recipientEmail: email, readBackAbsent: removed },
   });
   revalidatePath("/quan-tri");
 }

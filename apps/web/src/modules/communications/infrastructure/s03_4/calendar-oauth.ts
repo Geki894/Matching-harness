@@ -405,6 +405,43 @@ export async function deleteOnlineMeetingEvent(eventId: string) {
   }
 }
 
+export async function removeOnlineMeetingAttendee(
+  eventId: string,
+  email: string,
+) {
+  const access = await accessToken();
+  const url =
+    "https://www.googleapis.com/calendar/v3/calendars/primary/events/" +
+    encodeURIComponent(eventId);
+  const headers = {
+    Authorization: "Bearer " + access,
+    "Content-Type": "application/json",
+  };
+  const current = await fetch(url, { headers, cache: "no-store" });
+  if (!current.ok) throw new Error("CALENDAR_EVENT_READBACK_FAILED");
+  const event = (await current.json()) as CalendarEventProjection & {
+    attendees?: Array<{ email?: string }>;
+  };
+  const attendees = (event.attendees ?? []).filter(
+    (item) => item.email?.toLowerCase() !== email.toLowerCase(),
+  );
+  const patched = await fetch(url + "?sendUpdates=all", {
+    method: "PATCH",
+    headers,
+    body: JSON.stringify({ attendees }),
+    cache: "no-store",
+  });
+  if (!patched.ok) throw new Error("CALENDAR_ATTENDEE_REMOVE_FAILED");
+  const readback = await fetch(url, { headers, cache: "no-store" });
+  if (!readback.ok) throw new Error("CALENDAR_EVENT_READBACK_FAILED");
+  const verified = (await readback.json()) as CalendarEventProjection & {
+    attendees?: Array<{ email?: string }>;
+  };
+  return !(verified.attendees ?? []).some(
+    (item) => item.email?.toLowerCase() === email.toLowerCase(),
+  );
+}
+
 export async function readCentralCalendarStatus() {
   return rpc<{
     outcome: "PASS" | "FAIL" | "UNAVAILABLE";

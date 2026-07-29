@@ -5,10 +5,12 @@ import {
   readLateCancellationQueue,
   readResourceRecoveryQueue,
   readProfessionalReviewQueue,
+  readRecipientContainmentQueue,
 } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
 import { SessionControls } from "../../../src/ui/foundation/session-controls";
 import {
   cancelFinalRecoveryAction,
+  containRecipientAction,
   decideProfessionalProfileAction,
   provideManualMeetAction,
   reopenProfessionalProfileAction,
@@ -28,6 +30,8 @@ export default async function QuanTriPage() {
   const recoveryIncidents = (recovery.incidents ?? []) as Array<any>;
   const profileQueue = await readProfessionalReviewQueue(token);
   const profiles = (profileQueue.profiles ?? []) as Array<any>;
+  const containmentQueue = await readRecipientContainmentQueue(token);
+  const containmentIncidents = (containmentQueue.incidents ?? []) as Array<any>;
 
   return (
     <main className="admin-shell">
@@ -133,6 +137,40 @@ export default async function QuanTriPage() {
                     Mở lại để bổ sung
                   </button>
                 )}
+              </form>
+            </article>
+          ))
+        )}
+        <h2>Khoanh vùng người nhận</h2>
+        {!containmentIncidents.length ? (
+          <p>Không có recipient nào đang cần gỡ khỏi Calendar.</p>
+        ) : (
+          containmentIncidents.map((incident) => (
+            <article key={incident.id} className="matching-summary">
+              <p>
+                <strong>{incident.recipientEmail}</strong> đã bị thu hồi; chỉ
+                hoàn tất khi Calendar read-back xác nhận đã gỡ người này.
+              </p>
+              <form action={containRecipientAction}>
+                <input type="hidden" name="incidentId" value={incident.id} />
+                <input
+                  type="hidden"
+                  name="generation"
+                  value={incident.generation}
+                />
+                <input
+                  type="hidden"
+                  name="recipientEmail"
+                  value={incident.recipientEmail}
+                />
+                <input
+                  type="hidden"
+                  name="providerEventId"
+                  value={incident.providerEventId ?? ""}
+                />
+                <button className="button button--secondary">
+                  Gỡ khỏi Google Calendar và xác minh
+                </button>
               </form>
             </article>
           ))

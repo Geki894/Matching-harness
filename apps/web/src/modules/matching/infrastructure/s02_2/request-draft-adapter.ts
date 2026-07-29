@@ -561,3 +561,33 @@ export async function revokeProfessionalProfile(input: {
     p_reason: input.reason,
   });
 }
+
+export async function readRecipientContainmentQueue(adminToken: string) {
+  return rpc<{
+    outcome: string;
+    incidents?: Array<{
+      id: string;
+      generation: number;
+      recipientEmail: string;
+      providerEventId?: string;
+    }>;
+  }>("read_recipient_containment_queue_as_admin", {
+    p_admin_token_hash: hash(adminToken),
+  });
+}
+
+export async function resolveRecipientContainment(input: {
+  adminToken: string;
+  incidentId: string;
+  generation: number;
+  targetAbsent: boolean;
+  providerProof: Record<string, unknown>;
+}) {
+  return rpc<string>("resolve_recipient_containment", {
+    p_admin_token_hash: hash(input.adminToken),
+    p_incident_id: input.incidentId,
+    p_expected_generation: input.generation,
+    p_target_absent: input.targetAbsent,
+    p_provider_proof: input.providerProof,
+  });
+}
