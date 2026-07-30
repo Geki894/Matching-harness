@@ -10,6 +10,7 @@ import {
 import { SessionControls } from "../../../src/ui/foundation/session-controls";
 import { readPersonInvitationQueue } from "../../../src/modules/groups/infrastructure/s04_6/person-invitation-adapter";
 import { readLeaderRosterProposalQueue } from "../../../src/modules/groups/infrastructure/s04_3/leader-transfer-adapter";
+import { readOutboxOperations } from "../../../src/modules/communications/infrastructure/s03_1/outbox-operations-adapter";
 import {
   cancelFinalRecoveryAction,
   containRecipientAction,
@@ -21,6 +22,7 @@ import {
   issuePersonInvitationAction,
   resolveLateCancellationAction,
   reviewLeaderRosterProposalAction,
+  resolveDeadLetterAction,
 } from "./actions";
 
 const mailStatusMessage: Record<string, string> = {
@@ -80,6 +82,7 @@ export default async function QuanTriPage({
     mail?: string;
     invite?: string;
     professional?: string;
+    outbox?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -95,6 +98,7 @@ export default async function QuanTriPage({
     readRecipientContainmentQueue(token),
     readPersonInvitationQueue(token),
     readLeaderRosterProposalQueue(token),
+    readOutboxOperations(token),
   ]);
   const [
     lateQueue,
@@ -103,6 +107,7 @@ export default async function QuanTriPage({
     containmentQueue,
     invitationQueue,
     rosterProposalQueue,
+    outboxOperations,
   ] = queueResults.map((result) =>
     result.status === "fulfilled" ? result.value : {},
   ) as Array<Record<string, unknown>>;
@@ -115,6 +120,7 @@ export default async function QuanTriPage({
   const containmentIncidents = (containmentQueue.incidents ?? []) as Array<any>;
   const issuedInvitations = (invitationQueue.invitations ?? []) as Array<any>;
   const rosterProposals = (rosterProposalQueue.proposals ?? []) as Array<any>;
+  const deadLetters = (outboxOperations.deadLetters ?? []) as Array<any>;
 
   return (
     <main className="admin-shell">
@@ -188,6 +194,8 @@ export default async function QuanTriPage({
         professionalStatusMessage[params.professional] ? (
           <p role="status">{professionalStatusMessage[params.professional]}</p>
         ) : null}
+        {params.outbox === "resolved" ? <p role="status">Đã lưu quyết định xử lý lỗi delivery.</p> : null}
+        {params.outbox === "failed" ? <p className="form-error" role="status">Không thể xử lý lỗi delivery; hãy tải lại và thử lại.</p> : null}
         {issuedInvitations.length ? (
           <ul className="meeting-list" aria-label="Lời mời đã tạo">
             {issuedInvitations.slice(0, 5).map((invitation) => (
@@ -337,6 +345,26 @@ export default async function QuanTriPage({
                     Mở lại để bổ sung
                   </button>
                 )}
+              </form>
+            </article>
+          ))
+        )}
+        <h2>Delivery cần xử lý</h2>
+        {!deadLetters.length ? (
+          <p>Không có delivery lỗi cần xử lý thủ công.</p>
+        ) : (
+          deadLetters.map((item) => (
+            <article key={item.id} className="matching-summary">
+              <p><strong>{item.kind || "DELIVERY"}</strong> · {item.subject || "Không có tiêu đề"}</p>
+              <p>{item.reason}</p>
+              <form action={resolveDeadLetterAction} className="admin-login-form">
+                <input type="hidden" name="deadLetterId" value={item.id} />
+                <label>Ghi chú xử lý<input name="reason" required minLength={1} placeholder="Lý do hoặc hướng xử lý" /></label>
+                <div className="button-row">
+                  <button className="button button--primary" name="decision" value="REQUEUE">Thử gửi lại</button>
+                  <button className="button button--secondary" name="decision" value="ACKNOWLEDGE">Đã ghi nhận</button>
+                  <button className="link-button" name="decision" value="SUPERSEDE">Không gửi nữa</button>
+                </div>
               </form>
             </article>
           ))

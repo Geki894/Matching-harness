@@ -1,0 +1,14 @@
+begin;
+select plan(5);
+insert into public.accounts(id,auth_user_id,email) values('00000000-0000-0000-0000-000000009901','00000000-0000-0000-0000-000000009902','outbox-admin@example.test');
+insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-000000009901');
+insert into public.role_assignments(id,account_id,role,context_key) values('00000000-0000-0000-0000-000000009903','00000000-0000-0000-0000-000000009901','QUAN_TRI','admin');
+insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at) values('00000000-0000-0000-0000-000000009901','00000000-0000-0000-0000-000000009903','admin',repeat('a',64),1,clock_timestamp()+interval '1 hour',clock_timestamp()+interval '2 hours');
+insert into public.outbox_messages(id,topic,aggregate_type,aggregate_id,causation_id,idempotency_key,payload,status,delivery_kind,recipient_email,subject) values('00000000-0000-0000-0000-000000009904','delivery.fake','notification','00000000-0000-0000-0000-000000009905','00000000-0000-0000-0000-000000009906','dead-letter-demo-01','{}','DEAD','EMAIL','dead@example.test','Demo');
+insert into public.dead_letters(id,outbox_message_id,reason) values('00000000-0000-0000-0000-000000009907','00000000-0000-0000-0000-000000009904','provider unavailable');
+select is((public.read_outbox_operations(repeat('a',64))->>'outcome'),'OK','admin reads open dead letters');
+select is(public.resolve_dead_letter(repeat('a',64),'00000000-0000-0000-0000-000000009907','REQUEUE','Thử lại sau khi kiểm tra'),'RESOLVED','admin can requeue a dead letter');
+select is((select status from public.outbox_messages where id='00000000-0000-0000-0000-000000009904'),'PENDING','requeue restores only the original durable message');
+select is((select resolution from public.dead_letters where id='00000000-0000-0000-0000-000000009907'),'REQUEUED','resolution is durable and auditable');
+select is(public.resolve_dead_letter(repeat('a',64),'00000000-0000-0000-0000-000000009907','ACKNOWLEDGE','again'),'STALE','resolved item cannot be resolved twice');
+select * from finish(); rollback;

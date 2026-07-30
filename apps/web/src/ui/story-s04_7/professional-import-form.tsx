@@ -82,6 +82,7 @@ export function ProfessionalImportForm() {
       {validRows.length ? (
         <form action={commitAction} className="admin-login-form">
           <input type="hidden" name="rows" value={JSON.stringify(validRows)} />
+          <input type="hidden" name="previewId" value={preview.previewId ?? ""} />
           <p>
             {validRows.length} dòng hợp lệ sẽ tạo preapproval 30 ngày và gửi lời
             mời claim 7 ngày.

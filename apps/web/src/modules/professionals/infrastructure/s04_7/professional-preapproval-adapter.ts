@@ -53,3 +53,42 @@ export async function createProfessionalPreapproval(input: {
     },
   );
 }
+
+export async function persistProfessionalImportPreview(input: {
+  adminToken: string;
+  sourceName: string;
+  sourceKind: "CSV" | "XLSX";
+  preview: { sourceHash: string; rows: ProfessionalImportRow[]; issues: unknown[] };
+}) {
+  return rpc<{ outcome: string; previewId?: string }>(
+    "create_professional_import_preview",
+    {
+      p_admin_token_hash: hash(input.adminToken),
+      p_source_name: input.sourceName,
+      p_source_kind: input.sourceKind,
+      p_source_hash: input.preview.sourceHash,
+      p_parser_version: "professional-import-v1",
+      p_schema_version: "professional-template-v1",
+      p_base_hash: hash("professional-base-v1"),
+      p_graph_hash: hash(JSON.stringify(input.preview.rows.map((row) => row.componentKey))),
+      p_preview: input.preview,
+    },
+  );
+}
+
+export async function applyProfessionalImportComponent(input: {
+  adminToken: string;
+  previewId: string;
+  componentKey: string;
+  invitationToken: string;
+}) {
+  return rpc<{ outcome: string; invitationId?: string }>(
+    "apply_professional_import_component",
+    {
+      p_admin_token_hash: hash(input.adminToken),
+      p_preview_id: input.previewId,
+      p_component_key: input.componentKey,
+      p_invitation_token_hash: hash(input.invitationToken),
+    },
+  );
+}

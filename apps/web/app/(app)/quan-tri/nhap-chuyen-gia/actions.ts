@@ -6,7 +6,10 @@ import {
   createProfessionalImportPreview,
   type ProfessionalImportRow,
 } from "../../../../src/modules/professionals/application/s04_7/professional-import-parser";
-import { createProfessionalPreapproval } from "../../../../src/modules/professionals/infrastructure/s04_7/professional-preapproval-adapter";
+import {
+  applyProfessionalImportComponent,
+  persistProfessionalImportPreview,
+} from "../../../../src/modules/professionals/infrastructure/s04_7/professional-preapproval-adapter";
 import { sendBrevoDemoEmail } from "../../../../src/modules/communications/infrastructure/s03_2/brevo-mail";
 import { recordPersonInvitationDelivery } from "../../../../src/modules/groups/infrastructure/s04_6/person-invitation-adapter";
 
@@ -14,6 +17,7 @@ export type ProfessionalImportState = {
   status: "idle" | "error" | "preview" | "done";
   message: string;
   rows?: ProfessionalImportRow[];
+  previewId?: string;
   issues?: Array<{
     row: number;
     email: string;
@@ -39,6 +43,15 @@ export async function previewProfessionalImport(
       fileName: file.name,
       bytes: Buffer.from(await file.arrayBuffer()),
     });
+    const persisted = await persistProfessionalImportPreview({
+      adminToken: token,
+      sourceName: file.name,
+      sourceKind: file.name.toLowerCase().endsWith(".xlsx") ? "XLSX" : "CSV",
+      preview,
+    });
+    if (persisted.outcome !== "PREVIEW_CREATED" || !persisted.previewId) {
+      return { status: "error", message: "Không thể khóa preview import. Hãy thử lại." };
+    }
     return {
       status: "preview",
       message: preview.issues.length
@@ -46,6 +59,7 @@ export async function previewProfessionalImport(
         : "Preview hợp lệ. Xác nhận để tạo lời mời preapproval 30 ngày.",
       rows: preview.rows,
       issues: preview.issues,
+      previewId: persisted.previewId,
     };
   } catch (error) {
     return {
@@ -66,6 +80,7 @@ export async function commitProfessionalPreapprovals(
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
   if (!token) return { status: "error", message: "Phiên Admin đã hết hạn." };
   let rows: ProfessionalImportRow[];
+  const previewId = String(formData.get("previewId") ?? "");
   try {
     rows = JSON.parse(String(formData.get("rows") ?? "[]"));
   } catch {
@@ -74,7 +89,7 @@ export async function commitProfessionalPreapprovals(
       message: "Preview không còn hợp lệ. Hãy tải lại file.",
     };
   }
-  if (!Array.isArray(rows) || !rows.length) {
+  if (!previewId || !Array.isArray(rows) || !rows.length) {
     return { status: "error", message: "Không có dòng hợp lệ để xác nhận." };
   }
   const result: Array<{ email: string; role: string; outcome: string }> = [];
@@ -97,9 +112,10 @@ export async function commitProfessionalPreapprovals(
     }
     const invitationToken = randomBytes(32).toString("base64url");
     try {
-      const created = await createProfessionalPreapproval({
+      const created = await applyProfessionalImportComponent({
         adminToken: token,
-        row,
+        previewId,
+        componentKey: row.componentKey,
         invitationToken,
       });
       if (created.outcome !== "PENDING_DELIVERY" || !created.invitationId) {

@@ -15,11 +15,12 @@ export const PROFESSIONAL_IMPORT_COLUMNS = [
 export type ProfessionalImportRow = Record<
   (typeof PROFESSIONAL_IMPORT_COLUMNS)[number],
   string
-> & { row: number };
+> & { row: number; componentKey: string };
 
 export type ProfessionalImportIssue = {
   row: number;
   email: string;
+  componentKey: string;
   field: string;
   message: string;
 };
@@ -55,13 +56,14 @@ export function createProfessionalImportPreview(input: {
   const uniqueRoles = new Set<string>();
   table.slice(1).forEach((record, index) => {
     const rowNumber = index + 2;
-    const row = { row: rowNumber } as ProfessionalImportRow;
+    const row = { row: rowNumber, componentKey: "" } as ProfessionalImportRow;
     PROFESSIONAL_IMPORT_COLUMNS.forEach((column, columnIndex) => {
       const value = normalize(record[columnIndex] ?? "");
       if (value.length > 10_000 || /^[=+@]/.test(value)) {
         issues.push({
           row: rowNumber,
           email: normalize(record[0] ?? "").toLowerCase(),
+          componentKey: `${normalize(record[0] ?? "").toLowerCase()}:${normalize(record[1] ?? "").toUpperCase()}`,
           field: column,
           message: "Ô có nội dung không an toàn hoặc vượt giới hạn.",
         });
@@ -70,10 +72,12 @@ export function createProfessionalImportPreview(input: {
     });
     row.email = row.email.toLowerCase();
     row.role = row.role.toUpperCase();
+    row.componentKey = `${row.email}:${row.role}`;
     if (!emailPattern.test(row.email))
       issues.push({
         row: rowNumber,
         email: row.email,
+        componentKey: row.componentKey,
         field: "email",
         message: "Email không hợp lệ.",
       });
@@ -81,6 +85,7 @@ export function createProfessionalImportPreview(input: {
       issues.push({
         row: rowNumber,
         email: row.email,
+        componentKey: row.componentKey,
         field: "role",
         message: "Role chỉ là MENTOR hoặc NHA_DAU_TU.",
       });
@@ -88,6 +93,7 @@ export function createProfessionalImportPreview(input: {
       issues.push({
         row: rowNumber,
         email: row.email,
+        componentKey: row.componentKey,
         field: "display_name",
         message: "Thiếu họ tên.",
       });
@@ -95,6 +101,7 @@ export function createProfessionalImportPreview(input: {
       issues.push({
         row: rowNumber,
         email: row.email,
+        componentKey: row.componentKey,
         field: "bio",
         message: "Giới thiệu cần ít nhất 20 ký tự.",
       });
@@ -102,6 +109,7 @@ export function createProfessionalImportPreview(input: {
       issues.push({
         row: rowNumber,
         email: row.email,
+        componentKey: row.componentKey,
         field: "interests",
         message: "Thiếu lĩnh vực/chủ đề quan tâm.",
       });
@@ -109,6 +117,7 @@ export function createProfessionalImportPreview(input: {
       issues.push({
         row: rowNumber,
         email: row.email,
+        componentKey: row.componentKey,
         field: "evidence_url",
         message: "Minh chứng phải là URL http/https.",
       });
@@ -117,6 +126,7 @@ export function createProfessionalImportPreview(input: {
       issues.push({
         row: rowNumber,
         email: row.email,
+        componentKey: row.componentKey,
         field: "role",
         message: "Trùng email và role trong cùng file.",
       });

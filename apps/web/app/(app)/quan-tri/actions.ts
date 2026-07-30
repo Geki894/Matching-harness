@@ -21,6 +21,25 @@ import {
 import { runBrevoDemoSmoke, sendBrevoDemoEmail } from "../../../src/modules/communications/infrastructure/s03_2/brevo-mail";
 import { issuePersonInvitation, recordPersonInvitationDelivery } from "../../../src/modules/groups/infrastructure/s04_6/person-invitation-adapter";
 import { reviewLeaderRosterProposal } from "../../../src/modules/groups/infrastructure/s04_3/leader-transfer-adapter";
+import { resolveDeadLetter } from "../../../src/modules/communications/infrastructure/s03_1/outbox-operations-adapter";
+
+export async function resolveDeadLetterAction(formData: FormData) {
+  const token = (await cookies()).get("mentor_booking_admin_session")?.value;
+  if (!token) redirect("/quan-tri/dang-nhap");
+  const deadLetterId = String(formData.get("deadLetterId") ?? "");
+  const decision = String(formData.get("decision") ?? "");
+  const reason = String(formData.get("reason") ?? "").trim();
+  if (!deadLetterId || !["ACKNOWLEDGE", "REQUEUE", "SUPERSEDE"].includes(decision) || !reason) {
+    redirect("/quan-tri?outbox=failed");
+  }
+  try {
+    const outcome = await resolveDeadLetter({ adminToken: token, deadLetterId, decision: decision as "ACKNOWLEDGE" | "REQUEUE" | "SUPERSEDE", reason });
+    revalidatePath("/quan-tri");
+    redirect(`/quan-tri?outbox=${outcome === "RESOLVED" ? "resolved" : "failed"}`);
+  } catch {
+    redirect("/quan-tri?outbox=failed");
+  }
+}
 
 export async function runBrevoDemoSmokeAction() {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
