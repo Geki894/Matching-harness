@@ -107,7 +107,15 @@ export async function decideProfessionalProfileAction(formData: FormData) {
     reason: String(formData.get("reason") ?? ""),
   });
   revalidatePath("/quan-tri");
-  redirect(`/quan-tri?professional=${outcome === "ACTIVE" || outcome === "REJECTED" ? outcome.toLowerCase() : "failed"}`);
+  const notice =
+    outcome === "ACTIVE" || outcome === "REJECTED"
+      ? outcome.toLowerCase()
+      : outcome === "SELF_REVIEW_FORBIDDEN"
+        ? "self-review"
+        : outcome === "ADMIN_STEP_UP_REQUIRED"
+          ? "step-up"
+          : "failed";
+  redirect(`/quan-tri?professional=${notice}`);
 }
 export async function reopenProfessionalProfileAction(formData: FormData) {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;

@@ -61,6 +61,8 @@ const professionalStatusMessage: Record<string, string> = {
   rejected: "Đã từ chối hồ sơ và lưu ghi chú quyết định.",
   reopened: "Đã mở lại hồ sơ để người đăng ký bổ sung; hồ sơ chưa được kích hoạt.",
   revoked: "Đã thu hồi hồ sơ. Các lượt ghép mới bị chặn, lịch sử cuộc gặp vẫn được giữ.",
+  "self-review": "Bạn không thể tự duyệt hoặc tự từ chối hồ sơ thuộc chính tài khoản Admin này. Hãy dùng một Admin khác để duyệt.",
+  "step-up": "Để duyệt hồ sơ, hãy đăng xuất rồi đăng nhập Admin lại và thực hiện thao tác trong vòng 15 phút.",
   failed: "Không thể áp dụng quyết định. Phiên Admin có thể đã quá 15 phút hoặc hồ sơ đã đổi trạng thái; hãy tải lại và thử lại.",
 };
 
