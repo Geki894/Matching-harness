@@ -208,6 +208,11 @@ export default async function QuanTriPage({
           </a>
         </p>
         <h2>Duyệt mentor và nhà đầu tư</h2>
+        {params.professional && professionalStatusMessage[params.professional] ? (
+          <p className="form-notice" role="status">
+            {professionalStatusMessage[params.professional]}
+          </p>
+        ) : null}
         {!profiles.length ? (
           <p>Không có hồ sơ chuyên gia cần xử lý.</p>
         ) : (
