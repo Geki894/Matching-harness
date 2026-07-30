@@ -51,7 +51,9 @@ test("S01.1-AC2: runtime failure và trạng thái lỗi có fallback rõ ràng"
   await expect(page.locator("aside[role='alert']")).toContainText(
     "Không thể tải dữ liệu",
   );
-  await expect(page.getByRole("button")).toBeDisabled();
+  await expect(
+    page.getByRole("button", { name: "Mô phỏng tạm dừng do lỗi hiển thị" }),
+  ).toBeDisabled();
 });
 
 test("S01.1-AC2: five Vietnamese state fixtures expose an announced notice", async ({
