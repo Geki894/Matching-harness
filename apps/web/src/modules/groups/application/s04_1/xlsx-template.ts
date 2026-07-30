@@ -35,28 +35,8 @@ function cell(ref: string, value: string) {
   return `<c r="${ref}" t="inlineStr"><is><t>${value}</t></is></c>`;
 }
 
-export function rosterXlsxTemplate(mode: RosterMode = "SNAPSHOT") {
-  const prefix = mode === "DELTA" ? ["operation"] : [];
-  const op = mode === "DELTA" ? ["ADD"] : [];
-  const rows = [
-    [...prefix, ...ROSTER_COLUMNS],
-    [
-      ...op,
-      "MB-2026-01",
-      "SE184234",
-      "Nguyen Minh Tam",
-      "LEADER",
-      "tam@example.edu.vn",
-    ],
-    [
-      ...op,
-      "MB-2026-01",
-      "SE184235",
-      "Tran Minh Anh",
-      "MEMBER",
-      "anh@example.edu.vn",
-    ],
-  ];
+export function tabularXlsxTemplate(sheetName: string, rows: string[][]) {
+  const escapedSheetName = sheetName.replace(/[<>&"']/g, "");
   const sheet = rows
     .map(
       (row, rowIndex) =>
@@ -74,7 +54,7 @@ export function rosterXlsxTemplate(mode: RosterMode = "SNAPSHOT") {
     ),
     entry(
       "xl/workbook.xml",
-      `<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Roster" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      `<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${escapedSheetName}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
     ),
     entry(
       "xl/_rels/workbook.xml.rels",
@@ -110,4 +90,28 @@ export function rosterXlsxTemplate(mode: RosterMode = "SNAPSHOT") {
   end.writeUInt32LE(centralData.length, 12);
   end.writeUInt32LE(offset, 16);
   return Buffer.concat([...files.map((file) => file.local), centralData, end]);
+}
+
+export function rosterXlsxTemplate(mode: RosterMode = "SNAPSHOT") {
+  const prefix = mode === "DELTA" ? ["operation"] : [];
+  const op = mode === "DELTA" ? ["ADD"] : [];
+  return tabularXlsxTemplate("Roster", [
+    [...prefix, ...ROSTER_COLUMNS],
+    [
+      ...op,
+      "MB-2026-01",
+      "SE184234",
+      "Nguyen Minh Tam",
+      "LEADER",
+      "tam@example.edu.vn",
+    ],
+    [
+      ...op,
+      "MB-2026-01",
+      "SE184235",
+      "Tran Minh Anh",
+      "MEMBER",
+      "anh@example.edu.vn",
+    ],
+  ]);
 }

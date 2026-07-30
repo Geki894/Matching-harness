@@ -36,7 +36,8 @@ const mailStatusMessage: Record<string, string> = {
 };
 
 const invitationStatusMessage: Record<string, string> = {
-  delivered: "Brevo đã tiếp nhận email lời mời. Việc nhận email không tự cấp quyền; người nhận vẫn cần hoàn tất luồng phù hợp.",
+  delivered:
+    "Brevo đã tiếp nhận email lời mời. Việc nhận email không tự cấp quyền; người nhận vẫn cần hoàn tất luồng phù hợp.",
   queued:
     "Đã tạo lời mời nội bộ và ghi vào outbox demo. Email lời mời chưa được gửi thật; email xác thực cũng không tự cấp quyền.",
   invalid: "Email hoặc loại lời mời chưa hợp lệ.",
@@ -57,19 +58,29 @@ const invitationDeliveryLabel: Record<string, string> = {
 };
 
 const professionalStatusMessage: Record<string, string> = {
-  active: "Đã duyệt hồ sơ. Quyền nhận lời mời chỉ có hiệu lực sau khi giao dịch này hoàn tất.",
+  active:
+    "Đã duyệt hồ sơ. Quyền nhận lời mời chỉ có hiệu lực sau khi giao dịch này hoàn tất.",
   rejected: "Đã từ chối hồ sơ và lưu ghi chú quyết định.",
-  reopened: "Đã mở lại hồ sơ để người đăng ký bổ sung; hồ sơ chưa được kích hoạt.",
-  revoked: "Đã thu hồi hồ sơ. Các lượt ghép mới bị chặn, lịch sử cuộc gặp vẫn được giữ.",
-  "self-review": "Bạn không thể tự duyệt hoặc tự từ chối hồ sơ thuộc chính tài khoản Admin này. Hãy dùng một Admin khác để duyệt.",
-  "step-up": "Để duyệt hồ sơ, hãy đăng xuất rồi đăng nhập Admin lại và thực hiện thao tác trong vòng 15 phút.",
-  failed: "Không thể áp dụng quyết định. Phiên Admin có thể đã quá 15 phút hoặc hồ sơ đã đổi trạng thái; hãy tải lại và thử lại.",
+  reopened:
+    "Đã mở lại hồ sơ để người đăng ký bổ sung; hồ sơ chưa được kích hoạt.",
+  revoked:
+    "Đã thu hồi hồ sơ. Các lượt ghép mới bị chặn, lịch sử cuộc gặp vẫn được giữ.",
+  "self-review":
+    "Bạn không thể tự duyệt hoặc tự từ chối hồ sơ thuộc chính tài khoản Admin này. Hãy dùng một Admin khác để duyệt.",
+  "step-up":
+    "Để duyệt hồ sơ, hãy đăng xuất rồi đăng nhập Admin lại và thực hiện thao tác trong vòng 15 phút.",
+  failed:
+    "Không thể áp dụng quyết định. Phiên Admin có thể đã quá 15 phút hoặc hồ sơ đã đổi trạng thái; hãy tải lại và thử lại.",
 };
 
 export default async function QuanTriPage({
   searchParams,
 }: {
-  searchParams: Promise<{ mail?: string; invite?: string; professional?: string }>;
+  searchParams: Promise<{
+    mail?: string;
+    invite?: string;
+    professional?: string;
+  }>;
 }) {
   const params = await searchParams;
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
@@ -85,10 +96,16 @@ export default async function QuanTriPage({
     readPersonInvitationQueue(token),
     readLeaderRosterProposalQueue(token),
   ]);
-  const [lateQueue, recoveryQueue, profileQueue, containmentQueue, invitationQueue, rosterProposalQueue] =
-    queueResults.map((result) =>
-      result.status === "fulfilled" ? result.value : {},
-    ) as Array<Record<string, unknown>>;
+  const [
+    lateQueue,
+    recoveryQueue,
+    profileQueue,
+    containmentQueue,
+    invitationQueue,
+    rosterProposalQueue,
+  ] = queueResults.map((result) =>
+    result.status === "fulfilled" ? result.value : {},
+  ) as Array<Record<string, unknown>>;
   const hasUnavailableQueue = queueResults.some(
     (result) => result.status === "rejected",
   );
@@ -141,13 +158,18 @@ export default async function QuanTriPage({
         ) : null}
         <h2>Mời người tham gia</h2>
         <p>
-          Lời mời chỉ xác nhận email; không tự cấp quyền Nhóm, Mentor hoặc Nhà đầu
-          tư. Quyền chỉ xuất hiện sau roster hoặc quy trình duyệt phù hợp.
+          Lời mời chỉ xác nhận email; không tự cấp quyền Nhóm, Mentor hoặc Nhà
+          đầu tư. Quyền chỉ xuất hiện sau roster hoặc quy trình duyệt phù hợp.
         </p>
         <form action={issuePersonInvitationAction} className="admin-login-form">
           <label>
             Email người nhận
-            <input name="email" type="email" required placeholder="tennguoinhan@example.com" />
+            <input
+              name="email"
+              type="email"
+              required
+              placeholder="tennguoinhan@example.com"
+            />
           </label>
           <label>
             Mục đích lời mời
@@ -162,14 +184,18 @@ export default async function QuanTriPage({
         {params.invite && invitationStatusMessage[params.invite] ? (
           <p role="status">{invitationStatusMessage[params.invite]}</p>
         ) : null}
-        {params.professional && professionalStatusMessage[params.professional] ? (
+        {params.professional &&
+        professionalStatusMessage[params.professional] ? (
           <p role="status">{professionalStatusMessage[params.professional]}</p>
         ) : null}
         {issuedInvitations.length ? (
           <ul className="meeting-list" aria-label="Lời mời đã tạo">
             {issuedInvitations.slice(0, 5).map((invitation) => (
               <li key={invitation.id}>
-                <strong>{invitation.email}</strong> · {invitation.targetKind} · {invitationStatusLabel[invitation.status] ?? "Không xác định"} · {invitationDeliveryLabel[invitation.deliveryStatus] ?? "Không rõ delivery"}
+                <strong>{invitation.email}</strong> · {invitation.targetKind} ·{" "}
+                {invitationStatusLabel[invitation.status] ?? "Không xác định"} ·{" "}
+                {invitationDeliveryLabel[invitation.deliveryStatus] ??
+                  "Không rõ delivery"}
               </li>
             ))}
           </ul>
@@ -179,19 +205,48 @@ export default async function QuanTriPage({
             Import roster nhóm
           </a>
         </p>
+        <p>
+          <a
+            className="button button--secondary"
+            href="/quan-tri/nhap-chuyen-gia"
+          >
+            Import Mentor và Nhà đầu tư
+          </a>
+        </p>
         <h2>Đề xuất roster từ Leader</h2>
         {!rosterProposals.length ? (
           <p>Không có đề xuất roster nào đang chờ duyệt.</p>
         ) : (
           rosterProposals.map((proposal) => (
             <article key={proposal.id} className="matching-summary">
-              <p><strong>{proposal.groupCode}</strong> · {proposal.mode} · {proposal.rows} dòng</p>
-              <form action={reviewLeaderRosterProposalAction} className="admin-login-form">
+              <p>
+                <strong>{proposal.groupCode}</strong> · {proposal.mode} ·{" "}
+                {proposal.rows} dòng
+              </p>
+              <form
+                action={reviewLeaderRosterProposalAction}
+                className="admin-login-form"
+              >
                 <input type="hidden" name="proposalId" value={proposal.id} />
-                <label>Ghi chú quyết định<input name="reason" minLength={1} required /></label>
+                <label>
+                  Ghi chú quyết định
+                  <input name="reason" minLength={1} required />
+                </label>
                 <div className="button-row">
-                  <button className="button button--primary" name="decision" value="APPROVE">Duyệt roster</button>
-                  <button className="button button--secondary" name="decision" value="REJECT">Từ chối</button>
+                  <button
+                    className="button button--primary"
+                    name="decision"
+                    value="APPROVE"
+                  >
+                    Duyệt roster
+                  </button>
+                  <button
+                    className="button button--secondary"
+                    name="decision"
+                    value="REJECT"
+                  >
+                    Từ chối
+                  </button>
                 </div>
               </form>
             </article>
@@ -208,7 +263,8 @@ export default async function QuanTriPage({
           </a>
         </p>
         <h2>Duyệt mentor và nhà đầu tư</h2>
-        {params.professional && professionalStatusMessage[params.professional] ? (
+        {params.professional &&
+        professionalStatusMessage[params.professional] ? (
           <p className="form-notice" role="status">
             {professionalStatusMessage[params.professional]}
           </p>

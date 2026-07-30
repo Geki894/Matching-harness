@@ -30,6 +30,7 @@ export type OtpActionState = {
     version: number;
   };
   profileSubmitted?: boolean;
+  profileActive?: boolean;
   destination?: string;
 };
 
@@ -89,7 +90,10 @@ export async function requestOtp(
     return { status: "error", message: "Hãy nhập một địa chỉ email hợp lệ." };
   try {
     const result = await issueReservedOtp(email);
-    if (result.outcome === "ISSUED" && process.env.BREVO_LIVE_EGRESS_ENABLED === "true") {
+    if (
+      result.outcome === "ISSUED" &&
+      process.env.BREVO_LIVE_EGRESS_ENABLED === "true"
+    ) {
       const delivery = await sendBrevoDemoEmail({
         recipient: email,
         subject: "Mentor Booking · Mã xác minh đăng nhập",
@@ -97,7 +101,11 @@ export async function requestOtp(
         htmlContent: `<p>Mã xác minh Mentor Booking của bạn là <strong>${result.code}</strong>.</p><p>Mã có hiệu lực trong 10 phút. Không cung cấp mã này cho bất kỳ ai.</p>`,
       });
       if (delivery.outcome !== "ACCEPTED") {
-        return { status: "error", message: "Không thể gửi mã OTP thật đến email này trong môi trường demo. Hãy dùng email nằm trong allowlist." };
+        return {
+          status: "error",
+          message:
+            "Không thể gửi mã OTP thật đến email này trong môi trường demo. Hãy dùng email nằm trong allowlist.",
+        };
       }
     }
     return result.outcome === "ISSUED"
@@ -133,7 +141,8 @@ export async function verifyOtp(
     .trim()
     .toLowerCase();
   const code = String(formData.get("otp") ?? "");
-  const professionalFlow = String(formData.get("flow") ?? "") === "professional";
+  const professionalFlow =
+    String(formData.get("flow") ?? "") === "professional";
   try {
     const verified = await verifyReservedOtp(email, code);
     if (verified.outcome !== "VERIFIED" || !verified.proofId)
@@ -211,7 +220,9 @@ async function readOtpProofCookie() {
 }
 
 async function readProfessionalOnboardingCookie() {
-  return String((await cookies()).get(PROFESSIONAL_ONBOARDING_COOKIE)?.value ?? "");
+  return String(
+    (await cookies()).get(PROFESSIONAL_ONBOARDING_COOKIE)?.value ?? "",
+  );
 }
 
 export async function createProfessionalDraft(
@@ -221,7 +232,9 @@ export async function createProfessionalDraft(
   const onboardingToken = await readProfessionalOnboardingCookie();
   const [proofId, proof] = await readOtpProofCookie();
   const profileType = String(formData.get("profileType") ?? "");
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
   if (
     (!onboardingToken && (!proofId || !proof)) ||
     !["MENTOR", "NHA_DAU_TU"].includes(profileType)
@@ -245,7 +258,12 @@ export async function createProfessionalDraft(
     const draft = onboardingToken
       ? await readProfessionalDraftFromOnboardingSession(onboardingToken)
       : await readProfessionalDraftFromProof({ proofId, proof });
-    if (draft.outcome === "DRAFT" && draft.profileId && draft.profileType && typeof draft.version === "number") {
+    if (
+      draft.outcome === "DRAFT" &&
+      draft.profileId &&
+      draft.profileType &&
+      typeof draft.version === "number"
+    ) {
       return {
         status: "verified",
         message: "Đã tạo bản nháp. Hoàn thiện hồ sơ và gửi Admin xét duyệt.",
@@ -292,12 +310,15 @@ export async function submitProfessionalProfile(
       })
     : await submitProfessionalProfileFromProof({ proofId, proof, ...payload });
   if (!onboardingToken) await clearOtpProof();
-  return result === "REQUESTED"
+  return result === "REQUESTED" || result === "ACTIVE"
     ? {
         status: "verified",
         profileSubmitted: true,
+        profileActive: result === "ACTIVE",
         message:
-          "Hồ sơ đã được gửi. Admin sẽ xem xét trước khi cấp quyền nhận lời mời.",
+          result === "ACTIVE"
+            ? "Hồ sơ preapproval đã hoàn tất. Vai trò đã được kích hoạt và bạn có thể nhận lời mời."
+            : "Hồ sơ đã được gửi. Admin sẽ xem xét trước khi cấp quyền nhận lời mời.",
       }
     : {
         status: "error",

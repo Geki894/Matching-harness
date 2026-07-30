@@ -69,8 +69,14 @@ export function OtpForm({
   if (profileState.profileSubmitted) {
     return (
       <section className="otp-card" aria-labelledby="profile-submitted-title">
-        <p className="section-kicker">HỒ SƠ ĐÃ GỬI</p>
-        <h1 id="profile-submitted-title">Admin sẽ xem xét hồ sơ của bạn</h1>
+        <p className="section-kicker">
+          {profileState.profileActive ? "HỒ SƠ ĐÃ KÍCH HOẠT" : "HỒ SƠ ĐÃ GỬI"}
+        </p>
+        <h1 id="profile-submitted-title">
+          {profileState.profileActive
+            ? "Bạn đã sẵn sàng nhận lời mời"
+            : "Admin sẽ xem xét hồ sơ của bạn"}
+        </h1>
         <p>{profileState.message}</p>
         <div className="button-row">
           <a className="button button--primary" href="/">
@@ -89,40 +95,47 @@ export function OtpForm({
   return (
     <section className="otp-card" aria-labelledby="otp-title">
       <p className="section-kicker">
-        {canContinueProfessionalFlow ? "HỒ SƠ CHUYÊN MÔN" : "XÁC MINH DANH TÍNH"}
+        {canContinueProfessionalFlow
+          ? "HỒ SƠ CHUYÊN MÔN"
+          : "XÁC MINH DANH TÍNH"}
       </p>
       <h1 id="otp-title">
-        {canContinueProfessionalFlow ? "Hoàn thiện hồ sơ chuyên môn" : "Đăng nhập bằng mã OTP"}
+        {canContinueProfessionalFlow
+          ? "Hoàn thiện hồ sơ chuyên môn"
+          : "Đăng nhập bằng mã OTP"}
       </h1>
       <p>
         {canContinueProfessionalFlow
           ? "Bạn đã xác minh email. Chọn loại hồ sơ để tiếp tục, không cần nhập OTP lần nữa."
           : "Mentor Booking chỉ dùng email để xác minh."}
       </p>
-      {!canContinueProfessionalFlow && !professionalDraft ? <form action={requestAction} noValidate>
-        <label htmlFor="email">Email đã đăng ký</label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          placeholder="tenban@fpt.edu.vn"
-        />
-        <button
-          className="button button--primary"
-          type="submit"
-          disabled={requesting}
-        >
-          {requesting ? "Đang gửi mã…" : "Gửi mã OTP"}
-        </button>
-      </form>
-      : null}
+      {!canContinueProfessionalFlow && !professionalDraft ? (
+        <form action={requestAction} noValidate>
+          <label htmlFor="email">Email đã đăng ký</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="tenban@fpt.edu.vn"
+          />
+          <button
+            className="button button--primary"
+            type="submit"
+            disabled={requesting}
+          >
+            {requesting ? "Đang gửi mã…" : "Gửi mã OTP"}
+          </button>
+        </form>
+      ) : null}
       {sent && (
         <form action={verifyAction} className="otp-verify">
           <input name="email" type="hidden" value={email} />
-          {professionalFlow ? <input name="flow" type="hidden" value="professional" /> : null}
+          {professionalFlow ? (
+            <input name="flow" type="hidden" value="professional" />
+          ) : null}
           <label htmlFor="otp">Mã xác thực gồm 6 chữ số</label>
           <input id="otp" name="otp" inputMode="numeric" maxLength={6} />
           <button

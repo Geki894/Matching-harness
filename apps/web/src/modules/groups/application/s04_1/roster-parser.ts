@@ -51,7 +51,7 @@ function xmlDecode(value: string) {
     .replace(/&amp;/g, "&");
 }
 
-function parseCsv(source: string) {
+export function parseCsvTable(source: string) {
   const records: string[][] = [[]];
   let value = "";
   let quoted = false;
@@ -141,7 +141,7 @@ function readZip(input: Buffer): Map<string, Buffer> {
   return new Map(entries.map((entry) => [entry.name, entry.content]));
 }
 
-function parseXlsx(input: Buffer): string[][] {
+export function parseXlsxTable(input: Buffer): string[][] {
   const zip = readZip(input);
   const workbook = zip.get("xl/workbook.xml")?.toString("utf8");
   if (!workbook) fail("XLSX thiếu workbook.");
@@ -199,19 +199,21 @@ function parseXlsx(input: Buffer): string[][] {
   return rows;
 }
 
-export function createRosterPreview(input: {
+export function readSafeTabularFile(input: {
   fileName: string;
   bytes: Buffer;
-  mode: RosterMode;
-}): RosterPreview {
+  csvLimitMb?: number;
+  xlsxLimitMb?: number;
+}) {
   const isCsv = /\.csv$/i.test(input.fileName);
   const isXlsx = /\.xlsx$/i.test(input.fileName);
   if (!isCsv && !isXlsx) fail("Chỉ nhận CSV hoặc XLSX.");
-  if (input.bytes.length > (isCsv ? 2 : 5) * 1024 * 1024)
+  const limitMb = isCsv ? (input.csvLimitMb ?? 2) : (input.xlsxLimitMb ?? 5);
+  if (input.bytes.length > limitMb * 1024 * 1024)
     fail("Tệp vượt giới hạn dung lượng.");
   const table = isCsv
-    ? parseCsv(input.bytes.toString("utf8"))
-    : parseXlsx(input.bytes);
+    ? parseCsvTable(input.bytes.toString("utf8"))
+    : parseXlsxTable(input.bytes);
   if (
     table.length < 2 ||
     table.length - 1 > maxRows ||
@@ -219,6 +221,15 @@ export function createRosterPreview(input: {
     table.length * table[0].length > maxCells
   )
     fail("Tệp vượt giới hạn hàng, cột hoặc ô.");
+  return table;
+}
+
+export function createRosterPreview(input: {
+  fileName: string;
+  bytes: Buffer;
+  mode: RosterMode;
+}): RosterPreview {
+  const table = readSafeTabularFile(input);
   const headers = table[0].map((cell) => text(cell).toLowerCase());
   const expectedHeaders =
     input.mode === "DELTA"
