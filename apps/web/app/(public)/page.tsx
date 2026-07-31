@@ -65,7 +65,7 @@ export default async function LandingPage({ searchParams }: LandingPageProps) {
           href="#dau-trang"
           aria-label="Mentor Booking, về đầu trang"
         >
-          <span className="wordmark__dot" aria-hidden="true" />
+          <img src="/logo.png" alt="Logo Mentor Booking" style={{ width: "32px", height: "32px", borderRadius: "8px", objectFit: "cover" }} />
           Mentor Booking
         </a>
         <nav aria-label="Điều hướng trang chủ">
