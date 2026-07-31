@@ -4,6 +4,20 @@ import {
   isLandingStateKey,
   roleOptions,
 } from "../../src/ui/foundation/landing-model";
+import {
+  FileText,
+  Send,
+  CalendarCheck,
+  Award,
+  Users,
+  Briefcase,
+  GraduationCap,
+  ArrowRight,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+
+const workflowIcons = [FileText, Send, CalendarCheck, Award];
 
 const workflowSteps = [
   [
@@ -99,13 +113,19 @@ export default async function LandingPage({ searchParams }: LandingPageProps) {
             </h2>
           </div>
           <ol className="workflow-grid">
-            {workflowSteps.map(([number, title, description]) => (
-              <li key={number}>
-                <span>{number}</span>
-                <h3>{title}</h3>
-                <p>{description}</p>
-              </li>
-            ))}
+            {workflowSteps.map(([number, title, description], index) => {
+              const Icon = workflowIcons[index];
+              return (
+                <li key={number}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
+                    <span style={{ fontSize: "14px", fontWeight: 700, color: "#2563eb" }}>{number}</span>
+                    <Icon size={20} color="#2563eb" />
+                  </div>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </li>
+              );
+            })}
           </ol>
         </section>
 
@@ -122,18 +142,27 @@ export default async function LandingPage({ searchParams }: LandingPageProps) {
           </div>
           <div className="benefit-cards">
             <article>
-              <h3>Nhóm sinh viên / startup</h3>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
+                <Users size={20} color="#2563eb" />
+                <h3 style={{ margin: 0 }}>Nhóm sinh viên / startup</h3>
+              </div>
               <p>Chuẩn bị đề tài và gửi yêu cầu gặp có bối cảnh rõ ràng.</p>
             </article>
             <article>
-              <h3>Mentor / nhà đầu tư</h3>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
+                <Briefcase size={20} color="#2563eb" />
+                <h3 style={{ margin: 0 }}>Mentor / nhà đầu tư</h3>
+              </div>
               <p>
                 Xem đề xuất có chọn lọc, quyết định lịch và hình thức gặp theo
                 quỹ thời gian thực tế.
               </p>
             </article>
             <article>
-              <h3>Nhà trường</h3>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
+                <GraduationCap size={20} color="#2563eb" />
+                <h3 style={{ margin: 0 }}>Nhà trường</h3>
+              </div>
               <p>
                 Theo dõi tiến trình hỗ trợ, điều phối nguồn lực và bảo vệ trải
                 nghiệm cộng đồng.
@@ -160,10 +189,16 @@ export default async function LandingPage({ searchParams }: LandingPageProps) {
           <div className="role-grid">
             {roleOptions.map((role) => (
               <a className="role-card" href={role.href} key={role.id}>
-                <span aria-hidden="true">↗</span>
-                <h3>{role.title}</h3>
-                <p>{role.description}</p>
-                <strong>Tiếp tục</strong>
+                <span>
+                  {role.id === "nhom" ? <Users size={20} /> : role.id === "chuyen-mon" ? <Briefcase size={20} /> : <ShieldCheck size={20} />}
+                </span>
+                <div>
+                  <h3>{role.title}</h3>
+                  <p>{role.description}</p>
+                </div>
+                <strong style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                  Tiếp tục <ArrowRight size={14} />
+                </strong>
               </a>
             ))}
           </div>

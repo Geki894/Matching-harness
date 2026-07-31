@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 
 type MotionMode = "animated" | "static" | "paused";
 
+import { Sparkles, ArrowRight, Play, Pause } from "lucide-react";
+
 export function NetworkHero() {
   const sectionRef = useRef<HTMLElement>(null);
   const [motionMode, setMotionMode] = useState<MotionMode>("static");
@@ -68,7 +70,9 @@ export function NetworkHero() {
   return (
     <section className="hero" ref={sectionRef} aria-labelledby="hero-title">
       <div className="hero__copy">
-        <p className="eyebrow">NỀN TẢNG KẾT NỐI KHỞI NGHIỆP</p>
+        <p className="eyebrow" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+          <Sparkles size={14} /> NỀN TẢNG KẾT NỐI KHỞI NGHIỆP
+        </p>
         <h1 id="hero-title">Đưa dự án đến đúng người có thể giúp nó tiến xa</h1>
         <p className="hero__summary">
           Mentor Booking kết nối nhóm sinh viên và startup với mentor hoặc nhà
@@ -77,7 +81,7 @@ export function NetworkHero() {
         </p>
         <div className="hero__actions">
           <a className="button button--primary" href="#chon-loi-vao">
-            Đăng nhập
+            Đăng nhập ngay <ArrowRight size={16} />
           </a>
           <a className="button button--secondary" href="#cach-hoat-dong">
             Xem cách hoạt động
@@ -89,7 +93,9 @@ export function NetworkHero() {
           onClick={toggleMotion}
           disabled={isReducedMotion || heroFailed}
           aria-live="polite"
+          style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
         >
+          {motionMode === "animated" ? <Pause size={14} /> : <Play size={14} />}
           {heroFailed
             ? "Mô phỏng tạm dừng do lỗi hiển thị"
             : isReducedMotion || motionMode === "static"
@@ -106,75 +112,13 @@ export function NetworkHero() {
         data-fallback={heroFailed ? "hero-failure" : "none"}
         data-testid="hero-network"
         aria-hidden="true"
+        style={{ padding: "16px", display: "flex", alignItems: "center", justifyContent: "center" }}
       >
-        <svg viewBox="0 0 640 470" focusable="false">
-          <defs>
-            <linearGradient id="connection" x1="0" x2="1">
-              <stop stopColor="#F26F21" />
-              <stop offset="0.54" stopColor="#0B57A4" />
-              <stop offset="1" stopColor="#0E5A36" />
-            </linearGradient>
-          </defs>
-          <path
-            className="network-line network-line--one"
-            d="M102 108 C255 80, 300 205, 464 168"
-          />
-          <path
-            className="network-line network-line--two"
-            d="M118 302 C250 345, 350 292, 500 330"
-          />
-          <path
-            className="network-line network-line--three"
-            d="M178 205 C285 178, 342 185, 468 250"
-          />
-          <g className="node node--project node--one">
-            <rect x="48" y="60" width="144" height="88" rx="18" />
-            <text x="72" y="96">
-              Dự án EdTech
-            </text>
-            <text x="72" y="122">
-              Sản phẩm · AI
-            </text>
-          </g>
-          <g className="node node--project node--two">
-            <rect x="68" y="258" width="158" height="88" rx="18" />
-            <text x="92" y="294">
-              Dự án GreenTech
-            </text>
-            <text x="92" y="320">
-              Tác động · Bền vững
-            </text>
-          </g>
-          <g className="node node--expert node--one">
-            <rect x="446" y="120" width="142" height="88" rx="18" />
-            <text x="470" y="156">
-              Mentor công nghệ
-            </text>
-            <text x="470" y="182">
-              Khả dụng
-            </text>
-          </g>
-          <g className="node node--expert node--two">
-            <rect x="458" y="282" width="132" height="88" rx="18" />
-            <text x="482" y="318">
-              Nhà đầu tư
-            </text>
-            <text x="482" y="344">
-              Quan tâm
-            </text>
-          </g>
-          <g className="meeting-card">
-            <rect x="238" y="174" width="170" height="122" rx="22" />
-            <circle cx="269" cy="210" r="10" />
-            <text x="292" y="214">
-              Lịch hẹn phù hợp
-            </text>
-            <text x="263" y="248">
-              Thứ năm · 14:00
-            </text>
-            <rect x="263" y="261" width="100" height="12" rx="6" />
-          </g>
-        </svg>
+        <img
+          src="/hero-illustration.png"
+          alt="Minh họa kết nối Mentor Booking"
+          style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "16px", boxShadow: "0 10px 25px rgba(0,0,0,0.1)" }}
+        />
       </div>
     </section>
   );
