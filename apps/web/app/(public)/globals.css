@@ -1,27 +1,34 @@
 @import "tailwindcss";
 
-:root {
-  --orange-brand: #f97316;
-  --orange-action: #ea580c;
-  --orange-action-hover: #c2410c;
-  --orange-50: #fff7ed;
-  --blue-700: #1e3a8a;
-  --blue-link: #2563eb;
-  --green-text: #15803d;
-  --green-50: #f0fdf4;
-  --ink-950: #0f172a;
-  --ink-700: #334155;
-  --ink-muted: #64748b;
-  --line-200: #e2e8f0;
-  --surface: #ffffff;
-  --canvas: #f8fafc;
-  --danger-600: #dc2626;
-  --warning-text: #9a3412;
-  --warning-surface: #ffedd5;
-  --primary-gradient: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
-  --accent-gradient: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
-  --card-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.03);
-  --card-shadow-hover: 0 20px 35px -10px rgba(15, 23, 42, 0.12), 0 8px 10px -4px rgba(15, 23, 42, 0.05);
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.75rem;
+
+    --orange-brand: #f97316;
+    --orange-action: #ea580c;
+    --orange-50: #fff7ed;
+    --blue-700: #1e3a8a;
+    --blue-link: #2563eb;
+  }
 }
 
 * {
@@ -30,19 +37,17 @@
 
 html {
   scroll-behavior: smooth;
-  background: var(--canvas);
+  background: #f8fafc;
 }
 
 body {
   margin: 0;
   min-width: 320px;
-  color: var(--ink-950);
-  background: radial-gradient(circle at 10% 10%, rgba(37, 99, 235, 0.05) 0, transparent 40%),
-              radial-gradient(circle at 90% 90%, rgba(249, 115, 22, 0.05) 0, transparent 40%),
-              var(--canvas);
-  font-family: "Be Vietnam Pro", Inter, ui-sans-serif, system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
+  color: #0f172a;
+  background: #f8fafc;
+  font-family: "Be Vietnam Pro", Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -56,447 +61,330 @@ button, a {
 }
 
 :focus-visible {
-  outline: 3px solid #6366f1;
-  outline-offset: 3px;
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
 }
 
 /* ==========================================================================
-   Header & Floating Navigation
+   SHADCN UI STYLE BENCHMARK (Balanced SaaS Layout)
    ========================================================================== */
+
+/* 1. Header & Navigation Bar */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  min-height: 72px;
-  padding: 0 5vw;
-  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+  min-height: 64px;
+  padding: 0 2rem;
+  border-bottom: 1px solid #e2e8f0;
   background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
-}
-
-.course-demo-badge {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 50;
-  margin: 0;
-  padding: 10px 18px;
-  border: 1px solid rgba(249, 115, 22, 0.3);
-  border-radius: 9999px;
-  color: #c2410c;
-  background: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 10px 30px rgba(249, 115, 22, 0.15);
   backdrop-filter: blur(12px);
-  font-size: 13px;
-  font-weight: 700;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.course-demo-badge:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 35px rgba(249, 115, 22, 0.25);
 }
 
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  width: fit-content;
-  color: var(--blue-700);
-  font-weight: 800;
-  font-size: 1.25rem;
-  letter-spacing: -0.04em;
+  gap: 10px;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 1.125rem;
+  letter-spacing: -0.025em;
 }
 
 .wordmark__dot {
-  width: 16px;
-  height: 16px;
-  border-radius: 50% 50% 50% 10%;
-  background: var(--accent-gradient);
-  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
-  transform: rotate(-18deg);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  box-shadow: 0 0 10px rgba(37, 99, 235, 0.4);
 }
 
 .site-header nav {
   display: flex;
-  gap: 28px;
-  color: var(--ink-700);
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.site-header nav a {
-  position: relative;
-  transition: color 0.2s ease;
+  gap: 24px;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .site-header nav a:hover {
-  color: var(--blue-link);
+  color: #0f172a;
 }
 
 .header-login {
-  justify-self: end;
-  color: var(--blue-link);
-  font-size: 15px;
-  font-weight: 700;
-  padding: 8px 16px;
-  border-radius: 10px;
-  background: rgba(37, 99, 235, 0.08);
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
   transition: all 0.2s ease;
 }
 
 .header-login:hover {
-  background: rgba(37, 99, 235, 0.15);
-  transform: translateY(-1px);
+  background: #dbeafe;
 }
 
-/* ==========================================================================
-   Landing Page & Hero
-   ========================================================================== */
+.course-demo-badge {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 50;
+  margin: 0;
+  padding: 8px 16px;
+  border: 1px solid #fed7aa;
+  border-radius: 9999px;
+  color: #c2410c;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(8px);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* 2. Balanced Layout Containers */
 .landing-shell {
-  width: min(1200px, calc(100% - 48px));
+  width: min(1140px, calc(100% - 48px));
   margin: 0 auto;
 }
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 0.96fr) minmax(460px, 1.04fr);
+  grid-template-columns: 1fr 1fr;
   align-items: center;
-  min-height: 640px;
   gap: 48px;
   padding: 80px 0;
 }
 
 .eyebrow, .section-kicker {
   display: inline-block;
-  margin: 0 0 14px;
-  padding: 4px 12px;
-  border-radius: 9999px;
-  color: var(--orange-action);
-  background: var(--orange-50);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  margin: 0 0 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: #2563eb;
+  background: #eff6ff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
 .hero h1 {
-  max-width: 650px;
   margin: 0;
-  background: linear-gradient(135deg, #1e293b 0%, #1e3a8a 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  font-size: clamp(42px, 4.5vw, 60px);
-  line-height: 1.1;
-  letter-spacing: -0.05em;
+  color: #0f172a;
+  font-size: 2.75rem;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
   font-weight: 800;
 }
 
 .hero__summary {
-  max-width: 590px;
-  margin: 24px 0 0;
-  color: var(--ink-700);
-  font-size: 19px;
-  line-height: 1.65;
+  margin: 20px 0 0;
+  color: #475569;
+  font-size: 1.125rem;
+  line-height: 1.6;
 }
 
 .hero__actions {
   display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 36px;
+  gap: 12px;
+  margin-top: 32px;
 }
 
-/* ==========================================================================
-   Buttons & Micro-interactions
-   ========================================================================== */
+/* 3. Shadcn Buttons & Cards */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 48px;
-  padding: 0 24px;
-  border: none;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 700;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.button:hover {
-  transform: translateY(-2px);
-}
-
-.button:active {
-  transform: translateY(0);
+  transition: background-color 0.2s, box-shadow 0.2s, transform 0.1s;
+  border: 1px solid transparent;
 }
 
 .button--primary {
   color: #ffffff;
-  background: var(--primary-gradient);
-  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.3);
+  background: #2563eb;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
 }
 
 .button--primary:hover {
-  box-shadow: 0 10px 25px rgba(79, 70, 229, 0.45);
+  background: #1d4ed8;
 }
 
 .button--secondary {
-  border: 1px solid var(--line-200);
+  border: 1px solid #e2e8f0;
   background: #ffffff;
-  color: var(--ink-700);
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  color: #0f172a;
 }
 
 .button--secondary:hover {
-  border-color: #cbd5e1;
   background: #f8fafc;
-  color: var(--ink-950);
+  border-color: #cbd5e1;
 }
 
-.motion-control {
-  min-height: 38px;
-  margin-top: 20px;
-  padding: 0;
-  border: 0;
-  color: var(--blue-link);
-  background: transparent;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* ==========================================================================
-   Hero Visual & Dynamic Graphics
-   ========================================================================== */
 .hero__visual {
   position: relative;
-  min-height: 420px;
+  min-height: 380px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
   overflow: hidden;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 32px;
-  background: radial-gradient(circle at 18% 12%, rgba(254, 215, 170, 0.3) 0, transparent 40%),
-              radial-gradient(circle at 78% 86%, rgba(191, 219, 254, 0.3) 0, transparent 40%),
-              #ffffff;
-  box-shadow: 0 30px 80px rgba(30, 58, 138, 0.12);
 }
 
-.hero__visual::before {
-  position: absolute;
-  inset: 20px;
-  border: 1.5px dashed rgba(37, 99, 235, 0.2);
-  border-radius: 24px;
-  content: "";
-  pointer-events: none;
-}
-
-.hero__visual svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.network-line {
-  fill: none;
-  stroke: url(#connection);
-  stroke-linecap: round;
-  stroke-width: 4;
-  opacity: 0.85;
-}
-
-.node text {
-  fill: var(--ink-950);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-/* ==========================================================================
-   Card Grids, Features & Role Chooser
-   ========================================================================== */
 .statement-grid, .benefit-band, .role-chooser {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 56px;
-  padding: 96px 0;
-  border-top: 1px solid var(--line-200);
-}
-
-.statement-grid h2, .section-heading h2, .benefit-band h2, .role-chooser h2 {
-  margin: 0;
-  color: var(--blue-700);
-  font-size: clamp(32px, 3.5vw, 44px);
-  line-height: 1.15;
-  letter-spacing: -0.04em;
-  font-weight: 800;
+  gap: 48px;
+  padding: 80px 0;
+  border-top: 1px solid #e2e8f0;
 }
 
 .workflow-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+  gap: 16px;
   padding: 0;
-  margin: 44px 0 0;
+  margin: 36px 0 0;
   list-style: none;
 }
 
 .workflow-grid li, .benefit-cards article {
-  min-height: 220px;
-  padding: 28px;
-  border: 1px solid var(--line-200);
-  border-radius: 20px;
-  background: var(--surface);
-  box-shadow: var(--card-shadow);
-  transition: all 0.25s ease;
-}
-
-.workflow-grid li:hover, .benefit-cards article:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--card-shadow-hover);
-  border-color: #cbd5e1;
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
 }
 
 .role-card {
-  position: relative;
   display: grid;
-  grid-template-columns: 44px 1fr auto;
-  gap: 18px;
+  grid-template-columns: 40px 1fr auto;
+  gap: 16px;
   align-items: center;
-  padding: 22px 24px;
-  border: 1px solid var(--line-200);
-  border-radius: 20px;
-  background: var(--surface);
-  box-shadow: var(--card-shadow);
-  transition: all 0.25s ease;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .role-card:hover {
-  border-color: var(--blue-link);
-  box-shadow: var(--card-shadow-hover);
-  transform: translateY(-3px);
+  border-color: #2563eb;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
 }
 
 .role-card > span {
   display: grid;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   place-items: center;
-  border-radius: 14px;
-  color: #ffffff;
-  background: var(--primary-gradient);
-  font-weight: 800;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+  border-radius: 8px;
+  color: #2563eb;
+  background: #eff6ff;
+  font-weight: 700;
 }
 
-/* ==========================================================================
-   Shells: Auth Shell & Admin Dashboard Card Layouts
-   ========================================================================== */
+/* 4. Balanced Centered Auth & Admin Shells */
 .auth-shell, .admin-shell {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   min-height: 100vh;
-  place-items: center;
-  padding: 48px 24px;
-  background: radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.08) 0, transparent 40%),
-              radial-gradient(circle at 85% 85%, rgba(249, 115, 22, 0.08) 0, transparent 40%),
-              var(--canvas);
+  padding: 40px 24px;
+  background: #f8fafc;
 }
 
 .otp-card, .admin-card {
-  width: min(100%, 560px);
-  padding: 42px;
-  border: 1px solid rgba(226, 232, 240, 0.8);
-  border-radius: 28px;
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 25px 70px -15px rgba(15, 23, 42, 0.12), 0 10px 20px -5px rgba(15, 23, 42, 0.04);
-  backdrop-filter: blur(16px);
+  width: 100%;
+  max-width: 500px;
+  padding: 36px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
 }
 
 .admin-card--wide {
-  width: min(100%, 1240px);
+  max-width: 1100px;
 }
 
 .otp-card h1, .admin-card h1 {
-  margin: 0 0 8px;
-  color: var(--blue-700);
-  font-size: 32px;
-  letter-spacing: -0.04em;
-  font-weight: 800;
+  margin: 0 0 6px;
+  color: #0f172a;
+  font-size: 1.625rem;
+  letter-spacing: -0.025em;
+  font-weight: 700;
 }
 
-/* ==========================================================================
-   Forms & Form Controls
-   ========================================================================== */
 .otp-card form, .admin-login-form {
   display: grid;
-  gap: 18px;
-  margin-top: 28px;
+  gap: 16px;
+  margin-top: 24px;
 }
 
 .otp-card label, .admin-login-form label {
   display: grid;
-  gap: 8px;
-  color: var(--ink-700);
+  gap: 6px;
+  color: #334155;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .otp-card input, .otp-card select, .otp-card textarea,
 .admin-login-form input, .admin-login-form select, .admin-login-form textarea {
   width: 100%;
-  min-height: 48px;
-  padding: 12px 16px;
-  border: 1.5px solid #cbd5e1;
-  border-radius: 12px;
-  color: var(--ink-950);
+  height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #0f172a;
   background: #ffffff;
   font: inherit;
-  font-size: 15px;
-  transition: all 0.2s ease;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .otp-card input:focus, .otp-card select:focus, .otp-card textarea:focus,
 .admin-login-form input:focus, .admin-login-form select:focus, .admin-login-form textarea:focus {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.18);
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
   outline: none;
 }
 
 .otp-card textarea, .admin-login-form textarea {
-  min-height: 110px;
+  height: 100px;
   resize: vertical;
 }
 
-/* ==========================================================================
-   Badges, Notices & Alerts
-   ========================================================================== */
+/* Badges & Alert Components */
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 12px;
+  padding: 2px 8px;
   border-radius: 9999px;
   font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  background: #e2e8f0;
+  font-weight: 600;
+  background: #f1f5f9;
   color: #334155;
 }
 
 .alert {
-  padding: 14px 18px;
-  border-radius: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .alert--success {
@@ -512,49 +400,54 @@ button, a {
 }
 
 .matching-summary {
-  margin-top: 24px;
-  padding: 24px;
-  border: 1px solid #fed7aa;
-  border-radius: 20px;
-  background: #fff7ed;
-  box-shadow: var(--card-shadow);
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
 }
 
 .link-button {
   display: inline-flex;
   align-items: center;
-  padding: 8px 16px;
-  border-radius: 10px;
-  color: var(--blue-link);
-  background: rgba(37, 99, 235, 0.08);
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: #2563eb;
+  background: #eff6ff;
   font: inherit;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
-  text-decoration: none;
+  transition: background-color 0.2s;
+  border: 1px solid #dbeafe;
 }
 
 .link-button:hover {
-  background: rgba(37, 99, 235, 0.16);
-  transform: translateY(-1px);
+  background: #dbeafe;
 }
 
-/* ==========================================================================
-   Footer
-   ========================================================================== */
+.session-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
 .site-footer {
   display: flex;
   justify-content: space-between;
-  gap: 20px;
-  padding: 32px 5vw;
-  border-top: 1px solid var(--line-200);
-  color: var(--ink-muted);
+  gap: 16px;
+  padding: 24px 2rem;
+  border-top: 1px solid #e2e8f0;
+  color: #64748b;
   font-size: 14px;
   background: #ffffff;
 }
 
 .site-footer a {
-  color: var(--blue-link);
-  font-weight: 700;
+  color: #2563eb;
+  font-weight: 600;
 }
