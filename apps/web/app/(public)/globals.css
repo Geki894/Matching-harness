@@ -51,6 +51,18 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ==========================================================================
+   Typography & Text Wrapping Balancing (Geki Frontend UI/UX Polish)
+   ========================================================================== */
+h1, h2, h3, h4, h5, h6 {
+  text-wrap: balance;
+  letter-spacing: -0.025em;
+}
+
+p, span, label {
+  text-wrap: pretty;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -145,7 +157,7 @@ button, a {
 }
 
 /* ==========================================================================
-   2. Balanced Layout Containers & Sections
+   2. Balanced Layout Containers & Headings
    ========================================================================== */
 .landing-shell {
   width: min(1140px, calc(100% - 48px));
@@ -180,6 +192,7 @@ button, a {
   line-height: 1.2;
   letter-spacing: -0.03em;
   font-weight: 800;
+  text-wrap: balance;
 }
 
 .hero__summary {
@@ -187,6 +200,7 @@ button, a {
   color: #475569;
   font-size: 1.125rem;
   line-height: 1.6;
+  text-wrap: pretty;
 }
 
 .hero__actions {
@@ -224,7 +238,8 @@ button, a {
 }
 
 .section-heading, .benefit-band__heading {
-  max-width: 640px;
+  width: 100%;
+  max-width: 840px;
   margin: 0 auto 40px;
   text-align: center;
 }
@@ -232,10 +247,19 @@ button, a {
 .section-heading h2, .benefit-band__heading h2, .statement-grid h2 {
   margin: 0;
   color: #0f172a;
-  font-size: 2rem;
-  line-height: 1.25;
+  font-size: 2.125rem;
+  line-height: 1.3;
   letter-spacing: -0.03em;
   font-weight: 800;
+  text-wrap: balance;
+}
+
+.section-heading p, .benefit-band__heading p {
+  margin: 12px auto 0;
+  max-width: 640px;
+  color: #475569;
+  font-size: 1rem;
+  text-wrap: pretty;
 }
 
 .workflow-grid {
@@ -312,6 +336,20 @@ button, a {
   font-weight: 700;
 }
 
+.role-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.role-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.9rem;
+  text-wrap: pretty;
+}
+
 /* ==========================================================================
    3. Buttons & Card Elements
    ========================================================================== */
@@ -383,6 +421,7 @@ button, a {
   font-size: 1.625rem;
   letter-spacing: -0.025em;
   font-weight: 700;
+  text-wrap: balance;
 }
 
 .otp-card form, .admin-login-form {
