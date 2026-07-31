@@ -80,30 +80,13 @@ export function NetworkHero() {
           ràng.
         </p>
         <div className="hero__actions">
-          <a className="button button--primary" href="#chon-loi-vao">
+          <a className="button button--primary" href="/dang-nhap">
             Đăng nhập ngay <ArrowRight size={16} />
           </a>
           <a className="button button--secondary" href="#cach-hoat-dong">
             Xem cách hoạt động
           </a>
         </div>
-        <button
-          className="motion-control"
-          type="button"
-          onClick={toggleMotion}
-          disabled={isReducedMotion || heroFailed}
-          aria-live="polite"
-          style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
-        >
-          {motionMode === "animated" ? <Pause size={14} /> : <Play size={14} />}
-          {heroFailed
-            ? "Mô phỏng tạm dừng do lỗi hiển thị"
-            : isReducedMotion || motionMode === "static"
-              ? "Hiển thị tĩnh"
-              : motionMode === "paused"
-                ? "Phát lại mô phỏng"
-                : "Tạm dừng mô phỏng"}
-        </button>
       </div>
 
       <div

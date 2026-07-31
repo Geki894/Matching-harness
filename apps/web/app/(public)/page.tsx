@@ -73,7 +73,7 @@ export default async function LandingPage({ searchParams }: LandingPageProps) {
           <a href="#cach-hoat-dong">Cách hoạt động</a>
           <a href="#vai-tro">Vai trò</a>
         </nav>
-        <a className="header-login" href="#chon-loi-vao">
+        <a className="header-login" href="/dang-nhap">
           Đăng nhập
         </a>
       </header>
@@ -207,7 +207,7 @@ export default async function LandingPage({ searchParams }: LandingPageProps) {
 
       <footer className="site-footer">
         <span>Mentor Booking · Kết nối đúng người, đúng thời điểm</span>
-        <a href="#chon-loi-vao">Đăng nhập</a>
+        <a href="/dang-nhap">Đăng nhập</a>
       </footer>
     </main>
   );
