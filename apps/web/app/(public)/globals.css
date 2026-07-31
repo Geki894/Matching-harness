@@ -66,10 +66,8 @@ button, a {
 }
 
 /* ==========================================================================
-   SHADCN UI STYLE BENCHMARK (Balanced SaaS Layout)
+   1. Header & Navigation Bar (Balanced Top Bar)
    ========================================================================== */
-
-/* 1. Header & Navigation Bar */
 .site-header {
   position: sticky;
   top: 0;
@@ -78,9 +76,9 @@ button, a {
   justify-content: space-between;
   align-items: center;
   min-height: 64px;
-  padding: 0 2rem;
+  padding: 0 2.5rem;
   border-bottom: 1px solid #e2e8f0;
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(12px);
 }
 
@@ -104,7 +102,7 @@ button, a {
 
 .site-header nav {
   display: flex;
-  gap: 24px;
+  gap: 28px;
   color: #475569;
   font-size: 14px;
   font-weight: 500;
@@ -146,7 +144,9 @@ button, a {
   font-weight: 600;
 }
 
-/* 2. Balanced Layout Containers */
+/* ==========================================================================
+   2. Balanced Layout Containers & Sections
+   ========================================================================== */
 .landing-shell {
   width: min(1140px, calc(100% - 48px));
   margin: 0 auto;
@@ -157,7 +157,7 @@ button, a {
   grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: 48px;
-  padding: 80px 0;
+  padding: 72px 0;
 }
 
 .eyebrow, .section-kicker {
@@ -195,7 +195,126 @@ button, a {
   margin-top: 32px;
 }
 
-/* 3. Shadcn Buttons & Cards */
+.hero__visual {
+  position: relative;
+  min-height: 360px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+/* Balanced Section Header & Grid Layouts */
+.statement-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 48px;
+  padding: 72px 0;
+  border-top: 1px solid #e2e8f0;
+}
+
+.benefit-band, .role-chooser, .workflow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 72px 0;
+  border-top: 1px solid #e2e8f0;
+}
+
+.section-heading, .benefit-band__heading {
+  max-width: 640px;
+  margin: 0 auto 40px;
+  text-align: center;
+}
+
+.section-heading h2, .benefit-band__heading h2, .statement-grid h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 2rem;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+.workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.workflow-grid li {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+}
+
+.benefit-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  width: 100%;
+}
+
+.benefit-cards article {
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+}
+
+.role-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  width: 100%;
+}
+
+.role-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s ease;
+}
+
+.role-card:hover {
+  border-color: #2563eb;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.1);
+  transform: translateY(-2px);
+}
+
+.role-card > span {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 8px;
+  color: #2563eb;
+  background: #eff6ff;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   3. Buttons & Card Elements
+   ========================================================================== */
 .button {
   display: inline-flex;
   align-items: center;
@@ -231,93 +350,31 @@ button, a {
   border-color: #cbd5e1;
 }
 
-.hero__visual {
-  position: relative;
-  min-height: 380px;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  background: #ffffff;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
-  overflow: hidden;
-}
-
-.statement-grid, .benefit-band, .role-chooser {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 48px;
-  padding: 80px 0;
-  border-top: 1px solid #e2e8f0;
-}
-
-.workflow-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  padding: 0;
-  margin: 36px 0 0;
-  list-style: none;
-}
-
-.workflow-grid li, .benefit-cards article {
-  padding: 24px;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
-}
-
-.role-card {
-  display: grid;
-  grid-template-columns: 40px 1fr auto;
-  gap: 16px;
-  align-items: center;
-  padding: 20px;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.role-card:hover {
-  border-color: #2563eb;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
-}
-
-.role-card > span {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  border-radius: 8px;
-  color: #2563eb;
-  background: #eff6ff;
-  font-weight: 700;
-}
-
-/* 4. Balanced Centered Auth & Admin Shells */
+/* ==========================================================================
+   4. Centered Balanced Auth & Admin Shells
+   ========================================================================== */
 .auth-shell, .admin-shell {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  padding: 40px 24px;
+  padding: 48px 24px;
   background: #f8fafc;
 }
 
 .otp-card, .admin-card {
   width: 100%;
-  max-width: 500px;
+  max-width: 520px;
   padding: 36px;
   border: 1px solid #e2e8f0;
   border-radius: 16px;
   background: #ffffff;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
 }
 
 .admin-card--wide {
-  max-width: 1100px;
+  max-width: 1140px;
 }
 
 .otp-card h1, .admin-card h1 {
@@ -368,7 +425,6 @@ button, a {
   resize: vertical;
 }
 
-/* Badges & Alert Components */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -440,7 +496,7 @@ button, a {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  padding: 24px 2rem;
+  padding: 24px 2.5rem;
   border-top: 1px solid #e2e8f0;
   color: #64748b;
   font-size: 14px;
@@ -450,4 +506,14 @@ button, a {
 .site-footer a {
   color: #2563eb;
   font-weight: 600;
+}
+
+/* Responsive Grid Fallbacks */
+@media (max-width: 900px) {
+  .hero, .statement-grid {
+    grid-template-columns: 1fr;
+  }
+  .workflow-grid, .benefit-cards, .role-grid {
+    grid-template-columns: 1fr;
+  }
 }
