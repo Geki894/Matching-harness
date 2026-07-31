@@ -4,8 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev --port 3000",
-    "lint": "tsc --noEmit -p ../../tsconfig.json && node ../../tests/architecture/client-secret-scan.mjs --source-only",
-    "typecheck": "tsc --noEmit -p ../../tsconfig.json",
+    "lint": "npx -p typescript tsc --noEmit -p ../../tsconfig.json && node ../../tests/architecture/client-secret-scan.mjs --source-only",
+    "typecheck": "npx -p typescript tsc --noEmit -p ../../tsconfig.json",
     "build": "next build && node ../../tests/architecture/client-secret-scan.mjs",
     "start": "next start"
   },

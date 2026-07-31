@@ -236,3 +236,83 @@ export async function cancelFinalRecoveryAction(formData: FormData) {
   );
   revalidatePath("/quan-tri");
 }
+
+export async function resolveOutcomeDisputeAction(formData: FormData) {
+  const token = (await cookies()).get("mentor_booking_admin_session")?.value;
+  if (!token) redirect("/quan-tri/dang-nhap");
+  const disputeId = String(formData.get("disputeId") ?? "");
+  const resolution = String(formData.get("resolution") ?? "COMPLETED") as "COMPLETED" | "IDENTIFIED_SIDE_NO_SHOW" | "INSUFFICIENT_EVIDENCE";
+  const faultSide = String(formData.get("faultSide") ?? "NONE") as "GROUP" | "PROFESSIONAL" | "BOTH" | "NONE";
+  const reason = String(formData.get("reason") ?? "").trim();
+  if (!disputeId || !reason) redirect("/quan-tri?dispute=failed");
+  try {
+    const { resolveOutcomeDispute } = await import("../../../src/modules/feedback/infrastructure/feedback-adapter");
+    await resolveOutcomeDispute({
+      adminSessionToken: token,
+      disputeId,
+      resolution,
+      faultSide,
+      reason,
+    });
+    revalidatePath("/quan-tri");
+    redirect("/quan-tri?dispute=resolved");
+  } catch {
+    redirect("/quan-tri?dispute=failed");
+  }
+}
+
+export async function issueAdminSanctionAction(formData: FormData) {
+  const token = (await cookies()).get("mentor_booking_admin_session")?.value;
+  if (!token) redirect("/quan-tri/dang-nhap");
+  const targetType = String(formData.get("targetType") ?? "PROFESSIONAL") as "GROUP" | "PROFESSIONAL";
+  const targetId = String(formData.get("targetId") ?? "");
+  const sanctionType = String(formData.get("sanctionType") ?? "WARNING") as "WARNING" | "RESTRICT_MATCHING" | "SOFT_BAN_TEMPORARY" | "SOFT_BAN_INDEFINITE";
+  const durationDaysStr = formData.get("durationDays");
+  const durationDays = durationDaysStr ? Number(durationDaysStr) : undefined;
+  const reason = String(formData.get("reason") ?? "").trim();
+
+  if (!targetId || !reason) redirect("/quan-tri?sanction=failed");
+  try {
+    const { issueAdminSanction } = await import("../../../src/modules/enforcement/infrastructure/enforcement-adapter");
+    await issueAdminSanction({
+      adminSessionToken: token,
+      targetType,
+      targetId,
+      sanctionType,
+      durationDays,
+      reason,
+    });
+    revalidatePath("/quan-tri");
+    redirect("/quan-tri?sanction=created");
+  } catch {
+    redirect("/quan-tri?sanction=failed");
+  }
+}
+
+export async function decideSanctionAppealAction(formData: FormData) {
+  const token = (await cookies()).get("mentor_booking_admin_session")?.value;
+  if (!token) redirect("/quan-tri/dang-nhap");
+  const appealId = String(formData.get("appealId") ?? "");
+  const decision = String(formData.get("decision") ?? "UPHOLD") as "UPHOLD" | "SHORTEN" | "NARROW" | "LIFT";
+  const reason = String(formData.get("reason") ?? "").trim();
+  const newDurationStr = formData.get("newDurationDays");
+  const newDurationDays = newDurationStr ? Number(newDurationStr) : undefined;
+
+  if (!appealId || !reason) redirect("/quan-tri?appeal=failed");
+  try {
+    const { decideSanctionAppeal } = await import("../../../src/modules/enforcement/infrastructure/enforcement-adapter");
+    await decideSanctionAppeal({
+      adminSessionToken: token,
+      appealId,
+      decision,
+      reason,
+      newDurationDays,
+    });
+    revalidatePath("/quan-tri");
+    redirect("/quan-tri?appeal=decided");
+  } catch {
+    redirect("/quan-tri?appeal=failed");
+  }
+}
+
+
