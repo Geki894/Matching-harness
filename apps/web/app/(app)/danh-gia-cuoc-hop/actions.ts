@@ -14,7 +14,9 @@ export async function submitFeedbackAction(formData: FormData) {
   if (!token) redirect("/dang-nhap");
 
   const meetingId = String(formData.get("meetingId") ?? "");
-  const reportedOutcome = String(formData.get("reportedOutcome") ?? "COMPLETED") as "COMPLETED" | "NO_SHOW";
+  const reportedOutcome = String(
+    formData.get("reportedOutcome") ?? "COMPLETED",
+  ) as "COMPLETED" | "NO_SHOW";
   const ratingStr = formData.get("rating");
   const rating = ratingStr ? Number(ratingStr) : undefined;
   const privateComment = String(formData.get("privateComment") ?? "");
@@ -37,7 +39,9 @@ export async function amendFeedbackAction(formData: FormData) {
 
   const meetingId = String(formData.get("meetingId") ?? "");
   const expectedVersion = Number(formData.get("expectedVersion") ?? 1);
-  const reportedOutcome = String(formData.get("reportedOutcome") ?? "COMPLETED") as "COMPLETED" | "NO_SHOW";
+  const reportedOutcome = String(
+    formData.get("reportedOutcome") ?? "COMPLETED",
+  ) as "COMPLETED" | "NO_SHOW";
   const ratingStr = formData.get("rating");
   const rating = ratingStr ? Number(ratingStr) : undefined;
   const privateComment = String(formData.get("privateComment") ?? "");
@@ -59,9 +63,12 @@ export async function saveNoteAction(formData: FormData) {
   if (!token) redirect("/dang-nhap");
 
   const meetingId = String(formData.get("meetingId") ?? "");
-  const visibility = String(formData.get("visibility") ?? "PRIVATE_ADMIN") as "PRIVATE_ADMIN" | "SHARED_COUNTERPARTY";
+  const visibility = String(formData.get("visibility") ?? "PRIVATE_ADMIN") as
+    "PRIVATE_ADMIN" | "SHARED_COUNTERPARTY";
   const content = String(formData.get("content") ?? "");
-  const noteId = formData.get("noteId") ? String(formData.get("noteId")) : undefined;
+  const noteId = formData.get("noteId")
+    ? String(formData.get("noteId"))
+    : undefined;
 
   await createOrUpdateMeetingNote({
     sessionToken: token,

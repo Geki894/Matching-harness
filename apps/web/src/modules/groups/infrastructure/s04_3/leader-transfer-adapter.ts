@@ -90,10 +90,18 @@ export const submitLeaderRosterProposal = (input: {
   });
 
 export const readLeaderRosterProposalQueue = (adminToken: string) =>
-  rpc<{ outcome: string; proposals?: Array<{ id: string; groupCode: string; mode: string; rows: number; submittedAt: string }> }>(
-    "read_leader_roster_proposal_queue",
-    { p_admin_token_hash: hash(adminToken) },
-  );
+  rpc<{
+    outcome: string;
+    proposals?: Array<{
+      id: string;
+      groupCode: string;
+      mode: string;
+      rows: number;
+      submittedAt: string;
+    }>;
+  }>("read_leader_roster_proposal_queue", {
+    p_admin_token_hash: hash(adminToken),
+  });
 
 export const reviewLeaderRosterProposal = (input: {
   adminToken: string;

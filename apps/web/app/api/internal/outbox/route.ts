@@ -4,7 +4,8 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 export const runtime = "nodejs";
 
-const hash = (value: string) => createHash("sha256").update(value).digest("hex");
+const hash = (value: string) =>
+  createHash("sha256").update(value).digest("hex");
 
 function configuredRpc() {
   const base = process.env.SUPABASE_URL?.replace(/\/$/, "");
@@ -32,14 +33,21 @@ async function rpc<T>(name: string, body: Record<string, unknown>) {
 
 function validSignature(timestamp: string, nonce: string, signature: string) {
   const secret = process.env.OUTBOX_CRON_SECRET;
-  if (!secret || !/^\d{10,16}$/.test(timestamp) || !/^[A-Za-z0-9_-]{16,128}$/.test(nonce)) {
+  if (
+    !secret ||
+    !/^\d{10,16}$/.test(timestamp) ||
+    !/^[A-Za-z0-9_-]{16,128}$/.test(nonce)
+  ) {
     return false;
   }
   const expected = createHmac("sha256", secret)
     .update(`${timestamp}.${nonce}.outbox`)
     .digest("hex");
   if (!/^[a-f0-9]{64}$/i.test(signature)) return false;
-  return timingSafeEqual(Buffer.from(expected, "hex"), Buffer.from(signature, "hex"));
+  return timingSafeEqual(
+    Buffer.from(expected, "hex"),
+    Buffer.from(signature, "hex"),
+  );
 }
 
 export async function POST(request: Request) {
@@ -63,12 +71,14 @@ export async function POST(request: Request) {
       return Response.json({ outcome: claim.outcome }, { status: 202 });
     }
     try {
-      const processed = await rpc<number>("process_fake_outbox", { p_limit: 20 });
+      const processed = await rpc<number>("process_fake_outbox", {
+        p_limit: 20,
+      });
       return Response.json({ outcome: "PROCESSED", processed });
     } finally {
-      await rpc("release_outbox_worker", { p_lease_token: claim.leaseToken }).catch(
-        () => undefined,
-      );
+      await rpc("release_outbox_worker", {
+        p_lease_token: claim.leaseToken,
+      }).catch(() => undefined);
     }
   } catch {
     return Response.json({ outcome: "UNAVAILABLE" }, { status: 503 });

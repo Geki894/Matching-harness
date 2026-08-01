@@ -58,7 +58,11 @@ export async function persistProfessionalImportPreview(input: {
   adminToken: string;
   sourceName: string;
   sourceKind: "CSV" | "XLSX";
-  preview: { sourceHash: string; rows: ProfessionalImportRow[]; issues: unknown[] };
+  preview: {
+    sourceHash: string;
+    rows: ProfessionalImportRow[];
+    issues: unknown[];
+  };
 }) {
   return rpc<{ outcome: string; previewId?: string }>(
     "create_professional_import_preview",
@@ -70,7 +74,9 @@ export async function persistProfessionalImportPreview(input: {
       p_parser_version: "professional-import-v1",
       p_schema_version: "professional-template-v1",
       p_base_hash: hash("professional-base-v1"),
-      p_graph_hash: hash(JSON.stringify(input.preview.rows.map((row) => row.componentKey))),
+      p_graph_hash: hash(
+        JSON.stringify(input.preview.rows.map((row) => row.componentKey)),
+      ),
       p_preview: input.preview,
     },
   );

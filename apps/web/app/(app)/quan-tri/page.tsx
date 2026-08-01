@@ -207,8 +207,14 @@ export default async function QuanTriPage({
         professionalStatusMessage[params.professional] ? (
           <p role="status">{professionalStatusMessage[params.professional]}</p>
         ) : null}
-        {params.outbox === "resolved" ? <p role="status">Đã lưu quyết định xử lý lỗi delivery.</p> : null}
-        {params.outbox === "failed" ? <p className="form-error" role="status">Không thể xử lý lỗi delivery; hãy tải lại và thử lại.</p> : null}
+        {params.outbox === "resolved" ? (
+          <p role="status">Đã lưu quyết định xử lý lỗi delivery.</p>
+        ) : null}
+        {params.outbox === "failed" ? (
+          <p className="form-error" role="status">
+            Không thể xử lý lỗi delivery; hãy tải lại và thử lại.
+          </p>
+        ) : null}
         {issuedInvitations.length ? (
           <ul className="meeting-list" aria-label="Lời mời đã tạo">
             {issuedInvitations.slice(0, 5).map((invitation) => (
@@ -368,15 +374,47 @@ export default async function QuanTriPage({
         ) : (
           deadLetters.map((item) => (
             <article key={item.id} className="matching-summary">
-              <p><strong>{item.kind || "DELIVERY"}</strong> · {item.subject || "Không có tiêu đề"}</p>
+              <p>
+                <strong>{item.kind || "DELIVERY"}</strong> ·{" "}
+                {item.subject || "Không có tiêu đề"}
+              </p>
               <p>{item.reason}</p>
-              <form action={resolveDeadLetterAction} className="admin-login-form">
+              <form
+                action={resolveDeadLetterAction}
+                className="admin-login-form"
+              >
                 <input type="hidden" name="deadLetterId" value={item.id} />
-                <label>Ghi chú xử lý<input name="reason" required minLength={1} placeholder="Lý do hoặc hướng xử lý" /></label>
+                <label>
+                  Ghi chú xử lý
+                  <input
+                    name="reason"
+                    required
+                    minLength={1}
+                    placeholder="Lý do hoặc hướng xử lý"
+                  />
+                </label>
                 <div className="button-row">
-                  <button className="button button--primary" name="decision" value="REQUEUE">Thử gửi lại</button>
-                  <button className="button button--secondary" name="decision" value="ACKNOWLEDGE">Đã ghi nhận</button>
-                  <button className="link-button" name="decision" value="SUPERSEDE">Không gửi nữa</button>
+                  <button
+                    className="button button--primary"
+                    name="decision"
+                    value="REQUEUE"
+                  >
+                    Thử gửi lại
+                  </button>
+                  <button
+                    className="button button--secondary"
+                    name="decision"
+                    value="ACKNOWLEDGE"
+                  >
+                    Đã ghi nhận
+                  </button>
+                  <button
+                    className="link-button"
+                    name="decision"
+                    value="SUPERSEDE"
+                  >
+                    Không gửi nữa
+                  </button>
                 </div>
               </form>
             </article>
@@ -518,38 +556,90 @@ export default async function QuanTriPage({
           <p>Không có tranh chấp báo cáo cuộc gặp nào.</p>
         ) : (
           disputes.map((item) => (
-            <article key={item.disputeId} className="matching-summary" style={{ marginBottom: "1rem" }}>
+            <article
+              key={item.disputeId}
+              className="matching-summary"
+              style={{ marginBottom: "1rem" }}
+            >
               <h3>Dự án: {item.projectTitle}</h3>
-              <p>Nhóm: {item.groupCode} · Đối tác: {item.candidateName}</p>
-              <p>Trạng thái tranh chấp: <strong>{item.disputeStatus === "RESOLVED" ? "Đã xử lý" : "Mở (Chờ Admin xử lý)"}</strong></p>
+              <p>
+                Nhóm: {item.groupCode} · Đối tác: {item.candidateName}
+              </p>
+              <p>
+                Trạng thái tranh chấp:{" "}
+                <strong>
+                  {item.disputeStatus === "RESOLVED"
+                    ? "Đã xử lý"
+                    : "Mở (Chờ Admin xử lý)"}
+                </strong>
+              </p>
 
-              <div style={{ background: "#f8fafc", padding: "0.75rem", borderRadius: "6px", margin: "0.5rem 0" }}>
-                <p><strong>Lời khai các bên (Testimonies):</strong></p>
+              <div
+                style={{
+                  background: "#f8fafc",
+                  padding: "0.75rem",
+                  borderRadius: "6px",
+                  margin: "0.5rem 0",
+                }}
+              >
+                <p>
+                  <strong>Lời khai các bên (Testimonies):</strong>
+                </p>
                 {(item.submissions ?? []).map((sub: any, idx: number) => (
-                  <p key={idx} style={{ fontSize: "0.9rem", marginBottom: "0.25rem" }}>
-                    • <strong>{sub.actorRole === "GROUP_LEADER" ? "Trưởng nhóm" : "Mentor/Nhà đầu tư"}:</strong>{" "}
-                    Báo cáo {sub.reportedOutcome === "COMPLETED" ? "Đã diễn ra thành công" : "Vắng mặt (No-show)"}
+                  <p
+                    key={idx}
+                    style={{ fontSize: "0.9rem", marginBottom: "0.25rem" }}
+                  >
+                    •{" "}
+                    <strong>
+                      {sub.actorRole === "GROUP_LEADER"
+                        ? "Trưởng nhóm"
+                        : "Mentor/Nhà đầu tư"}
+                      :
+                    </strong>{" "}
+                    Báo cáo{" "}
+                    {sub.reportedOutcome === "COMPLETED"
+                      ? "Đã diễn ra thành công"
+                      : "Vắng mặt (No-show)"}
                     {sub.rating ? ` (${sub.rating} sao)` : ""}
-                    {sub.privateComment ? ` — Ghi chú: "${sub.privateComment}"` : ""}
+                    {sub.privateComment
+                      ? ` — Ghi chú: "${sub.privateComment}"`
+                      : ""}
                   </p>
                 ))}
               </div>
 
               {item.resolution ? (
                 <p role="status" style={{ color: "#166534" }}>
-                  Đã giải quyết ngày {new Date(item.resolution.resolvedAt).toLocaleString("vi-VN")}:{" "}
-                  <strong>{item.resolution.resolution}</strong> ({item.resolution.reason})
+                  Đã giải quyết ngày{" "}
+                  {new Date(item.resolution.resolvedAt).toLocaleString("vi-VN")}
+                  : <strong>{item.resolution.resolution}</strong> (
+                  {item.resolution.reason})
                 </p>
               ) : (
-                <form action={resolveOutcomeDisputeAction} className="admin-login-form" style={{ marginTop: "0.5rem" }}>
-                  <input type="hidden" name="disputeId" value={item.disputeId} />
+                <form
+                  action={resolveOutcomeDisputeAction}
+                  className="admin-login-form"
+                  style={{ marginTop: "0.5rem" }}
+                >
+                  <input
+                    type="hidden"
+                    name="disputeId"
+                    value={item.disputeId}
+                  />
 
                   <label>
                     Quyết định của Admin
                     <select name="resolution">
-                      <option value="COMPLETED">Cuộc gặp đã diễn ra (Bỏ qua mâu thuẫn nhỏ)</option>
-                      <option value="IDENTIFIED_SIDE_NO_SHOW">Xác định một bên vắng mặt (No-show)</option>
-                      <option value="INSUFFICIENT_EVIDENCE">Không đủ bằng chứng (Khép hồ sơ)</option>
+                      <option value="COMPLETED">
+                        Cuộc gặp đã diễn ra (Bỏ qua mâu thuẫn nhỏ)
+                      </option>
+                      <option value="IDENTIFIED_SIDE_NO_SHOW">
+                        Xác định một bên vắng mặt (No-show)
+                      </option>
+                      <option value="INSUFFICIENT_EVIDENCE">
+                        Không đủ bằng chứng (Khép hồ sơ)
+                      </option>
                     </select>
                   </label>
 
@@ -558,17 +648,29 @@ export default async function QuanTriPage({
                     <select name="faultSide">
                       <option value="NONE">Không áp lỗi cho bên nào</option>
                       <option value="GROUP">Phía Nhóm sinh viên</option>
-                      <option value="PROFESSIONAL">Phía Mentor / Nhà đầu tư</option>
+                      <option value="PROFESSIONAL">
+                        Phía Mentor / Nhà đầu tư
+                      </option>
                       <option value="BOTH">Cả hai phía</option>
                     </select>
                   </label>
 
                   <label>
                     Lý do giải quyết của Admin (Bắt buộc)
-                    <input name="reason" required minLength={5} placeholder="Nhập lý do kết luận căn cứ theo bằng chứng..." />
+                    <input
+                      name="reason"
+                      required
+                      minLength={5}
+                      placeholder="Nhập lý do kết luận căn cứ theo bằng chứng..."
+                    />
                   </label>
 
-                  <button className="button button--primary" style={{ marginTop: "0.5rem" }}>Xác nhận giải quyết tranh chấp</button>
+                  <button
+                    className="button button--primary"
+                    style={{ marginTop: "0.5rem" }}
+                  >
+                    Xác nhận giải quyết tranh chấp
+                  </button>
                 </form>
               )}
             </article>
@@ -579,20 +681,48 @@ export default async function QuanTriPage({
           <p>Chưa có báo cáo vi phạm nào từ người dùng.</p>
         ) : (
           reports.map((item) => (
-            <article key={item.id} className="matching-summary" style={{ marginBottom: "1rem" }}>
-              <h3>Báo cáo từ {item.reporterRole}: {item.category}</h3>
-              <p>Đối tượng bị báo cáo: <strong>{item.targetType} ({item.targetId})</strong></p>
-              <p>Mô tả vi phạm: <em>"{item.reasonText}"</em></p>
+            <article
+              key={item.id}
+              className="matching-summary"
+              style={{ marginBottom: "1rem" }}
+            >
+              <h3>
+                Báo cáo từ {item.reporterRole}: {item.category}
+              </h3>
+              <p>
+                Đối tượng bị báo cáo:{" "}
+                <strong>
+                  {item.targetType} ({item.targetId})
+                </strong>
+              </p>
+              <p>
+                Mô tả vi phạm: <em>"{item.reasonText}"</em>
+              </p>
               {item.evidenceUrl ? (
-                <p><a href={item.evidenceUrl} target="_blank" rel="noreferrer">Xem minh chứng đính kèm</a></p>
+                <p>
+                  <a href={item.evidenceUrl} target="_blank" rel="noreferrer">
+                    Xem minh chứng đính kèm
+                  </a>
+                </p>
               ) : null}
-              <p className="text-muted" style={{ fontSize: "0.8rem" }}>Ngày gửi: {new Date(item.createdAt).toLocaleString("vi-VN")}</p>
+              <p className="text-muted" style={{ fontSize: "0.8rem" }}>
+                Ngày gửi: {new Date(item.createdAt).toLocaleString("vi-VN")}
+              </p>
             </article>
           ))
         )}
 
         <h2>Xử lý kỷ luật & Cảnh cáo (Issue Sanction)</h2>
-        <form action={issueAdminSanctionAction} className="admin-login-form" style={{ marginBottom: "1.5rem", background: "#f8fafc", padding: "1rem", borderRadius: "6px" }}>
+        <form
+          action={issueAdminSanctionAction}
+          className="admin-login-form"
+          style={{
+            marginBottom: "1.5rem",
+            background: "#f8fafc",
+            padding: "1rem",
+            borderRadius: "6px",
+          }}
+        >
           <label>
             Đối tượng áp dụng kỷ luật
             <select name="targetType">
@@ -603,30 +733,55 @@ export default async function QuanTriPage({
 
           <label>
             Mã ID đối tượng (Profile ID hoặc Group ID)
-            <input name="targetId" required placeholder="Nhập UUID đối tượng..." />
+            <input
+              name="targetId"
+              required
+              placeholder="Nhập UUID đối tượng..."
+            />
           </label>
 
           <label>
             Hình thức xử lý
             <select name="sanctionType">
               <option value="WARNING">Cảnh cáo (Warning)</option>
-              <option value="RESTRICT_MATCHING">Tạm hạn chế ghép nối (Restrict Matching)</option>
-              <option value="SOFT_BAN_TEMPORARY">Soft-ban có thời hạn (Temporary Ban)</option>
-              <option value="SOFT_BAN_INDEFINITE">Soft-ban vĩnh viễn (Indefinite Ban)</option>
+              <option value="RESTRICT_MATCHING">
+                Tạm hạn chế ghép nối (Restrict Matching)
+              </option>
+              <option value="SOFT_BAN_TEMPORARY">
+                Soft-ban có thời hạn (Temporary Ban)
+              </option>
+              <option value="SOFT_BAN_INDEFINITE">
+                Soft-ban vĩnh viễn (Indefinite Ban)
+              </option>
             </select>
           </label>
 
           <label>
             Thời hạn (Số ngày, để trống nếu vĩnh viễn)
-            <input type="number" name="durationDays" min={1} placeholder="Ví dụ: 30" />
+            <input
+              type="number"
+              name="durationDays"
+              min={1}
+              placeholder="Ví dụ: 30"
+            />
           </label>
 
           <label>
             Lý do xử lý kỷ luật (Bắt buộc)
-            <input name="reason" required minLength={5} placeholder="Nhập lý do chi tiết căn cứ quyết định..." />
+            <input
+              name="reason"
+              required
+              minLength={5}
+              placeholder="Nhập lý do chi tiết căn cứ quyết định..."
+            />
           </label>
 
-          <button className="button button--primary" style={{ marginTop: "0.5rem" }}>Ban hành quyết định xử lý</button>
+          <button
+            className="button button--primary"
+            style={{ marginTop: "0.5rem" }}
+          >
+            Ban hành quyết định xử lý
+          </button>
         </form>
 
         <h2>Đơn kháng nghị kỷ luật (Appeals Queue)</h2>
@@ -634,45 +789,88 @@ export default async function QuanTriPage({
           <p>Không có đơn kháng nghị nào đang chờ xử lý.</p>
         ) : (
           adminAppeals.map((appeal) => (
-            <article key={appeal.id} className="matching-summary" style={{ marginBottom: "1rem" }}>
+            <article
+              key={appeal.id}
+              className="matching-summary"
+              style={{ marginBottom: "1rem" }}
+            >
               <h3>Đơn kháng nghị từ {appeal.appellantType}</h3>
-              <p>Mã quyết định bị kháng nghị: <code>{appeal.sanctionId}</code></p>
-              <p>Lý do kháng nghị: <em>"{appeal.appealReason}"</em></p>
+              <p>
+                Mã quyết định bị kháng nghị: <code>{appeal.sanctionId}</code>
+              </p>
+              <p>
+                Lý do kháng nghị: <em>"{appeal.appealReason}"</em>
+              </p>
               {appeal.evidenceUrl ? (
-                <p><a href={appeal.evidenceUrl} target="_blank" rel="noreferrer">Xem minh chứng kháng nghị</a></p>
+                <p>
+                  <a href={appeal.evidenceUrl} target="_blank" rel="noreferrer">
+                    Xem minh chứng kháng nghị
+                  </a>
+                </p>
               ) : null}
-              <p>Trạng thái đơn: <strong>{appeal.status}</strong></p>
+              <p>
+                Trạng thái đơn: <strong>{appeal.status}</strong>
+              </p>
 
               {appeal.decision ? (
                 <p role="status" style={{ color: "#166534" }}>
-                  Đã quyết định ngày {new Date(appeal.decision.decidedAt).toLocaleString("vi-VN")}:{" "}
-                  <strong>{appeal.decision.decision}</strong> ({appeal.decision.reason})
+                  Đã quyết định ngày{" "}
+                  {new Date(appeal.decision.decidedAt).toLocaleString("vi-VN")}:{" "}
+                  <strong>{appeal.decision.decision}</strong> (
+                  {appeal.decision.reason})
                 </p>
               ) : (
-                <form action={decideSanctionAppealAction} className="admin-login-form" style={{ marginTop: "0.5rem" }}>
+                <form
+                  action={decideSanctionAppealAction}
+                  className="admin-login-form"
+                  style={{ marginTop: "0.5rem" }}
+                >
                   <input type="hidden" name="appealId" value={appeal.id} />
 
                   <label>
                     Quyết định giải quyết đơn
                     <select name="decision">
-                      <option value="UPHOLD">Giữ nguyên án phạt (Uphold)</option>
-                      <option value="SHORTEN">Giảm thời hạn xử phạt (Shorten)</option>
-                      <option value="NARROW">Hẹp phạm vi xử phạt (Narrow)</option>
-                      <option value="LIFT">Hủy bỏ án phạt (Lift Sanction)</option>
+                      <option value="UPHOLD">
+                        Giữ nguyên án phạt (Uphold)
+                      </option>
+                      <option value="SHORTEN">
+                        Giảm thời hạn xử phạt (Shorten)
+                      </option>
+                      <option value="NARROW">
+                        Hẹp phạm vi xử phạt (Narrow)
+                      </option>
+                      <option value="LIFT">
+                        Hủy bỏ án phạt (Lift Sanction)
+                      </option>
                     </select>
                   </label>
 
                   <label>
                     Thời hạn mới (Số ngày - chỉ dùng khi Giảm thời hạn)
-                    <input type="number" name="newDurationDays" min={1} placeholder="Số ngày mới..." />
+                    <input
+                      type="number"
+                      name="newDurationDays"
+                      min={1}
+                      placeholder="Số ngày mới..."
+                    />
                   </label>
 
                   <label>
                     Lý do kết luận đơn kháng nghị (Bắt buộc)
-                    <input name="reason" required minLength={5} placeholder="Nhập căn cứ xử lý đơn kháng nghị..." />
+                    <input
+                      name="reason"
+                      required
+                      minLength={5}
+                      placeholder="Nhập căn cứ xử lý đơn kháng nghị..."
+                    />
                   </label>
 
-                  <button className="button button--primary" style={{ marginTop: "0.5rem" }}>Xác nhận quyết định đơn kháng nghị</button>
+                  <button
+                    className="button button--primary"
+                    style={{ marginTop: "0.5rem" }}
+                  >
+                    Xác nhận quyết định đơn kháng nghị
+                  </button>
                 </form>
               )}
             </article>

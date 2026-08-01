@@ -45,7 +45,13 @@ body {
   min-width: 320px;
   color: #0f172a;
   background: #f8fafc;
-  font-family: "Be Vietnam Pro", Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-family:
+    "Be Vietnam Pro",
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    sans-serif;
   font-size: 15px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -54,12 +60,19 @@ body {
 /* ==========================================================================
    Typography & Text Wrapping Balancing (Geki Frontend UI/UX Polish)
    ========================================================================== */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   text-wrap: balance;
   letter-spacing: -0.025em;
 }
 
-p, span, label {
+p,
+span,
+label {
   text-wrap: pretty;
 }
 
@@ -68,7 +81,8 @@ a {
   text-decoration: none;
 }
 
-button, a {
+button,
+a {
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -172,7 +186,8 @@ button, a {
   padding: 72px 0;
 }
 
-.eyebrow, .section-kicker {
+.eyebrow,
+.section-kicker {
   display: inline-block;
   margin: 0 0 12px;
   padding: 4px 10px;
@@ -229,7 +244,9 @@ button, a {
   border-top: 1px solid #e2e8f0;
 }
 
-.benefit-band, .role-chooser, .workflow {
+.benefit-band,
+.role-chooser,
+.workflow {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -237,14 +254,17 @@ button, a {
   border-top: 1px solid #e2e8f0;
 }
 
-.section-heading, .benefit-band__heading {
+.section-heading,
+.benefit-band__heading {
   width: 100%;
   max-width: 840px;
   margin: 0 auto 40px;
   text-align: center;
 }
 
-.section-heading h2, .benefit-band__heading h2, .statement-grid h2 {
+.section-heading h2,
+.benefit-band__heading h2,
+.statement-grid h2 {
   margin: 0;
   color: #0f172a;
   font-size: 2.125rem;
@@ -254,7 +274,8 @@ button, a {
   text-wrap: balance;
 }
 
-.section-heading p, .benefit-band__heading p {
+.section-heading p,
+.benefit-band__heading p {
   margin: 12px auto 0;
   max-width: 640px;
   color: #475569;
@@ -316,7 +337,10 @@ button, a {
   border-radius: 12px;
   background: #ffffff;
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
-  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s ease;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.15s ease;
 }
 
 .role-card:hover {
@@ -363,7 +387,10 @@ button, a {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s, box-shadow 0.2s, transform 0.1s;
+  transition:
+    background-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.1s;
   border: 1px solid transparent;
 }
 
@@ -391,7 +418,8 @@ button, a {
 /* ==========================================================================
    4. Centered Balanced Auth & Admin Shells
    ========================================================================== */
-.auth-shell, .admin-shell {
+.auth-shell,
+.admin-shell {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -401,7 +429,8 @@ button, a {
   background: #f8fafc;
 }
 
-.otp-card, .admin-card {
+.otp-card,
+.admin-card {
   width: 100%;
   max-width: 520px;
   padding: 36px;
@@ -415,7 +444,8 @@ button, a {
   max-width: 1140px;
 }
 
-.otp-card h1, .admin-card h1 {
+.otp-card h1,
+.admin-card h1 {
   margin: 0 0 6px;
   color: #0f172a;
   font-size: 1.625rem;
@@ -424,13 +454,15 @@ button, a {
   text-wrap: balance;
 }
 
-.otp-card form, .admin-login-form {
+.otp-card form,
+.admin-login-form {
   display: grid;
   gap: 16px;
   margin-top: 24px;
 }
 
-.otp-card label, .admin-login-form label {
+.otp-card label,
+.admin-login-form label {
   display: grid;
   gap: 6px;
   color: #334155;
@@ -438,8 +470,12 @@ button, a {
   font-weight: 600;
 }
 
-.otp-card input, .otp-card select, .otp-card textarea,
-.admin-login-form input, .admin-login-form select, .admin-login-form textarea {
+.otp-card input,
+.otp-card select,
+.otp-card textarea,
+.admin-login-form input,
+.admin-login-form select,
+.admin-login-form textarea {
   width: 100%;
   height: 40px;
   padding: 8px 12px;
@@ -449,17 +485,24 @@ button, a {
   background: #ffffff;
   font: inherit;
   font-size: 14px;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
 }
 
-.otp-card input:focus, .otp-card select:focus, .otp-card textarea:focus,
-.admin-login-form input:focus, .admin-login-form select:focus, .admin-login-form textarea:focus {
+.otp-card input:focus,
+.otp-card select:focus,
+.otp-card textarea:focus,
+.admin-login-form input:focus,
+.admin-login-form select:focus,
+.admin-login-form textarea:focus {
   border-color: #2563eb;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
   outline: none;
 }
 
-.otp-card textarea, .admin-login-form textarea {
+.otp-card textarea,
+.admin-login-form textarea {
   height: 100px;
   resize: vertical;
 }
@@ -549,10 +592,13 @@ button, a {
 
 /* Responsive Grid Fallbacks */
 @media (max-width: 900px) {
-  .hero, .statement-grid {
+  .hero,
+  .statement-grid {
     grid-template-columns: 1fr;
   }
-  .workflow-grid, .benefit-cards, .role-grid {
+  .workflow-grid,
+  .benefit-cards,
+  .role-grid {
     grid-template-columns: 1fr;
   }
 }

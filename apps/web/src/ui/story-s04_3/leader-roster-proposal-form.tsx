@@ -18,24 +18,42 @@ export function LeaderRosterProposalForm() {
     initialState,
   );
   return (
-    <section className="roster-proposal-card" aria-labelledby="leader-roster-title">
+    <section
+      className="roster-proposal-card"
+      aria-labelledby="leader-roster-title"
+    >
       <h2 id="leader-roster-title">Đề xuất cập nhật thành viên</h2>
-      <p>Roster chỉ thay đổi sau khi Admin duyệt. Đổi nhóm trưởng dùng luồng riêng ở bên dưới.</p>
+      <p>
+        Roster chỉ thay đổi sau khi Admin duyệt. Đổi nhóm trưởng dùng luồng
+        riêng ở bên dưới.
+      </p>
       <p className="form-hint">
-        Tải đúng mẫu trước khi nhập. Chế độ Snapshot thay toàn bộ roster của nhóm;
-        Delta chỉ áp dụng các thao tác được ghi rõ trong cột thao tác.
+        Tải đúng mẫu trước khi nhập. Chế độ Snapshot thay toàn bộ roster của
+        nhóm; Delta chỉ áp dụng các thao tác được ghi rõ trong cột thao tác.
       </p>
       <div className="button-row" aria-label="Tải mẫu roster">
-        <a className="button button--secondary" href="/quan-tri/nhap-du-lieu/template.csv?mode=SNAPSHOT">
+        <a
+          className="button button--secondary"
+          href="/quan-tri/nhap-du-lieu/template.csv?mode=SNAPSHOT"
+        >
           Tải mẫu CSV Snapshot
         </a>
-        <a className="button button--secondary" href="/quan-tri/nhap-du-lieu/template.xlsx?mode=SNAPSHOT">
+        <a
+          className="button button--secondary"
+          href="/quan-tri/nhap-du-lieu/template.xlsx?mode=SNAPSHOT"
+        >
           Tải mẫu Excel Snapshot
         </a>
-        <a className="button button--secondary" href="/quan-tri/nhap-du-lieu/template.csv?mode=DELTA">
+        <a
+          className="button button--secondary"
+          href="/quan-tri/nhap-du-lieu/template.csv?mode=DELTA"
+        >
           Tải mẫu CSV Delta
         </a>
-        <a className="button button--secondary" href="/quan-tri/nhap-du-lieu/template.xlsx?mode=DELTA">
+        <a
+          className="button button--secondary"
+          href="/quan-tri/nhap-du-lieu/template.xlsx?mode=DELTA"
+        >
           Tải mẫu Excel Delta
         </a>
       </div>
@@ -45,12 +63,19 @@ export function LeaderRosterProposalForm() {
             Chế độ thay đổi
             <select name="mode" defaultValue="SNAPSHOT">
               <option value="SNAPSHOT">Snapshot — thay roster của nhóm</option>
-              <option value="DELTA">Delta — thêm, cập nhật hoặc vô hiệu theo cột thao tác</option>
+              <option value="DELTA">
+                Delta — thêm, cập nhật hoặc vô hiệu theo cột thao tác
+              </option>
             </select>
           </label>
           <label>
             File roster CSV hoặc XLSX
-            <input name="roster" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required />
+            <input
+              name="roster"
+              type="file"
+              accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              required
+            />
           </label>
           <button className="button button--secondary" disabled={previewing}>
             {previewing ? "Đang tạo preview…" : "Xem preview"}
@@ -58,7 +83,11 @@ export function LeaderRosterProposalForm() {
         </form>
       ) : (
         <form action={submitAction} className="inline-form">
-          <input type="hidden" name="proposalId" value={previewState.proposalId} />
+          <input
+            type="hidden"
+            name="proposalId"
+            value={previewState.proposalId}
+          />
           <button className="button button--primary" disabled={submitting}>
             {submitting ? "Đang gửi…" : "Gửi Admin duyệt"}
           </button>
@@ -66,10 +95,26 @@ export function LeaderRosterProposalForm() {
       )}
       {previewState.groups?.length ? (
         <p className="form-hint">
-          {previewState.groups.map((group) => `${group.code}: ${group.members} thành viên, ${group.leaderCount} Leader`).join(" · ")}
+          {previewState.groups
+            .map(
+              (group) =>
+                `${group.code}: ${group.members} thành viên, ${group.leaderCount} Leader`,
+            )
+            .join(" · ")}
         </p>
       ) : null}
-      {(previewState.message || submitState.message) ? <p role="status" className={previewState.status === "error" || submitState.status === "error" ? "form-error" : "form-hint"}>{submitState.message || previewState.message}</p> : null}
+      {previewState.message || submitState.message ? (
+        <p
+          role="status"
+          className={
+            previewState.status === "error" || submitState.status === "error"
+              ? "form-error"
+              : "form-hint"
+          }
+        >
+          {submitState.message || previewState.message}
+        </p>
+      ) : null}
     </section>
   );
 }

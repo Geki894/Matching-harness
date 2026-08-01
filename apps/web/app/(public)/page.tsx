@@ -65,7 +65,16 @@ export default async function LandingPage({ searchParams }: LandingPageProps) {
           href="#dau-trang"
           aria-label="Mentor Booking, về đầu trang"
         >
-          <img src="/logo.png" alt="Logo Mentor Booking" style={{ width: "32px", height: "32px", borderRadius: "8px", objectFit: "cover" }} />
+          <img
+            src="/logo.png"
+            alt="Logo Mentor Booking"
+            style={{
+              width: "32px",
+              height: "32px",
+              borderRadius: "8px",
+              objectFit: "cover",
+            }}
+          />
           Mentor Booking
         </a>
         <nav aria-label="Điều hướng trang chủ">
@@ -117,8 +126,23 @@ export default async function LandingPage({ searchParams }: LandingPageProps) {
               const Icon = workflowIcons[index];
               return (
                 <li key={number}>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "12px" }}>
-                    <span style={{ fontSize: "14px", fontWeight: 700, color: "#2563eb" }}>{number}</span>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      marginBottom: "12px",
+                    }}
+                  >
+                    <span
+                      style={{
+                        fontSize: "14px",
+                        fontWeight: 700,
+                        color: "#2563eb",
+                      }}
+                    >
+                      {number}
+                    </span>
                     <Icon size={20} color="#2563eb" />
                   </div>
                   <h3>{title}</h3>
@@ -142,14 +166,28 @@ export default async function LandingPage({ searchParams }: LandingPageProps) {
           </div>
           <div className="benefit-cards">
             <article>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  marginBottom: "8px",
+                }}
+              >
                 <Users size={20} color="#2563eb" />
                 <h3 style={{ margin: 0 }}>Nhóm sinh viên / startup</h3>
               </div>
               <p>Chuẩn bị đề tài và gửi yêu cầu gặp có bối cảnh rõ ràng.</p>
             </article>
             <article>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  marginBottom: "8px",
+                }}
+              >
                 <Briefcase size={20} color="#2563eb" />
                 <h3 style={{ margin: 0 }}>Mentor / nhà đầu tư</h3>
               </div>
@@ -159,7 +197,14 @@ export default async function LandingPage({ searchParams }: LandingPageProps) {
               </p>
             </article>
             <article>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  marginBottom: "8px",
+                }}
+              >
                 <GraduationCap size={20} color="#2563eb" />
                 <h3 style={{ margin: 0 }}>Nhà trường</h3>
               </div>
@@ -190,13 +235,25 @@ export default async function LandingPage({ searchParams }: LandingPageProps) {
             {roleOptions.map((role) => (
               <a className="role-card" href={role.href} key={role.id}>
                 <span>
-                  {role.id === "nhom" ? <Users size={20} /> : role.id === "chuyen-mon" ? <Briefcase size={20} /> : <ShieldCheck size={20} />}
+                  {role.id === "nhom" ? (
+                    <Users size={20} />
+                  ) : role.id === "chuyen-mon" ? (
+                    <Briefcase size={20} />
+                  ) : (
+                    <ShieldCheck size={20} />
+                  )}
                 </span>
                 <div>
                   <h3>{role.title}</h3>
                   <p>{role.description}</p>
                 </div>
-                <strong style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                <strong
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "4px",
+                  }}
+                >
                   Tiếp tục <ArrowRight size={14} />
                 </strong>
               </a>

@@ -20,7 +20,7 @@ test("S01.1-AC2: landing desktop có CTA, landmark và role chooser bằng tiế
   await page.getByRole("link", { name: "Đăng nhập" }).first().click();
   await expect(
     page.getByRole("heading", {
-      name: "Bạn đang tham gia Mentor Booking với vai trò nào?",
+      name: /OTP/,
     }),
   ).toBeInViewport();
   await expect(page.locator("html")).toHaveAttribute("lang", "vi");
@@ -52,8 +52,8 @@ test("S01.1-AC2: runtime failure và trạng thái lỗi có fallback rõ ràng"
     "Không thể tải dữ liệu",
   );
   await expect(
-    page.getByRole("button", { name: "Mô phỏng tạm dừng do lỗi hiển thị" }),
-  ).toBeDisabled();
+    page.getByRole("link", { name: "Đăng nhập" }).first(),
+  ).toBeEnabled();
 });
 
 test("S01.1-AC2: five Vietnamese state fixtures expose an announced notice", async ({

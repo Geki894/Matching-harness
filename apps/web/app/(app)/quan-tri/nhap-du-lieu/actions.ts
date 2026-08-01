@@ -96,7 +96,10 @@ export async function applyRosterComponentAction(
 ): Promise<RosterApplyState> {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
   if (!token) {
-    return { outcome: "error", message: "Phiên quản trị đã hết hạn. Hãy đăng nhập lại." };
+    return {
+      outcome: "error",
+      message: "Phiên quản trị đã hết hạn. Hãy đăng nhập lại.",
+    };
   }
   try {
     const result = await applyRosterComponent({
@@ -112,13 +115,25 @@ export async function applyRosterComponentAction(
       };
     }
     if (result.outcome === "ALREADY_APPLIED") {
-      return { outcome: "success", message: "Nhóm này đã được áp từ preview hiện tại." };
+      return {
+        outcome: "success",
+        message: "Nhóm này đã được áp từ preview hiện tại.",
+      };
     }
     if (result.outcome === "PREVIEW_EXPIRED") {
-      return { outcome: "error", message: "Preview đã hết hạn. Hãy tạo lại preview trước khi áp dụng." };
+      return {
+        outcome: "error",
+        message: "Preview đã hết hạn. Hãy tạo lại preview trước khi áp dụng.",
+      };
     }
-    return { outcome: "error", message: "Không thể áp nhóm này vì dữ liệu hoặc phiên bản đã thay đổi." };
+    return {
+      outcome: "error",
+      message: "Không thể áp nhóm này vì dữ liệu hoặc phiên bản đã thay đổi.",
+    };
   } catch {
-    return { outcome: "error", message: "Không thể áp roster ở thời điểm này. Hãy thử lại." };
+    return {
+      outcome: "error",
+      message: "Không thể áp roster ở thời điểm này. Hãy thử lại.",
+    };
   }
 }

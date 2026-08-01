@@ -50,7 +50,10 @@ export async function previewProfessionalImport(
       preview,
     });
     if (persisted.outcome !== "PREVIEW_CREATED" || !persisted.previewId) {
-      return { status: "error", message: "Không thể khóa preview import. Hãy thử lại." };
+      return {
+        status: "error",
+        message: "Không thể khóa preview import. Hãy thử lại.",
+      };
     }
     return {
       status: "preview",

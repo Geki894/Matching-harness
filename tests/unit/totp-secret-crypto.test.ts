@@ -13,7 +13,11 @@ describe("mã hóa TOTP phía server", () => {
     const encrypted = encryptTotpSecret(secret);
     expect(encrypted).not.toContain(secret);
     expect(decryptTotpSecret(encrypted)).toBe(secret);
-    expect(() => decryptTotpSecret(encrypted.replace(/^[a-zA-Z0-9]/, (c) => (c === "A" ? "B" : "A")))).toThrow();
+    expect(() =>
+      decryptTotpSecret(
+        encrypted.replace(/^[a-zA-Z0-9]/, (c) => (c === "A" ? "B" : "A")),
+      ),
+    ).toThrow();
   });
 
   it("từ chối khi khóa server không có hoặc sai độ dài", async () => {

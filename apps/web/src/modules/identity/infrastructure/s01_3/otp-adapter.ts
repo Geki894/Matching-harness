@@ -76,7 +76,9 @@ export async function readProfessionalDraftFromProof(input: {
   });
 }
 
-export async function readProfessionalDraftFromOnboardingSession(token: string) {
+export async function readProfessionalDraftFromOnboardingSession(
+  token: string,
+) {
   return rpc<{
     outcome: "DRAFT" | "NO_DRAFT" | "FORBIDDEN";
     profileId?: string;

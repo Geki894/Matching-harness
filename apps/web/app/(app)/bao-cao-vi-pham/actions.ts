@@ -11,9 +11,11 @@ export async function submitReportAction(formData: FormData) {
   const token = (await cookies()).get("mentor_booking_session")?.value;
   if (!token) redirect("/dang-nhap");
 
-  const targetType = String(formData.get("targetType") ?? "PROFESSIONAL") as "GROUP" | "PROFESSIONAL" | "MEETING";
+  const targetType = String(formData.get("targetType") ?? "PROFESSIONAL") as
+    "GROUP" | "PROFESSIONAL" | "MEETING";
   const targetId = String(formData.get("targetId") ?? "");
-  const category = String(formData.get("category") ?? "OTHER") as "NO_SHOW" | "UNPROFESSIONAL" | "POLICY_VIOLATION" | "OTHER";
+  const category = String(formData.get("category") ?? "OTHER") as
+    "NO_SHOW" | "UNPROFESSIONAL" | "POLICY_VIOLATION" | "OTHER";
   const reasonText = String(formData.get("reasonText") ?? "").trim();
   const evidenceUrl = String(formData.get("evidenceUrl") ?? "").trim();
 

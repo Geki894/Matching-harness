@@ -73,7 +73,11 @@ export async function recordPersonInvitationDelivery(input: {
   const { url, key } = config();
   const response = await fetch(`${url}/record_person_invitation_delivery`, {
     method: "POST",
-    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify({
       p_admin_token_hash: hash(input.adminToken),
       p_invitation_id: input.invitationId,
@@ -95,7 +99,11 @@ export async function claimPersonInvitation(input: {
   const { url, key } = config();
   const response = await fetch(`${url}/claim_person_invitation`, {
     method: "POST",
-    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify({
       p_proof_id: input.proofId,
       p_proof_hash: hash(input.proof),
@@ -104,6 +112,7 @@ export async function claimPersonInvitation(input: {
     }),
     cache: "no-store",
   });
-  if (!response.ok) throw new Error(`PERSON_INVITATION_CLAIM_RPC_${response.status}`);
+  if (!response.ok)
+    throw new Error(`PERSON_INVITATION_CLAIM_RPC_${response.status}`);
   return (await response.json()) as string;
 }

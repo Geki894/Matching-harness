@@ -55,7 +55,9 @@ test("S04.4: email chưa có vai trò có thể bắt đầu đăng ký Mentor/N
   await expect(
     page.getByRole("heading", { name: "Đăng ký hồ sơ chuyên môn" }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Tôi là Mentor" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Tôi là Mentor" }),
+  ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Tôi là Nhà đầu tư" }),
   ).toBeVisible();

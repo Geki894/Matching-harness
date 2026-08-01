@@ -7,10 +7,14 @@ export default async function DangNhapPage({
   searchParams: Promise<{ email?: string; flow?: string }>;
 }) {
   const params = await searchParams;
-  const onboardingToken = (await cookies()).get("mentor_booking_professional_onboarding")?.value;
+  const onboardingToken = (await cookies()).get(
+    "mentor_booking_professional_onboarding",
+  )?.value;
   const existingDraft =
     params.flow === "professional" && onboardingToken
-      ? await readProfessionalDraftFromOnboardingSession(onboardingToken).catch(() => ({ outcome: "FORBIDDEN" as const }))
+      ? await readProfessionalDraftFromOnboardingSession(onboardingToken).catch(
+          () => ({ outcome: "FORBIDDEN" as const }),
+        )
       : { outcome: "FORBIDDEN" as const };
   return (
     <main className="auth-shell">
@@ -21,11 +25,19 @@ export default async function DangNhapPage({
         initialEmail={params.email ?? ""}
         professionalFlow={params.flow === "professional"}
         hasProfessionalProof={
-          existingDraft.outcome === "NO_DRAFT" || existingDraft.outcome === "DRAFT"
+          existingDraft.outcome === "NO_DRAFT" ||
+          existingDraft.outcome === "DRAFT"
         }
         initialProfessionalDraft={
-          existingDraft.outcome === "DRAFT" && existingDraft.profileId && existingDraft.profileType && typeof existingDraft.version === "number"
-            ? { profileId: existingDraft.profileId, profileType: existingDraft.profileType, version: existingDraft.version }
+          existingDraft.outcome === "DRAFT" &&
+          existingDraft.profileId &&
+          existingDraft.profileType &&
+          typeof existingDraft.version === "number"
+            ? {
+                profileId: existingDraft.profileId,
+                profileType: existingDraft.profileType,
+                version: existingDraft.version,
+              }
             : undefined
         }
       />

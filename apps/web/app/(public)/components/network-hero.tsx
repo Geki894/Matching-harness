@@ -70,7 +70,10 @@ export function NetworkHero() {
   return (
     <section className="hero" ref={sectionRef} aria-labelledby="hero-title">
       <div className="hero__copy">
-        <p className="eyebrow" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+        <p
+          className="eyebrow"
+          style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
+        >
           <Sparkles size={14} /> NỀN TẢNG KẾT NỐI KHỞI NGHIỆP
         </p>
         <h1 id="hero-title">Đưa dự án đến đúng người có thể giúp nó tiến xa</h1>
@@ -95,12 +98,23 @@ export function NetworkHero() {
         data-fallback={heroFailed ? "hero-failure" : "none"}
         data-testid="hero-network"
         aria-hidden="true"
-        style={{ padding: "16px", display: "flex", alignItems: "center", justifyContent: "center" }}
+        style={{
+          padding: "16px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
       >
         <img
           src="/hero-illustration.png"
           alt="Minh họa kết nối Mentor Booking"
-          style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "16px", boxShadow: "0 10px 25px rgba(0,0,0,0.1)" }}
+          style={{
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            borderRadius: "16px",
+            boxShadow: "0 10px 25px rgba(0,0,0,0.1)",
+          }}
         />
       </div>
     </section>

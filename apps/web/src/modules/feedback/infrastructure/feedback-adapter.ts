@@ -1,7 +1,8 @@
 import "server-only";
 import { createHash } from "node:crypto";
 
-const hash = (value: string) => createHash("sha256").update(value).digest("hex");
+const hash = (value: string) =>
+  createHash("sha256").update(value).digest("hex");
 
 function config() {
   const url = process.env.SUPABASE_URL;
@@ -100,7 +101,10 @@ export async function createOrUpdateMeetingNote(input: {
   });
 }
 
-export async function readMeetingFeedbackAndNotes(sessionToken: string, meetingId: string) {
+export async function readMeetingFeedbackAndNotes(
+  sessionToken: string,
+  meetingId: string,
+) {
   return rpc<{
     outcome: string;
     meetingId?: string;

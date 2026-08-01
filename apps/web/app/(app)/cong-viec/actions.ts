@@ -162,18 +162,32 @@ export async function dispatchInvitationAction(
       idempotencyKey: `ui-invitation-${randomUUID()}`,
       proposalAcknowledged: formData.get("proposalAcknowledged") === "on",
     });
-    if (!result.invitationId || !["PENDING_DELIVERY", "ACTIVE_INVITATION_EXISTS"].includes(result.outcome)) {
-      return { status: "error", message: "Không thể tạo lời mời. Hãy làm mới danh sách rồi thử lại." };
+    if (
+      !result.invitationId ||
+      !["PENDING_DELIVERY", "ACTIVE_INVITATION_EXISTS"].includes(result.outcome)
+    ) {
+      return {
+        status: "error",
+        message: "Không thể tạo lời mời. Hãy làm mới danh sách rồi thử lại.",
+      };
     }
-    const target = await readMatchingInvitationDeliveryTarget(result.invitationId);
+    const target = await readMatchingInvitationDeliveryTarget(
+      result.invitationId,
+    );
     if (target.outcome !== "PENDING_DELIVERY" || !target.email) {
-      return { status: "error", message: "Lời mời hiện không ở trạng thái có thể gửi. Hãy làm mới danh sách." };
+      return {
+        status: "error",
+        message:
+          "Lời mời hiện không ở trạng thái có thể gửi. Hãy làm mới danh sách.",
+      };
     }
     const mail = await sendBrevoDemoEmail({
       recipient: target.email,
       subject: "Mentor Booking · Lời mời hỗ trợ một nhóm",
-      textContent: "Bạn có một lời mời hỗ trợ từ nhóm trên Mentor Booking. Hãy đăng nhập hệ thống để xem đề tài, các khung giờ và phản hồi trong 36 giờ sau khi email được xác nhận gửi.",
-      htmlContent: "<p>Bạn có một lời mời hỗ trợ từ nhóm trên <strong>Mentor Booking</strong>.</p><p>Hãy đăng nhập hệ thống để xem đề tài, các khung giờ và phản hồi. Thời hạn 36 giờ chỉ bắt đầu sau khi email được Brevo tiếp nhận.</p>",
+      textContent:
+        "Bạn có một lời mời hỗ trợ từ nhóm trên Mentor Booking. Hãy đăng nhập hệ thống để xem đề tài, các khung giờ và phản hồi trong 36 giờ sau khi email được xác nhận gửi.",
+      htmlContent:
+        "<p>Bạn có một lời mời hỗ trợ từ nhóm trên <strong>Mentor Booking</strong>.</p><p>Hãy đăng nhập hệ thống để xem đề tài, các khung giờ và phản hồi. Thời hạn 36 giờ chỉ bắt đầu sau khi email được Brevo tiếp nhận.</p>",
     });
     if (mail.outcome === "ACCEPTED" && mail.receipt) {
       const outcome = await recordMatchingInvitationDeliveryResult({
@@ -182,7 +196,11 @@ export async function dispatchInvitationAction(
         outcome: "ACCEPTED",
       });
       if (outcome === "OFFERED") {
-        return { status: "offered", message: "Brevo đã tiếp nhận lời mời. Người nhận có 36 giờ để phản hồi." };
+        return {
+          status: "offered",
+          message:
+            "Brevo đã tiếp nhận lời mời. Người nhận có 36 giờ để phản hồi.",
+        };
       }
     }
     if (mail.outcome === "REJECTED") {
@@ -192,9 +210,17 @@ export async function dispatchInvitationAction(
         outcome: "REJECTED",
         reason: "EMAIL_REJECTED",
       });
-      return { status: "error", message: "Brevo từ chối email; lời mời đã được thu hồi để nhóm chọn người khác." };
+      return {
+        status: "error",
+        message:
+          "Brevo từ chối email; lời mời đã được thu hồi để nhóm chọn người khác.",
+      };
     }
-    return { status: "offered", message: "Đã tạo lời mời nội bộ nhưng chưa gửi email thật vì egress demo hoặc allowlist không cho phép người nhận này. Deadline 36 giờ chưa bắt đầu." };
+    return {
+      status: "offered",
+      message:
+        "Đã tạo lời mời nội bộ nhưng chưa gửi email thật vì egress demo hoặc allowlist không cho phép người nhận này. Deadline 36 giờ chưa bắt đầu.",
+    };
   } catch {
     return {
       status: "error",

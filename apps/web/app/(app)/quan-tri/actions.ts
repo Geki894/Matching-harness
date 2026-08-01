@@ -18,8 +18,14 @@ import {
   recreateOnlineMeetingWithoutAttendee,
   removeOnlineMeetingAttendee,
 } from "../../../src/modules/communications/infrastructure/s03_4/calendar-oauth";
-import { runBrevoDemoSmoke, sendBrevoDemoEmail } from "../../../src/modules/communications/infrastructure/s03_2/brevo-mail";
-import { issuePersonInvitation, recordPersonInvitationDelivery } from "../../../src/modules/groups/infrastructure/s04_6/person-invitation-adapter";
+import {
+  runBrevoDemoSmoke,
+  sendBrevoDemoEmail,
+} from "../../../src/modules/communications/infrastructure/s03_2/brevo-mail";
+import {
+  issuePersonInvitation,
+  recordPersonInvitationDelivery,
+} from "../../../src/modules/groups/infrastructure/s04_6/person-invitation-adapter";
 import { reviewLeaderRosterProposal } from "../../../src/modules/groups/infrastructure/s04_3/leader-transfer-adapter";
 import { resolveDeadLetter } from "../../../src/modules/communications/infrastructure/s03_1/outbox-operations-adapter";
 
@@ -29,13 +35,24 @@ export async function resolveDeadLetterAction(formData: FormData) {
   const deadLetterId = String(formData.get("deadLetterId") ?? "");
   const decision = String(formData.get("decision") ?? "");
   const reason = String(formData.get("reason") ?? "").trim();
-  if (!deadLetterId || !["ACKNOWLEDGE", "REQUEUE", "SUPERSEDE"].includes(decision) || !reason) {
+  if (
+    !deadLetterId ||
+    !["ACKNOWLEDGE", "REQUEUE", "SUPERSEDE"].includes(decision) ||
+    !reason
+  ) {
     redirect("/quan-tri?outbox=failed");
   }
   try {
-    const outcome = await resolveDeadLetter({ adminToken: token, deadLetterId, decision: decision as "ACKNOWLEDGE" | "REQUEUE" | "SUPERSEDE", reason });
+    const outcome = await resolveDeadLetter({
+      adminToken: token,
+      deadLetterId,
+      decision: decision as "ACKNOWLEDGE" | "REQUEUE" | "SUPERSEDE",
+      reason,
+    });
     revalidatePath("/quan-tri");
-    redirect(`/quan-tri?outbox=${outcome === "RESOLVED" ? "resolved" : "failed"}`);
+    redirect(
+      `/quan-tri?outbox=${outcome === "RESOLVED" ? "resolved" : "failed"}`,
+    );
   } catch {
     redirect("/quan-tri?outbox=failed");
   }
@@ -57,9 +74,14 @@ export async function runBrevoDemoSmokeAction() {
 export async function issuePersonInvitationAction(formData: FormData) {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
   if (!token) redirect("/quan-tri/dang-nhap");
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
   const targetKind = String(formData.get("targetKind") ?? "");
-  if (!/^\S+@\S+\.\S+$/.test(email) || !["LEADER", "MENTOR", "NHA_DAU_TU"].includes(targetKind)) {
+  if (
+    !/^\S+@\S+\.\S+$/.test(email) ||
+    !["LEADER", "MENTOR", "NHA_DAU_TU"].includes(targetKind)
+  ) {
     redirect("/quan-tri?invite=invalid");
   }
 
@@ -82,7 +104,12 @@ export async function issuePersonInvitationAction(formData: FormData) {
         htmlContent: `<p>Bạn nhận được lời mời <strong>${targetKind}</strong> cho Mentor Booking.</p><p><a href="http://localhost:3000/tham-gia?token=${invitationToken}">Xác nhận mailbox</a></p><p>Việc nhận email không tự cấp quyền.</p>`,
       });
       if (mail.outcome === "ACCEPTED" && mail.receipt) {
-        await recordPersonInvitationDelivery({ adminToken: token, invitationId: result.invitationId, providerReceipt: mail.receipt, outcome: "ACCEPTED" });
+        await recordPersonInvitationDelivery({
+          adminToken: token,
+          invitationId: result.invitationId,
+          providerReceipt: mail.receipt,
+          outcome: "ACCEPTED",
+        });
         destination = "/quan-tri?invite=delivered";
       } else if (mail.outcome === "REJECTED") {
         await recordPersonInvitationDelivery({
@@ -146,7 +173,9 @@ export async function reopenProfessionalProfileAction(formData: FormData) {
     reason: String(formData.get("reason") ?? ""),
   });
   revalidatePath("/quan-tri");
-  redirect(`/quan-tri?professional=${outcome === "REOPENED" ? "reopened" : "failed"}`);
+  redirect(
+    `/quan-tri?professional=${outcome === "REOPENED" ? "reopened" : "failed"}`,
+  );
 }
 export async function revokeProfessionalProfileAction(formData: FormData) {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
@@ -158,7 +187,9 @@ export async function revokeProfessionalProfileAction(formData: FormData) {
     reason: String(formData.get("reason") ?? ""),
   });
   revalidatePath("/quan-tri");
-  redirect(`/quan-tri?professional=${outcome === "REVOKED" ? "revoked" : "failed"}`);
+  redirect(
+    `/quan-tri?professional=${outcome === "REVOKED" ? "revoked" : "failed"}`,
+  );
 }
 
 export async function reviewLeaderRosterProposalAction(formData: FormData) {
@@ -241,12 +272,15 @@ export async function resolveOutcomeDisputeAction(formData: FormData) {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
   if (!token) redirect("/quan-tri/dang-nhap");
   const disputeId = String(formData.get("disputeId") ?? "");
-  const resolution = String(formData.get("resolution") ?? "COMPLETED") as "COMPLETED" | "IDENTIFIED_SIDE_NO_SHOW" | "INSUFFICIENT_EVIDENCE";
-  const faultSide = String(formData.get("faultSide") ?? "NONE") as "GROUP" | "PROFESSIONAL" | "BOTH" | "NONE";
+  const resolution = String(formData.get("resolution") ?? "COMPLETED") as
+    "COMPLETED" | "IDENTIFIED_SIDE_NO_SHOW" | "INSUFFICIENT_EVIDENCE";
+  const faultSide = String(formData.get("faultSide") ?? "NONE") as
+    "GROUP" | "PROFESSIONAL" | "BOTH" | "NONE";
   const reason = String(formData.get("reason") ?? "").trim();
   if (!disputeId || !reason) redirect("/quan-tri?dispute=failed");
   try {
-    const { resolveOutcomeDispute } = await import("../../../src/modules/feedback/infrastructure/feedback-adapter");
+    const { resolveOutcomeDispute } =
+      await import("../../../src/modules/feedback/infrastructure/feedback-adapter");
     await resolveOutcomeDispute({
       adminSessionToken: token,
       disputeId,
@@ -264,16 +298,22 @@ export async function resolveOutcomeDisputeAction(formData: FormData) {
 export async function issueAdminSanctionAction(formData: FormData) {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
   if (!token) redirect("/quan-tri/dang-nhap");
-  const targetType = String(formData.get("targetType") ?? "PROFESSIONAL") as "GROUP" | "PROFESSIONAL";
+  const targetType = String(formData.get("targetType") ?? "PROFESSIONAL") as
+    "GROUP" | "PROFESSIONAL";
   const targetId = String(formData.get("targetId") ?? "");
-  const sanctionType = String(formData.get("sanctionType") ?? "WARNING") as "WARNING" | "RESTRICT_MATCHING" | "SOFT_BAN_TEMPORARY" | "SOFT_BAN_INDEFINITE";
+  const sanctionType = String(formData.get("sanctionType") ?? "WARNING") as
+    | "WARNING"
+    | "RESTRICT_MATCHING"
+    | "SOFT_BAN_TEMPORARY"
+    | "SOFT_BAN_INDEFINITE";
   const durationDaysStr = formData.get("durationDays");
   const durationDays = durationDaysStr ? Number(durationDaysStr) : undefined;
   const reason = String(formData.get("reason") ?? "").trim();
 
   if (!targetId || !reason) redirect("/quan-tri?sanction=failed");
   try {
-    const { issueAdminSanction } = await import("../../../src/modules/enforcement/infrastructure/enforcement-adapter");
+    const { issueAdminSanction } =
+      await import("../../../src/modules/enforcement/infrastructure/enforcement-adapter");
     await issueAdminSanction({
       adminSessionToken: token,
       targetType,
@@ -293,14 +333,16 @@ export async function decideSanctionAppealAction(formData: FormData) {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
   if (!token) redirect("/quan-tri/dang-nhap");
   const appealId = String(formData.get("appealId") ?? "");
-  const decision = String(formData.get("decision") ?? "UPHOLD") as "UPHOLD" | "SHORTEN" | "NARROW" | "LIFT";
+  const decision = String(formData.get("decision") ?? "UPHOLD") as
+    "UPHOLD" | "SHORTEN" | "NARROW" | "LIFT";
   const reason = String(formData.get("reason") ?? "").trim();
   const newDurationStr = formData.get("newDurationDays");
   const newDurationDays = newDurationStr ? Number(newDurationStr) : undefined;
 
   if (!appealId || !reason) redirect("/quan-tri?appeal=failed");
   try {
-    const { decideSanctionAppeal } = await import("../../../src/modules/enforcement/infrastructure/enforcement-adapter");
+    const { decideSanctionAppeal } =
+      await import("../../../src/modules/enforcement/infrastructure/enforcement-adapter");
     await decideSanctionAppeal({
       adminSessionToken: token,
       appealId,
@@ -314,5 +356,3 @@ export async function decideSanctionAppealAction(formData: FormData) {
     redirect("/quan-tri?appeal=failed");
   }
 }
-
-

@@ -188,11 +188,18 @@ export default async function CuocHopPage({
                   </p>
                 ))}
               <div className="button-row" style={{ marginTop: "0.5rem" }}>
-                <a href={`/danh-gia-cuoc-hop?meetingId=${item.meetingId}`} className="button button--secondary">
+                <a
+                  href={`/danh-gia-cuoc-hop?meetingId=${item.meetingId}`}
+                  className="button button--secondary"
+                >
                   Đánh giá & Ghi chú
                 </a>
               </div>
-              <form action={cancelRoomAction} className="admin-login-form" style={{ marginTop: "0.5rem" }}>
+              <form
+                action={cancelRoomAction}
+                className="admin-login-form"
+                style={{ marginTop: "0.5rem" }}
+              >
                 <input type="hidden" name="meetingId" value={item.meetingId} />
                 <label>
                   Lý do hủy

@@ -42,13 +42,11 @@ describe("Brevo demo egress", () => {
   });
 
   it("gửi payload tiếng Việt chỉ khi egress được bật và người nhận hợp lệ", async () => {
-    const request = vi
-      .fn()
-      .mockResolvedValue(
-        new Response(JSON.stringify({ messageId: "brevo-demo-001" }), {
-          status: 201,
-        }),
-      );
+    const request = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ messageId: "brevo-demo-001" }), {
+        status: 201,
+      }),
+    );
     const result = await runBrevoDemoSmoke({
       environment: { ...baseEnvironment, BREVO_LIVE_EGRESS_ENABLED: "true" },
       fetch: request as unknown as typeof fetch,

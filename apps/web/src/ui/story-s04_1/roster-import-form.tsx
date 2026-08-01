@@ -28,7 +28,10 @@ function RosterApplyButton({
         {pending ? "Đang áp…" : "Áp nhóm này"}
       </button>
       {state.outcome !== "idle" ? (
-        <span className={state.outcome === "error" ? "form-error" : "form-hint"} role="status">
+        <span
+          className={state.outcome === "error" ? "form-error" : "form-hint"}
+          role="status"
+        >
           {state.message}
         </span>
       ) : null}
