@@ -19,57 +19,67 @@ export function LeaderRosterProposalForm() {
   );
   return (
     <section
-      className="roster-proposal-card"
+      className="roster-proposal-card group-action-card"
       aria-labelledby="leader-roster-title"
     >
-      <h2 id="leader-roster-title">Đề xuất cập nhật thành viên</h2>
+      <div className="group-action-card__heading">
+        <div>
+          <p className="section-kicker">CẬP NHẬT THÀNH VIÊN</p>
+          <h2 id="leader-roster-title">Gửi danh sách thành viên mới</h2>
+        </div>
+        <span className="group-action-card__step">Admin sẽ kiểm tra</span>
+      </div>
       <p>
-        Roster chỉ thay đổi sau khi Admin duyệt. Đổi nhóm trưởng dùng luồng
-        riêng ở bên dưới.
+        Danh sách hiện tại chỉ thay đổi sau khi quản trị viên xem và duyệt đề
+        xuất của bạn.
       </p>
       <p className="form-hint">
-        Tải đúng mẫu trước khi nhập. Chế độ Snapshot thay toàn bộ roster của
-        nhóm; Delta chỉ áp dụng các thao tác được ghi rõ trong cột thao tác.
+        Bạn có thể tải mẫu, điền thông tin thành viên rồi tải lại file. Chọn
+        “Thay toàn bộ” nếu muốn thay danh sách hiện tại; chọn “Cập nhật từng
+        dòng” nếu chỉ thêm hoặc sửa một số người.
       </p>
-      <div className="button-row" aria-label="Tải mẫu roster">
+      <div
+        className="button-row roster-template-actions"
+        aria-label="Tải mẫu danh sách"
+      >
         <a
           className="button button--secondary"
           href="/quan-tri/nhap-du-lieu/template.csv?mode=SNAPSHOT"
         >
-          Tải mẫu CSV Snapshot
+          Tải mẫu CSV · Thay toàn bộ
         </a>
         <a
           className="button button--secondary"
           href="/quan-tri/nhap-du-lieu/template.xlsx?mode=SNAPSHOT"
         >
-          Tải mẫu Excel Snapshot
+          Tải mẫu Excel · Thay toàn bộ
         </a>
         <a
           className="button button--secondary"
           href="/quan-tri/nhap-du-lieu/template.csv?mode=DELTA"
         >
-          Tải mẫu CSV Delta
+          Tải mẫu CSV · Cập nhật từng dòng
         </a>
         <a
           className="button button--secondary"
           href="/quan-tri/nhap-du-lieu/template.xlsx?mode=DELTA"
         >
-          Tải mẫu Excel Delta
+          Tải mẫu Excel · Cập nhật từng dòng
         </a>
       </div>
       {!previewState.proposalId ? (
         <form action={previewAction} className="admin-login-form">
           <label>
-            Chế độ thay đổi
+            Cách cập nhật danh sách
             <select name="mode" defaultValue="SNAPSHOT">
-              <option value="SNAPSHOT">Snapshot — thay roster của nhóm</option>
+              <option value="SNAPSHOT">Thay toàn bộ danh sách</option>
               <option value="DELTA">
-                Delta — thêm, cập nhật hoặc vô hiệu theo cột thao tác
+                Cập nhật từng dòng theo cột thao tác
               </option>
             </select>
           </label>
           <label>
-            File roster CSV hoặc XLSX
+            File danh sách CSV hoặc Excel
             <input
               name="roster"
               type="file"
@@ -78,7 +88,7 @@ export function LeaderRosterProposalForm() {
             />
           </label>
           <button className="button button--secondary" disabled={previewing}>
-            {previewing ? "Đang tạo preview…" : "Xem preview"}
+            {previewing ? "Đang kiểm tra…" : "Kiểm tra danh sách"}
           </button>
         </form>
       ) : (
@@ -89,7 +99,7 @@ export function LeaderRosterProposalForm() {
             value={previewState.proposalId}
           />
           <button className="button button--primary" disabled={submitting}>
-            {submitting ? "Đang gửi…" : "Gửi Admin duyệt"}
+            {submitting ? "Đang gửi…" : "Gửi quản trị viên duyệt"}
           </button>
         </form>
       )}

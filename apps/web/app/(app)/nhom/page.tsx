@@ -15,19 +15,53 @@ export default async function NhomPage() {
     ReturnType<typeof readLeaderRoster>
   >;
   return (
-    <main className="auth-shell">
-      <section className="otp-card">
+    <main className="auth-shell group-page-shell">
+      <section className="otp-card group-page-card">
         <p className="section-kicker">NHÓM CỦA TÔI</p>
-        <h1>{authorizedRoster.groupName ?? authorizedRoster.groupCode}</h1>
-        <p>
-          Chỉ nhóm trưởng hiện tại có thể khởi tạo chuyển giao. Người được chọn
-          có 48 giờ để xác nhận bằng email của chính họ.
-        </p>
-        <GroupTransferForm
-          members={(authorizedRoster.members ?? []).filter(
-            (member) => member.role === "MEMBER",
-          )}
-        />
+        <div className="group-page__heading">
+          <div>
+            <h1>{authorizedRoster.groupName ?? authorizedRoster.groupCode}</h1>
+            <p>
+              Quản lý thành viên, chuyển quyền trưởng nhóm và gửi đề xuất cập
+              nhật.
+            </p>
+          </div>
+          <span className="group-page__code">
+            Mã nhóm: {authorizedRoster.groupCode}
+          </span>
+        </div>
+        <div className="group-page__overview" aria-label="Tổng quan nhóm">
+          <div>
+            <span>Thành viên</span>
+            <strong>{authorizedRoster.members?.length ?? 0}</strong>
+          </div>
+          <div>
+            <span>Quyền hiện tại</span>
+            <strong>Trưởng nhóm</strong>
+          </div>
+          <div>
+            <span>Trạng thái</span>
+            <strong>Đang hoạt động</strong>
+          </div>
+        </div>
+        <section className="group-action-card" aria-labelledby="transfer-title">
+          <div className="group-action-card__heading">
+            <div>
+              <p className="section-kicker">CHUYỂN QUYỀN</p>
+              <h2 id="transfer-title">Chuyển quyền trưởng nhóm</h2>
+            </div>
+            <span className="group-action-card__step">Xác nhận qua email</span>
+          </div>
+          <p>
+            Chọn một thành viên phù hợp. Người đó sẽ nhận email và có 48 giờ để
+            xác nhận.
+          </p>
+          <GroupTransferForm
+            members={(authorizedRoster.members ?? []).filter(
+              (member) => member.role === "MEMBER",
+            )}
+          />
+        </section>
         <LeaderRosterProposalForm />
       </section>
     </main>

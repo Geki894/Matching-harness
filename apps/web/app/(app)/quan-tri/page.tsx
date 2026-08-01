@@ -7,7 +7,6 @@ import {
   readProfessionalReviewQueue,
   readRecipientContainmentQueue,
 } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
-import { SessionControls } from "../../../src/ui/foundation/session-controls";
 import { readPersonInvitationQueue } from "../../../src/modules/groups/infrastructure/s04_6/person-invitation-adapter";
 import { readLeaderRosterProposalQueue } from "../../../src/modules/groups/infrastructure/s04_3/leader-transfer-adapter";
 import { readOutboxOperations } from "../../../src/modules/communications/infrastructure/s03_1/outbox-operations-adapter";
@@ -876,8 +875,6 @@ export default async function QuanTriPage({
             </article>
           ))
         )}
-
-        <SessionControls />
       </section>
     </main>
   );

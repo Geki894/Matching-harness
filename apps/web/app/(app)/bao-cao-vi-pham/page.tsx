@@ -1,6 +1,5 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { resolveCourseSession } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
 import { readUserSanctionsAndAppeals } from "../../../src/modules/enforcement/infrastructure/enforcement-adapter";
 import { submitReportAction, submitAppealAction } from "./actions";
@@ -26,16 +25,15 @@ export default async function BaoCaoViPhamPage({
   const appeals = data.appeals ?? [];
 
   return (
-    <main className="auth-shell">
-      <section className="otp-card" style={{ maxWidth: "800px" }}>
-        <div style={{ marginBottom: "1rem" }}>
-          <Link href="/cong-viec" className="link-button">
-            &larr; Quay lại Trang tổng quan
-          </Link>
+    <main className="auth-shell report-page-shell">
+      <section className="otp-card report-page-card">
+        <div className="report-page__header">
+          <p className="section-kicker">KỶ LUẬT & BÁO CÁO VI PHẠM</p>
+          <h1>Báo cáo vi phạm & Kháng nghị quyết định</h1>
+          <p>
+            Gửi thông tin để đội ngũ quản trị kiểm tra và hỗ trợ bạn công bằng.
+          </p>
         </div>
-
-        <p className="section-kicker">KỶ LUẬT & BÁO CÁO VI PHẠM</p>
-        <h1>Báo cáo vi phạm & Kháng nghị quyết định</h1>
 
         {reportSent ? (
           <div
@@ -69,6 +67,7 @@ export default async function BaoCaoViPhamPage({
         {/* SECTION 1: ACTIVE SANCTIONS & APPEALS */}
         {sanctions.length > 0 ? (
           <section
+            className="sanctions-panel"
             style={{
               marginBottom: "2.5rem",
               border: "1px solid #fecaca",
@@ -87,6 +86,7 @@ export default async function BaoCaoViPhamPage({
               return (
                 <article
                   key={sanction.sanctionId}
+                  className="sanction-card"
                   style={{
                     background: "#ffffff",
                     padding: "1rem",
@@ -171,7 +171,7 @@ export default async function BaoCaoViPhamPage({
                       </summary>
                       <form
                         action={submitAppealAction}
-                        className="admin-login-form"
+                        className="admin-login-form report-form"
                         style={{ marginTop: "0.5rem" }}
                       >
                         <input
@@ -215,21 +215,18 @@ export default async function BaoCaoViPhamPage({
         ) : null}
 
         {/* SECTION 2: SUBMIT NEW REPORT */}
-        <section>
+        <section className="report-form-section">
           <h2>Tạo báo cáo vi phạm đối phương</h2>
-          <p
-            style={{
-              fontSize: "0.9rem",
-              color: "#64748b",
-              marginBottom: "1rem",
-            }}
-          >
+          <p className="report-form-section__intro">
             Nếu bạn gặp tình trạng đối phương không tham gia buổi họp (No-show),
             thái độ không phù hợp hoặc vi phạm quy định, hãy gửi báo cáo để
             Admin xác minh.
           </p>
 
-          <form action={submitReportAction} className="admin-login-form">
+          <form
+            action={submitReportAction}
+            className="admin-login-form report-form"
+          >
             <label>
               Đối tượng báo cáo
               <select name="targetType" defaultValue="PROFESSIONAL">

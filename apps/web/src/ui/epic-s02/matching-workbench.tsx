@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useActionState, useState } from "react";
+import { useActionState, useState } from "react";
 import {
   createMatchingDraftAction,
   dispatchInvitationAction,
@@ -16,28 +16,14 @@ type Slot = {
   supportedModes: string[];
 };
 
-const weekdayLabels = [
-  "",
-  "Thứ Hai",
-  "Thứ Ba",
-  "Thứ Tư",
-  "Thứ Năm",
-  "Thứ Sáu",
-  "Thứ Bảy",
-];
 const draftInitial = { status: "idle" as const, message: "" };
 const rankingInitial = { status: "idle" as const, message: "", candidates: [] };
 const invitationInitial = { status: "idle" as const, message: "" };
 
-export function MatchingWorkbench({
-  sessionControls,
-  slots,
-}: {
-  sessionControls?: ReactNode;
-  slots: Slot[];
-}) {
+export function MatchingWorkbench({ slots }: { slots: Slot[] }) {
   const [step, setStep] = useState(1);
   const [picked, setPicked] = useState<string[]>([]);
+  const [weekIndex, setWeekIndex] = useState(0);
   const [person, setPerson] = useState("");
   const [draftState, draftAction, pendingDraft] = useActionState(
     createMatchingDraftAction,
@@ -54,13 +40,69 @@ export function MatchingWorkbench({
 
   const slotLabel = (slot: Slot) =>
     `${new Intl.DateTimeFormat("vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date(slot.startsAt))} · Ca ${slot.slotNumber}`;
+  const slotDateKey = (slot: Slot) =>
+    new Intl.DateTimeFormat("en-CA", {
+      day: "2-digit",
+      month: "2-digit",
+      timeZone: "Asia/Ho_Chi_Minh",
+      year: "numeric",
+    }).format(new Date(slot.startsAt));
+  const dateLabel = (dateKey: string) =>
+    new Intl.DateTimeFormat("vi-VN", {
+      day: "2-digit",
+      month: "2-digit",
+      timeZone: "Asia/Ho_Chi_Minh",
+      weekday: "short",
+    }).format(new Date(`${dateKey}T00:00:00Z`));
+  const slotTimeLabel = (slot: Slot) =>
+    new Intl.DateTimeFormat("vi-VN", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Asia/Ho_Chi_Minh",
+    }).format(new Date(slot.startsAt));
+  const slotWeekKey = (slot: Slot) => {
+    const date = new Date(`${slotDateKey(slot)}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() - (slot.weekday - 1));
+    return date.toISOString().slice(0, 10);
+  };
+  const weekKeys = Array.from(new Set(slots.map(slotWeekKey))).sort();
+  const activeWeekKey = weekKeys[weekIndex] ?? weekKeys[0];
+  const visibleSlots = slots.filter(
+    (slot) => slotWeekKey(slot) === activeWeekKey,
+  );
+  const slotDates = activeWeekKey
+    ? Array.from({ length: 7 }, (_, offset) => {
+        const date = new Date(`${activeWeekKey}T00:00:00Z`);
+        date.setUTCDate(date.getUTCDate() + offset);
+        const key = date.toISOString().slice(0, 10);
+        return { key, label: dateLabel(key) };
+      })
+    : [];
+  const slotNumbers = Array.from(
+    new Set(visibleSlots.map((slot) => slot.slotNumber)),
+  ).sort((left, right) => left - right);
+  const slotsByDateAndNumber = new Map(
+    visibleSlots.map((slot) => [
+      `${slotDateKey(slot)}-${slot.slotNumber}`,
+      slot,
+    ]),
+  );
   const selectedCandidate = rankingState.candidates.find(
     (candidate) => candidate.id === person,
   );
+  const currentMessage =
+    step === 1
+      ? draftState.message
+      : step === 2 || step === 3
+        ? rankingState.message
+        : invitationState.message;
 
   return (
-    <main className="auth-shell">
-      <section className="otp-card" aria-labelledby="matching-title">
+    <main className="auth-shell matching-workbench-shell">
+      <section
+        className="otp-card matching-workbench-card"
+        aria-labelledby="matching-title"
+      >
         <p className="section-kicker">YÊU CẦU GHÉP</p>
         <h1 id="matching-title">
           {
@@ -160,34 +202,118 @@ export function MatchingWorkbench({
                 Khung giờ chỉ là đề xuất; chưa được giữ chỗ cho tới khi người
                 được mời chấp nhận.
               </p>
-              {slots.map((slot) => (
-                <label key={`${slot.slotVersionId}-${slot.startsAt}`}>
-                  <input
-                    name="slotOccurrences"
-                    type="checkbox"
-                    value={`${slot.slotVersionId}|${slot.startsAt}`}
-                    checked={picked.includes(
-                      `${slot.slotVersionId}|${slot.startsAt}`,
-                    )}
-                    onChange={() =>
-                      setPicked((current) =>
-                        current.includes(
-                          `${slot.slotVersionId}|${slot.startsAt}`,
-                        )
-                          ? current.filter(
-                              (id) =>
-                                id !== `${slot.slotVersionId}|${slot.startsAt}`,
-                            )
-                          : [
-                              ...current,
-                              `${slot.slotVersionId}|${slot.startsAt}`,
-                            ],
+              <div className="slot-week-toolbar">
+                <strong>
+                  Tuần {weekIndex + 1}/{Math.max(weekKeys.length, 1)}
+                </strong>
+                <div className="slot-week-toolbar__actions">
+                  <button
+                    className="button button--secondary"
+                    type="button"
+                    disabled={weekIndex === 0}
+                    onClick={() =>
+                      setWeekIndex((current) => Math.max(0, current - 1))
+                    }
+                  >
+                    Tuần trước
+                  </button>
+                  <button
+                    className="button button--secondary"
+                    type="button"
+                    disabled={weekIndex >= weekKeys.length - 1}
+                    onClick={() =>
+                      setWeekIndex((current) =>
+                        Math.min(Math.max(weekKeys.length - 1, 0), current + 1),
                       )
                     }
-                  />
-                  {slotLabel(slot)}
-                </label>
-              ))}
+                  >
+                    Tuần sau
+                  </button>
+                </div>
+              </div>
+              <div className="slot-matrix-wrap">
+                <div
+                  className="slot-matrix"
+                  role="group"
+                  aria-label="Các khung giờ đề xuất"
+                  style={{
+                    gridTemplateColumns: `112px repeat(${slotDates.length}, minmax(110px, 1fr))`,
+                  }}
+                >
+                  <div className="slot-matrix__corner">Khung giờ</div>
+                  {slotDates.map((date) => (
+                    <div className="slot-matrix__date" key={date.key}>
+                      {date.label}
+                    </div>
+                  ))}
+                  {slotNumbers.flatMap((slotNumber) => {
+                    const representative = visibleSlots.find(
+                      (slot) => slot.slotNumber === slotNumber,
+                    );
+                    return [
+                      <div
+                        className="slot-matrix__row-label"
+                        key={`row-${slotNumber}`}
+                      >
+                        <strong>Ca {slotNumber}</strong>
+                        {representative ? (
+                          <span>{slotTimeLabel(representative)}</span>
+                        ) : null}
+                      </div>,
+                      ...slotDates.map((date) => {
+                        const slot = slotsByDateAndNumber.get(
+                          `${date.key}-${slotNumber}`,
+                        );
+                        if (!slot) {
+                          return (
+                            <div
+                              aria-hidden="true"
+                              className="slot-matrix__empty"
+                              key={`${date.key}-${slotNumber}`}
+                            />
+                          );
+                        }
+
+                        const value = `${slot.slotVersionId}|${slot.startsAt}`;
+                        const selected = picked.includes(value);
+                        return (
+                          <label
+                            className={`slot-matrix__cell${selected ? " is-selected" : ""}`}
+                            key={value}
+                          >
+                            <input
+                              aria-label={slotLabel(slot)}
+                              checked={selected}
+                              name="slotOccurrences"
+                              onChange={(event) => {
+                                setPicked((current) =>
+                                  event.target.checked
+                                    ? [...current, value]
+                                    : current.filter((item) => item !== value),
+                                );
+                              }}
+                              type="checkbox"
+                              value={value}
+                            />
+                            <span className="slot-matrix__status">
+                              {selected ? "Đã chọn" : "Chọn khung giờ"}
+                            </span>
+                            <span className="slot-matrix__modes">
+                              {slot.supportedModes
+                                .map((mode) =>
+                                  mode === "TRUC_TIEP"
+                                    ? "Trực tiếp"
+                                    : "Trực tuyến",
+                                )
+                                .join(" · ")}
+                            </span>
+                          </label>
+                        );
+                      }),
+                    ];
+                  })}
+                </div>
+              </div>
             </fieldset>
             <button
               className="button button--primary"
@@ -257,13 +383,11 @@ export function MatchingWorkbench({
           </form>
         ) : null}
 
-        {[draftState.message, rankingState.message, invitationState.message]
-          .filter(Boolean)
-          .map((message) => (
-            <p key={message} role="status">
-              {message}
-            </p>
-          ))}
+        {currentMessage ? (
+          <p className="matching-status" role="status">
+            {currentMessage}
+          </p>
+        ) : null}
         <div className="button-row">
           {step > 1 && invitationState.status !== "offered" ? (
             <button
@@ -302,7 +426,6 @@ export function MatchingWorkbench({
             </button>
           ) : null}
         </div>
-        {sessionControls}
       </section>
     </main>
   );

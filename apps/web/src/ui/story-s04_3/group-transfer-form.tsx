@@ -11,17 +11,20 @@ export function GroupTransferForm({
   });
   if (!members.length)
     return (
-      <p role="status">
+      <p className="form-notice" role="status">
         Nhóm chưa có thành viên đủ điều kiện nhận chuyển giao.
       </p>
     );
   return (
-    <form action={action} className="otp-verify">
+    <form action={action} className="group-action-form">
       <label>
-        Thành viên nhận quyền
+        Thành viên sẽ nhận quyền
+        <span className="form-help">
+          Người được chọn sẽ nhận email để xác nhận.
+        </span>
         <select name="targetEmail" required defaultValue="">
           <option value="" disabled>
-            Chọn thành viên
+            Chọn một thành viên
           </option>
           {members.map((member) => (
             <option key={member.email} value={member.email}>
@@ -31,7 +34,7 @@ export function GroupTransferForm({
         </select>
       </label>
       <button className="button button--primary" disabled={pending}>
-        {pending ? "Đang tạo…" : "Tạo yêu cầu chuyển nhóm trưởng"}
+        {pending ? "Đang gửi yêu cầu…" : "Gửi yêu cầu chuyển quyền"}
       </button>
       {state.message ? <p role="status">{state.message}</p> : null}
     </form>

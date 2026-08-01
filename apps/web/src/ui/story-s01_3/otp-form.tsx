@@ -32,6 +32,7 @@ export function OtpForm({
 }) {
   const router = useRouter();
   const [email, setEmail] = useState(initialEmail);
+  const [otpDialogOpen, setOtpDialogOpen] = useState(false);
   const [requestState, requestAction, requesting] = useActionState(
     requestOtp,
     initialState,
@@ -66,6 +67,17 @@ export function OtpForm({
     const destination = verifyState.destination ?? draftState.destination;
     if (destination) router.push(destination);
   }, [draftState.destination, router, verifyState.destination]);
+  useEffect(() => {
+    if (sent) setOtpDialogOpen(true);
+  }, [sent]);
+  useEffect(() => {
+    if (!otpDialogOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOtpDialogOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [otpDialogOpen]);
   if (profileState.profileSubmitted) {
     return (
       <section className="otp-card" aria-labelledby="profile-submitted-title">
@@ -130,8 +142,22 @@ export function OtpForm({
           </button>
         </form>
       ) : null}
-      {sent && (
-        <form action={verifyAction} className="otp-verify">
+      {sent && otpDialogOpen && (
+        <form
+          action={verifyAction}
+          className="otp-verify otp-verify--dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Nhập mã xác thực"
+        >
+          <button
+            className="otp-dialog-close"
+            type="button"
+            aria-label="Đóng hộp nhập mã OTP"
+            onClick={() => setOtpDialogOpen(false)}
+          >
+            ×
+          </button>
           <input name="email" type="hidden" value={email} />
           {professionalFlow ? (
             <input name="flow" type="hidden" value="professional" />
@@ -147,6 +173,15 @@ export function OtpForm({
           </button>
         </form>
       )}
+      {sent && !otpDialogOpen ? (
+        <button
+          className="button button--secondary"
+          type="button"
+          onClick={() => setOtpDialogOpen(true)}
+        >
+          Nhập mã OTP
+        </button>
+      ) : null}
       <p className="otp-notice" role="status" aria-live="polite">
         {state.message}
       </p>

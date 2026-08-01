@@ -2,7 +2,6 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { resolveCourseSession } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
 import { MatchingWorkbench } from "../../../src/ui/epic-s02/matching-workbench";
-import { SessionControls } from "../../../src/ui/foundation/session-controls";
 import { readScheduleFoundation } from "../../../src/modules/matching/infrastructure/s02_1/schedule-foundation";
 
 export default async function CongViecPage() {
@@ -18,10 +17,7 @@ export default async function CongViecPage() {
           <a href="/nhom">Quản lý nhóm</a>
         </p>
       ) : null}
-      <MatchingWorkbench
-        sessionControls={<SessionControls />}
-        slots={schedule.slots}
-      />
+      <MatchingWorkbench slots={schedule.slots} />
     </>
   );
 }

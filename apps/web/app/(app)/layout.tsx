@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "../(public)/globals.css";
+import { ApplicationShell } from "../../src/ui/foundation/application-shell";
 
 export const metadata: Metadata = {
   title: "Mentor Booking | Không gian làm việc",
@@ -27,7 +28,9 @@ export default function ApplicationLayout({
           rel="stylesheet"
         />
       </head>
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>
+        <ApplicationShell>{children}</ApplicationShell>
+      </body>
     </html>
   );
 }
