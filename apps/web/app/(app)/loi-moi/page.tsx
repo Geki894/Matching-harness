@@ -15,6 +15,7 @@ export default async function LoiMoiPage() {
   if (!token) redirect("/dang-nhap");
   const session = await resolveCourseSession(token);
   if (session.outcome !== "AUTHORIZED") redirect("/dang-nhap");
+  if (session.role === "GROUP_LEADER") redirect("/cong-viec");
   const [data, counterSlots] = await Promise.all([
     readProfileInvitations(token),
     readEligibleCounterSlots(),

@@ -9,6 +9,7 @@ export default async function CongViecPage() {
   if (!token) redirect("/dang-nhap");
   const session = await resolveCourseSession(token);
   if (session.outcome !== "AUTHORIZED") redirect("/dang-nhap");
+  if (session.role !== "GROUP_LEADER") redirect("/loi-moi");
   const schedule = await readScheduleFoundation();
   return (
     <>

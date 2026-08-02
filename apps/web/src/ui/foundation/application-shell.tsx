@@ -42,7 +42,13 @@ const authRoutes = new Set([
   "/quan-tri/kich-hoat",
 ]);
 
-export function ApplicationShell({ children }: { children: ReactNode }) {
+export function ApplicationShell({
+  children,
+  ordinaryRole,
+}: {
+  children: ReactNode;
+  ordinaryRole?: string;
+}) {
   const pathname = usePathname();
   const isAdminContext = pathname.startsWith("/quan-tri");
   if (authRoutes.has(pathname)) return <>{children}</>;
@@ -80,16 +86,21 @@ export function ApplicationShell({ children }: { children: ReactNode }) {
         {!isAdminContext ? (
           <nav>
             <p className="application-sidebar__label">Không gian làm việc</p>
-            {navigation.map(({ href, label, icon: Icon }) => (
-              <Link
-                key={href}
-                href={href}
-                className={pathname === href ? "is-active" : undefined}
-              >
-                <Icon size={18} aria-hidden="true" />
-                {label}
-              </Link>
-            ))}
+            {navigation
+              .filter(({ href }) => {
+                if (ordinaryRole === "GROUP_LEADER") return true;
+                return href !== "/cong-viec" && href !== "/nhom";
+              })
+              .map(({ href, label, icon: Icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className={pathname === href ? "is-active" : undefined}
+                >
+                  <Icon size={18} aria-hidden="true" />
+                  {label}
+                </Link>
+              ))}
           </nav>
         ) : null}
         {isAdminContext ? (

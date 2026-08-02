@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { cookies } from "next/headers";
 import "../(public)/globals.css";
 import { ApplicationShell } from "../../src/ui/foundation/application-shell";
+import { resolveCourseSession } from "../../src/modules/identity/infrastructure/s01_3/otp-adapter";
 
 export const metadata: Metadata = {
   title: "Mentor Booking | Không gian làm việc",
@@ -10,9 +12,13 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.png" },
 };
 
-export default function ApplicationLayout({
+export default async function ApplicationLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
+  const token = (await cookies()).get("mentor_booking_session")?.value;
+  const ordinarySession: { outcome: string; role?: string } = token
+    ? await resolveCourseSession(token).catch(() => ({ outcome: "FORBIDDEN" }))
+    : { outcome: "FORBIDDEN" };
   return (
     <html lang="vi" suppressHydrationWarning>
       <head>
@@ -29,7 +35,15 @@ export default function ApplicationLayout({
         />
       </head>
       <body suppressHydrationWarning>
-        <ApplicationShell>{children}</ApplicationShell>
+        <ApplicationShell
+          ordinaryRole={
+            ordinarySession.outcome === "AUTHORIZED"
+              ? ordinarySession.role
+              : undefined
+          }
+        >
+          {children}
+        </ApplicationShell>
       </body>
     </html>
   );
