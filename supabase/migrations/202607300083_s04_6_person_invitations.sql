@@ -1,7 +1,7 @@
 create table public.person_invitations (
   id uuid primary key default gen_random_uuid(),
   email text not null,
-  target_kind text not null check (target_kind in ('LEADER','MENTOR','NHA_DAU_TU')),
+  target_kind text not null check (target_kind in ('LEADER','MENTOR','INVESTOR')),
   token_hash text not null unique check (token_hash ~ '^[a-f0-9]{64}$'),
   status text not null default 'PENDING' check (status in ('PENDING','CLAIMED','EXPIRED','CANCELLED')),
   expires_at timestamptz not null,
@@ -19,7 +19,7 @@ returns jsonb language plpgsql security definer set search_path=public,pg_temp a
 declare v_actor record; v_outbox jsonb; v_id uuid;
 begin
  select * into v_actor from public.admin_config_actor(p_admin_token_hash);
- if v_actor.account_id is null or lower(trim(p_email)) !~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$' or p_target_kind not in ('LEADER','MENTOR','NHA_DAU_TU') or p_token_hash !~ '^[a-f0-9]{64}$' then return jsonb_build_object('outcome','FORBIDDEN'); end if;
+ if v_actor.account_id is null or lower(trim(p_email)) !~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$' or p_target_kind not in ('LEADER','MENTOR','INVESTOR') or p_token_hash !~ '^[a-f0-9]{64}$' then return jsonb_build_object('outcome','FORBIDDEN'); end if;
  select public.enqueue_fake_delivery('EMAIL',lower(trim(p_email)),'Mentor Booking · Lời mời tham gia',jsonb_build_object('kind',p_target_kind),'person-invitation:'||p_token_hash) into v_outbox;
  insert into public.person_invitations(email,target_kind,token_hash,expires_at,outbox_message_id,created_by) values(lower(trim(p_email)),p_target_kind,p_token_hash,clock_timestamp()+interval '7 days',(v_outbox->>'outboxId')::uuid,v_actor.account_id) returning id into v_id;
  return jsonb_build_object('outcome','PENDING_DELIVERY','invitationId',v_id);

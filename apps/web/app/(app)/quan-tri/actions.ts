@@ -28,6 +28,7 @@ import {
 } from "../../../src/modules/groups/infrastructure/s04_6/person-invitation-adapter";
 import { reviewLeaderRosterProposal } from "../../../src/modules/groups/infrastructure/s04_3/leader-transfer-adapter";
 import { resolveDeadLetter } from "../../../src/modules/communications/infrastructure/s03_1/outbox-operations-adapter";
+import { issueAdminInvitation } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
 
 export async function resolveDeadLetterAction(formData: FormData) {
   const token = (await cookies()).get("mentor_booking_admin_session")?.value;
@@ -80,7 +81,7 @@ export async function issuePersonInvitationAction(formData: FormData) {
   const targetKind = String(formData.get("targetKind") ?? "");
   if (
     !/^\S+@\S+\.\S+$/.test(email) ||
-    !["LEADER", "MENTOR", "NHA_DAU_TU"].includes(targetKind)
+    !["LEADER", "MENTOR", "INVESTOR"].includes(targetKind)
   ) {
     redirect("/quan-tri?invite=invalid");
   }
@@ -91,7 +92,7 @@ export async function issuePersonInvitationAction(formData: FormData) {
     const result = await issuePersonInvitation({
       adminToken: token,
       email,
-      targetKind: targetKind as "LEADER" | "MENTOR" | "NHA_DAU_TU",
+      targetKind: targetKind as "LEADER" | "MENTOR" | "INVESTOR",
       token: invitationToken,
     });
     if (result.outcome !== "PENDING_DELIVERY" || !result.invitationId) {
@@ -128,6 +129,41 @@ export async function issuePersonInvitationAction(formData: FormData) {
     destination = "/quan-tri?invite=failed";
   }
   redirect(destination);
+}
+
+export async function issueAdminInvitationAction(formData: FormData) {
+  const token = (await cookies()).get("mentor_booking_admin_session")?.value;
+  if (!token) redirect("/quan-tri/dang-nhap");
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+  if (!/^\S+@\S+\.\S+$/.test(email)) {
+    redirect("/quan-tri?adminInvite=invalid");
+  }
+
+  try {
+    const invitationToken = randomBytes(32).toString("base64url");
+    const result = await issueAdminInvitation({
+      adminToken: token,
+      email,
+      invitationToken,
+    });
+    if (result.outcome !== "PENDING") {
+      redirect("/quan-tri?adminInvite=failed");
+    }
+    const mail = await sendBrevoDemoEmail({
+      recipient: email,
+      subject: "Mentor Booking · Lời mời quản trị viên",
+      textContent: `Bạn được mời làm quản trị viên Mentor Booking. Mở trang /quan-tri/kich-hoat, nhập email ${email} và mã lời mời trong email này: ${invitationToken}`,
+      htmlContent: `<p>Bạn được mời làm <strong>quản trị viên</strong> Mentor Booking.</p><p>Hãy mở trang kích hoạt, nhập email <strong>${email}</strong> và mã lời mời trong email này.</p><p>Mã lời mời: <code>${invitationToken}</code></p>`,
+    });
+    revalidatePath("/quan-tri");
+    redirect(
+      `/quan-tri?adminInvite=${mail.outcome === "ACCEPTED" ? "delivered" : "queued"}`,
+    );
+  } catch {
+    redirect("/quan-tri?adminInvite=failed");
+  }
 }
 
 export async function resolveLateCancellationAction(formData: FormData) {

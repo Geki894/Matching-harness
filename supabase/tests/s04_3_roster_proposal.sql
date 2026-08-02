@@ -6,8 +6,8 @@ insert into public.accounts(id,auth_user_id,email) values
 insert into public.authority_epochs(account_id) values
   ('00000000-0000-0000-0000-000000006101'),('00000000-0000-0000-0000-000000006121');
 insert into public.role_assignments(id,account_id,role,context_key) values
-  ('00000000-0000-0000-0000-000000006103','00000000-0000-0000-0000-000000006101','NHOM','group:00000000-0000-0000-0000-000000006104'),
-  ('00000000-0000-0000-0000-000000006123','00000000-0000-0000-0000-000000006121','QUAN_TRI','admin');
+  ('00000000-0000-0000-0000-000000006103','00000000-0000-0000-0000-000000006101','GROUP_LEADER','group:00000000-0000-0000-0000-000000006104'),
+  ('00000000-0000-0000-0000-000000006123','00000000-0000-0000-0000-000000006121','ADMIN','admin');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at) values
   ('00000000-0000-0000-0000-000000006101','00000000-0000-0000-0000-000000006103','group:00000000-0000-0000-0000-000000006104',repeat('1',64),1,clock_timestamp()+interval '1 hour',clock_timestamp()+interval '8 hours'),
   ('00000000-0000-0000-0000-000000006121','00000000-0000-0000-0000-000000006123','admin',repeat('2',64),1,clock_timestamp()+interval '1 hour',clock_timestamp()+interval '8 hours');

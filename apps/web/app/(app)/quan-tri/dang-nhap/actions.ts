@@ -3,7 +3,10 @@
 import { cookies } from "next/headers";
 import { randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
-import { verifyPrivilegedLogin } from "../../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
+import {
+  revokeAppSession,
+  verifyPrivilegedLogin,
+} from "../../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
 
 export async function loginQuanTri(_: { message: string }, formData: FormData) {
   const email = String(formData.get("email") ?? "")
@@ -31,7 +34,13 @@ export async function loginQuanTri(_: { message: string }, formData: FormData) {
       };
     }
 
-    (await cookies()).set("mentor_booking_admin_session", token, {
+    const jar = await cookies();
+    const ordinaryToken = jar.get("mentor_booking_session")?.value;
+    if (ordinaryToken) {
+      await revokeAppSession(ordinaryToken).catch(() => undefined);
+      jar.delete("mentor_booking_session");
+    }
+    jar.set("mentor_booking_admin_session", token, {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",

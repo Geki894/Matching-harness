@@ -6,7 +6,7 @@ declare v_request public.late_cancellation_requests%rowtype; v_meeting public.me
 begin
   select s.account_id into v_admin_account from public.app_sessions s join public.authority_epochs e on e.account_id=s.account_id and e.epoch=s.authority_epoch
     where s.token_hash=p_admin_token_hash and s.revoked_at is null and s.idle_expires_at>clock_timestamp() and s.absolute_expires_at>clock_timestamp();
-  select exists(select 1 from public.role_assignments where account_id=v_admin_account and role='QUAN_TRI' and active) into v_is_admin;
+  select exists(select 1 from public.role_assignments where account_id=v_admin_account and role='ADMIN' and active) into v_is_admin;
   if not v_is_admin then return 'FORBIDDEN'; end if;
   select * into v_request from public.late_cancellation_requests where id=p_late_request_id for update;
   select * into v_meeting from public.meetings where id=v_request.meeting_id for update;

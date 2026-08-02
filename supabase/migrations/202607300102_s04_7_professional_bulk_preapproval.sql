@@ -2,7 +2,7 @@ create table public.professional_preapprovals (
   id uuid primary key default gen_random_uuid(),
   invitation_id uuid not null unique references public.person_invitations(id) on delete cascade,
   email text not null,
-  profile_type text not null check (profile_type in ('MENTOR', 'NHA_DAU_TU')),
+  profile_type text not null check (profile_type in ('MENTOR', 'INVESTOR')),
   profile_data jsonb not null,
   status text not null default 'PREAPPROVED' check (status in ('PREAPPROVED', 'ACTIVATED', 'REVOKED', 'SUPERSEDED')),
   expires_at timestamptz not null,
@@ -39,7 +39,7 @@ begin
   select * into v_actor from public.admin_config_actor(p_admin_token_hash);
   if v_actor.account_id is null
     or v_email !~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$'
-    or p_profile_type not in ('MENTOR', 'NHA_DAU_TU')
+    or p_profile_type not in ('MENTOR', 'INVESTOR')
     or p_invitation_token_hash !~ '^[a-f0-9]{64}$'
     or coalesce(length(trim(p_profile_data->>'display_name')), 0) < 2
     or coalesce(length(trim(p_profile_data->>'bio')), 0) < 20
@@ -157,7 +157,7 @@ begin
   select * into v_session from public.professional_onboarding_sessions
   where token_hash = p_token_hash and revoked_at is null and expires_at > clock_timestamp()
   for update;
-  if v_session.id is null or p_profile_type not in ('MENTOR', 'NHA_DAU_TU') then
+  if v_session.id is null or p_profile_type not in ('MENTOR', 'INVESTOR') then
     return jsonb_build_object('outcome', 'FORBIDDEN');
   end if;
   select * into v_preapproval from public.professional_preapprovals where id = v_session.preapproval_id;

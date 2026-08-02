@@ -4,7 +4,7 @@ declare v_admin uuid;
 begin
  select s.account_id into v_admin from public.app_sessions s join public.authority_epochs e on e.account_id=s.account_id and e.epoch=s.authority_epoch
  where s.token_hash=p_admin_token_hash and s.revoked_at is null and s.idle_expires_at>clock_timestamp() and s.absolute_expires_at>clock_timestamp();
- if not exists(select 1 from public.role_assignments where account_id=v_admin and role='QUAN_TRI' and active) then return jsonb_build_object('outcome','FORBIDDEN'); end if;
+ if not exists(select 1 from public.role_assignments where account_id=v_admin and role='ADMIN' and active) then return jsonb_build_object('outcome','FORBIDDEN'); end if;
  return jsonb_build_object('outcome','OK','requests',coalesce((
   select jsonb_agg(jsonb_build_object(
    'id',l.id,'meetingId',m.id,'projectTitle',p.title,'requestedBy',l.requested_by,

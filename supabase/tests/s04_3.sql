@@ -1,7 +1,7 @@
 begin;
 insert into public.accounts(id,auth_user_id,email) values('00000000-0000-0000-0000-000000006001','00000000-0000-0000-0000-000000006002','old-leader@example.test');
 insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-000000006001');
-insert into public.role_assignments(id,account_id,role,context_key) values('00000000-0000-0000-0000-000000006003','00000000-0000-0000-0000-000000006001','NHOM','group:00000000-0000-0000-0000-000000006004');
+insert into public.role_assignments(id,account_id,role,context_key) values('00000000-0000-0000-0000-000000006003','00000000-0000-0000-0000-000000006001','GROUP_LEADER','group:00000000-0000-0000-0000-000000006004');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at) values('00000000-0000-0000-0000-000000006001','00000000-0000-0000-0000-000000006003','group:00000000-0000-0000-0000-000000006004',repeat('a',64),1,clock_timestamp()+interval '1 hour',clock_timestamp()+interval '8 hours');
 insert into public.groups(id,code,name,leader_account_id) values('00000000-0000-0000-0000-000000006004','MB-TRANSFER','Transfer group','00000000-0000-0000-0000-000000006001');
 insert into public.group_members(group_id,email,full_name,member_role,active) values('00000000-0000-0000-0000-000000006004','old-leader@example.test','Old','LEADER',true),('00000000-0000-0000-0000-000000006004','new-leader@example.test','New','MEMBER',true);

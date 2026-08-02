@@ -39,7 +39,7 @@ begin
       select 1
       from public.role_assignments
       where account_id = p_approver
-        and role = 'QUAN_TRI'
+        and role = 'ADMIN'
         and active
     ) then
     return 'FORBIDDEN';

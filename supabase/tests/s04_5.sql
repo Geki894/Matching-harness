@@ -2,7 +2,7 @@ begin;
 select plan(5);
 insert into public.accounts(id,auth_user_id,email) values('00000000-0000-0000-0000-000000009201','00000000-0000-0000-0000-000000009202','config.admin@test');
 insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-000000009201');
-insert into public.role_assignments(account_id,role,context_key) values('00000000-0000-0000-0000-000000009201','QUAN_TRI','config-admin');
+insert into public.role_assignments(account_id,role,context_key) values('00000000-0000-0000-0000-000000009201','ADMIN','config-admin');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('a',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
 from public.accounts a join public.role_assignments r on r.account_id=a.id join public.authority_epochs e on e.account_id=a.id where a.email='config.admin@test';

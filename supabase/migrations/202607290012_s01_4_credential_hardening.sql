@@ -26,7 +26,7 @@ begin
   join public.privileged_credentials c on c.account_id = a.id
   join public.role_assignments r
     on r.account_id = a.id
-   and r.role = 'QUAN_TRI'
+   and r.role = 'ADMIN'
    and r.active
   where a.email = lower(trim(p_email))
     and c.password_algorithm = 'BCRYPT_V1'
@@ -80,7 +80,7 @@ begin
   where id = v.id;
 
   insert into public.role_assignments(account_id, role, context_key)
-  values (v_account_id, 'QUAN_TRI', 'admin')
+  values (v_account_id, 'ADMIN', 'admin')
   on conflict(account_id, role, context_key) do update set active = true;
 
   insert into public.privileged_credentials(
@@ -144,7 +144,7 @@ declare
 begin
   select * into v_account from public.accounts where email = lower(trim(p_email));
   select * into v_credential from public.privileged_credentials where account_id = v_account.id;
-  select * into v_role from public.role_assignments where account_id = v_account.id and role = 'QUAN_TRI' and active limit 1;
+  select * into v_role from public.role_assignments where account_id = v_account.id and role = 'ADMIN' and active limit 1;
 
   if v_account.id is null
     or v_credential.account_id is null
@@ -161,7 +161,7 @@ begin
   insert into public.app_sessions(account_id, role_assignment_id, context_key, token_hash, authority_epoch, idle_expires_at, absolute_expires_at)
   values (v_account.id, v_role.id, v_role.context_key, p_token_hash, v_epoch, clock_timestamp() + interval '60 minutes', clock_timestamp() + interval '8 hours');
   perform public.record_audit_event(v_account.id, null, v_role.context_key, 'PASSWORD_TOTP', null, null, 'admin-auth', 'LOGIN', '', 'SUCCESS', '{}');
-  return jsonb_build_object('outcome', 'AUTHORIZED', 'contextKey', v_role.context_key, 'role', 'QUAN_TRI');
+  return jsonb_build_object('outcome', 'AUTHORIZED', 'contextKey', v_role.context_key, 'role', 'ADMIN');
 end
 $$;
 

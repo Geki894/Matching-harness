@@ -32,7 +32,7 @@ language plpgsql security definer set search_path=public, pg_temp as $$
 declare v_account uuid; v_group public.groups%rowtype; v_revision integer; v_leader_email text; v_proposal uuid;
 begin
   select s.account_id into v_account from public.app_sessions s join public.authority_epochs e on e.account_id=s.account_id and e.epoch=s.authority_epoch
-    join public.role_assignments r on r.id=s.role_assignment_id and r.account_id=s.account_id and r.active and r.role='NHOM'
+    join public.role_assignments r on r.id=s.role_assignment_id and r.account_id=s.account_id and r.active and r.role='GROUP_LEADER'
   where s.token_hash=p_token_hash and s.revoked_at is null and s.idle_expires_at>clock_timestamp() and s.absolute_expires_at>clock_timestamp();
   select * into v_group from public.groups where leader_account_id=v_account and active for update;
   if v_account is null or v_group.id is null or p_mode not in ('SNAPSHOT','DELTA') or p_source_hash !~ '^[a-f0-9]{64}$' or jsonb_typeof(p_preview->'rows') <> 'array' or jsonb_array_length(p_preview->'rows')=0 or jsonb_array_length(coalesce(p_preview->'issues','[]'::jsonb)) <> 0 then
@@ -55,7 +55,7 @@ language plpgsql security definer set search_path=public, pg_temp as $$
 declare v_account uuid; v_proposal public.leader_roster_proposals%rowtype;
 begin
   select s.account_id into v_account from public.app_sessions s join public.authority_epochs e on e.account_id=s.account_id and e.epoch=s.authority_epoch
-    join public.role_assignments r on r.id=s.role_assignment_id and r.account_id=s.account_id and r.active and r.role='NHOM'
+    join public.role_assignments r on r.id=s.role_assignment_id and r.account_id=s.account_id and r.active and r.role='GROUP_LEADER'
   where s.token_hash=p_token_hash and s.revoked_at is null and s.idle_expires_at>clock_timestamp() and s.absolute_expires_at>clock_timestamp();
   select * into v_proposal from public.leader_roster_proposals where id=p_proposal_id for update;
   if v_account is null or v_proposal.id is null or v_proposal.submitted_by_account_id<>v_account or v_proposal.status<>'DRAFT' or not exists(select 1 from public.groups where id=v_proposal.group_id and leader_account_id=v_account and active) then return 'FORBIDDEN'; end if;
@@ -71,7 +71,7 @@ language plpgsql security definer set search_path=public, pg_temp as $$
 declare v_admin uuid; v_proposal public.leader_roster_proposals%rowtype; v_group public.groups%rowtype; v_revision integer; v_count integer; v_leaders integer; v_hash text;
 begin
   select s.account_id into v_admin from public.app_sessions s join public.authority_epochs e on e.account_id=s.account_id and e.epoch=s.authority_epoch
-    join public.role_assignments r on r.id=s.role_assignment_id and r.account_id=s.account_id and r.active and r.role='QUAN_TRI'
+    join public.role_assignments r on r.id=s.role_assignment_id and r.account_id=s.account_id and r.active and r.role='ADMIN'
   where s.token_hash=p_admin_token_hash and s.revoked_at is null and s.idle_expires_at>clock_timestamp() and s.absolute_expires_at>clock_timestamp();
   select * into v_proposal from public.leader_roster_proposals where id=p_proposal_id for update;
   if v_admin is null or v_proposal.id is null or v_proposal.status<>'PENDING' or p_decision not in ('APPROVE','REJECT') or length(trim(coalesce(p_reason,'')))=0 then return 'FORBIDDEN'; end if;
@@ -111,7 +111,7 @@ language plpgsql security definer set search_path=public, pg_temp as $$
 declare v_admin uuid;
 begin
   select s.account_id into v_admin from public.app_sessions s join public.authority_epochs e on e.account_id=s.account_id and e.epoch=s.authority_epoch
-    join public.role_assignments r on r.id=s.role_assignment_id and r.account_id=s.account_id and r.active and r.role='QUAN_TRI'
+    join public.role_assignments r on r.id=s.role_assignment_id and r.account_id=s.account_id and r.active and r.role='ADMIN'
   where s.token_hash=p_admin_token_hash and s.revoked_at is null and s.idle_expires_at>clock_timestamp() and s.absolute_expires_at>clock_timestamp();
   if v_admin is null then return jsonb_build_object('outcome','FORBIDDEN'); end if;
   return jsonb_build_object('outcome','OK','proposals',coalesce((select jsonb_agg(jsonb_build_object('id',p.id,'groupCode',g.code,'mode',p.mode,'rows',jsonb_array_length(p.preview->'rows'),'submittedAt',p.submitted_at) order by p.submitted_at) from public.leader_roster_proposals p join public.groups g on g.id=p.group_id where p.status='PENDING'),'[]'::jsonb));

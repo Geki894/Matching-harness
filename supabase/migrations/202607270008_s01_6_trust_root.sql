@@ -9,7 +9,7 @@ begin
   if v_state.owner_account_id is not null then return 'BOOTSTRAP_CONSUMED'; end if;
   if not exists(select 1 from public.accounts where id=p_account_id) then return 'FORBIDDEN'; end if;
   update public.trust_root_state set owner_account_id=p_account_id,bootstrapped_at=clock_timestamp(),version=version+1 where id=true;
-  insert into public.role_assignments(account_id,role,context_key) values(p_account_id,'QUAN_TRI','owner') on conflict(account_id,role,context_key) do update set active=true;
+  insert into public.role_assignments(account_id,role,context_key) values(p_account_id,'ADMIN','owner') on conflict(account_id,role,context_key) do update set active=true;
   perform public.record_audit_event(p_account_id,null,'owner','BOOTSTRAP',null,null,'trust-root','BOOTSTRAP_OWNER','', 'SUCCESS','{}');
   return 'BOOTSTRAPPED';
 end $$;

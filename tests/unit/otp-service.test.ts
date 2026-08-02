@@ -17,11 +17,11 @@ describe("S01.3 OTP policy", () => {
   it("resolves zero, one and many contexts without inferring a role", () => {
     expect(resolveLoginContexts([]).kind).toBe("khong-co-quyen");
     expect(
-      resolveLoginContexts([{ id: "1", label: "Nhóm A", role: "NHOM" }]).kind,
+      resolveLoginContexts([{ id: "1", label: "Nhóm A", role: "GROUP_LEADER" }]).kind,
     ).toBe("vao-thang");
     expect(
       resolveLoginContexts([
-        { id: "1", label: "Nhóm A", role: "NHOM" },
+        { id: "1", label: "Nhóm A", role: "GROUP_LEADER" },
         { id: "2", label: "Mentor", role: "MENTOR" },
       ]).kind,
     ).toBe("chon-ngu-canh");

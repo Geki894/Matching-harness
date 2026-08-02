@@ -12,7 +12,7 @@ export default async function CongViecPage() {
   const schedule = await readScheduleFoundation();
   return (
     <>
-      {session.role === "NHOM" ? (
+      {session.role === "GROUP_LEADER" ? (
         <p className="course-demo-badge">
           <a href="/nhom">Quản lý nhóm</a>
         </p>

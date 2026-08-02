@@ -3,7 +3,7 @@ select plan(7);
 select is(public.seed_matching_demo_actors(), 'SEEDED', 'ledger fixture has active roster and professional');
 insert into public.app_sessions(account_id, role_assignment_id, context_key, token_hash, authority_epoch, idle_expires_at, absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('9',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
-from public.accounts a join public.role_assignments r on r.account_id=a.id and r.role='NHOM' join public.authority_epochs e on e.account_id=a.id
+from public.accounts a join public.role_assignments r on r.account_id=a.id and r.role='GROUP_LEADER' join public.authority_epochs e on e.account_id=a.id
 where a.email='leader.demo@mentor-booking.test';
 insert into public.projects(leader_account_id,group_id,title,domain_code,description,requested_participant_type,supported_modes)
 select g.leader_account_id,g.id,'Delivery ledger fixture ' || txid_current()::text,'CONG_NGHE','Mo ta du dai cho delivery ledger fixture.','MENTOR',array['TRUC_TUYEN']::text[]

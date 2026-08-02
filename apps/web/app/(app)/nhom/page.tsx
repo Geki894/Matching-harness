@@ -10,7 +10,32 @@ export default async function NhomPage() {
   const roster = await readLeaderRoster(token).catch(() => ({
     outcome: "FORBIDDEN",
   }));
-  if (roster.outcome !== "AUTHORIZED") redirect("/cong-viec");
+  if (roster.outcome !== "AUTHORIZED") {
+    return (
+      <main className="auth-shell group-page-shell">
+        <section
+          className="otp-card group-page-card"
+          aria-labelledby="group-access-title"
+        >
+          <p className="section-kicker">NHÓM CỦA TÔI</p>
+          <h1 id="group-access-title">Chưa thể mở không gian nhóm</h1>
+          <p>
+            Tài khoản hiện tại chưa được nhận diện là Trưởng nhóm của một nhóm
+            đang hoạt động. Hãy đăng nhập lại bằng đúng tài khoản Trưởng nhóm
+            hoặc liên hệ Admin để được cập nhật quyền.
+          </p>
+          <div className="button-row">
+            <a className="button button--primary" href="/dang-nhap">
+              Đăng nhập lại
+            </a>
+            <a className="button button--secondary" href="/cong-viec">
+              Quay về Ghép cặp
+            </a>
+          </div>
+        </section>
+      </main>
+    );
+  }
   const authorizedRoster = roster as Awaited<
     ReturnType<typeof readLeaderRoster>
   >;

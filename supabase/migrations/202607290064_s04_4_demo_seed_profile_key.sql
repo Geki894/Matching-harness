@@ -22,9 +22,9 @@ begin
   values(v_group_leader), (v_mentor), (v_investor)
   on conflict do nothing;
   insert into public.role_assignments(account_id, role, context_key) values
-    (v_group_leader, 'NHOM', 'demo-group'),
+    (v_group_leader, 'GROUP_LEADER', 'demo-group'),
     (v_mentor, 'MENTOR', 'demo-mentor'),
-    (v_investor, 'NHA_DAU_TU', 'demo-investor')
+    (v_investor, 'INVESTOR', 'demo-investor')
   on conflict(account_id, role, context_key) do update set active = true;
   insert into public.groups(code, name, leader_account_id, demo_fixture)
   values('MB-DEMO-01', 'Nhóm Startup Demo', v_group_leader, true)
@@ -39,7 +39,7 @@ begin
     account_id, profile_type, display_name, organization, title, bio, demo_fixture
   ) values
     (v_mentor, 'MENTOR', 'TS. Nguyễn Hải An', 'FPT Education', 'Mentor công nghệ', 'Cố vấn sản phẩm và SaaS.', true),
-    (v_investor, 'NHA_DAU_TU', 'Lê Thanh Vy', 'Quỹ Demo', 'Nhà đầu tư', 'Quan tâm EdTech và startup giai đoạn hạt giống.', true)
+    (v_investor, 'INVESTOR', 'Lê Thanh Vy', 'Quỹ Demo', 'Nhà đầu tư', 'Quan tâm EdTech và startup giai đoạn hạt giống.', true)
   on conflict(account_id, profile_type) do update
     set active = true, accepting_requests = true, profile_status = 'ACTIVE';
   select id into v_mentor_profile
@@ -47,7 +47,7 @@ begin
   where account_id = v_mentor and profile_type = 'MENTOR';
   select id into v_investor_profile
   from public.professional_profiles
-  where account_id = v_investor and profile_type = 'NHA_DAU_TU';
+  where account_id = v_investor and profile_type = 'INVESTOR';
   insert into public.profile_taxonomy(profile_id, taxonomy_code) values
     (v_mentor_profile, 'CONG_NGHE'),
     (v_mentor_profile, 'SAN_PHAM'),

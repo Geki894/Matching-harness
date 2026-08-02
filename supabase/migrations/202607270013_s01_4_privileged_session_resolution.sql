@@ -29,7 +29,7 @@ begin
     and account_id = v_session.account_id
     and active;
 
-  if v_role.id is null or v_role.role <> 'QUAN_TRI' then
+  if v_role.id is null or v_role.role <> 'ADMIN' then
     return jsonb_build_object('outcome', 'FORBIDDEN');
   end if;
 

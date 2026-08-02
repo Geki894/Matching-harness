@@ -54,7 +54,7 @@ export async function createMatchingDraft(input: {
   title: string;
   domainCode: string;
   description: string;
-  requestedParticipantType: "MENTOR" | "NHA_DAU_TU";
+  requestedParticipantType: "MENTOR" | "INVESTOR";
   proposalUrl: string;
   supportedModes: Array<"TRUC_TIEP" | "TRUC_TUYEN">;
 }) {

@@ -3,7 +3,7 @@ select plan(49);
 select is(public.seed_matching_demo_actors(),'SEEDED','demo actors are ready for a leader-owned request');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('9',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
-from public.accounts a join public.role_assignments r on r.account_id=a.id and r.role='NHOM' join public.authority_epochs e on e.account_id=a.id where a.email='leader.demo@mentor-booking.test';
+from public.accounts a join public.role_assignments r on r.account_id=a.id and r.role='GROUP_LEADER' join public.authority_epochs e on e.account_id=a.id where a.email='leader.demo@mentor-booking.test';
 select is((public.create_matching_request_draft(repeat('9',64),'Nền tảng ghép mentor','CONG_NGHE','Mô tả đề tài đủ dài để tạo draft thật.','MENTOR','https://drive.google.com/file/d/proposal-demo/view',array['TRUC_TIEP']::text[])->>'outcome'),'CREATED','leader creates an authorized persisted request draft');
 select is(public.update_matching_request_draft(repeat('9',64),(select id from public.matching_requests where group_id=(select id from public.groups where code='MB-DEMO-01') order by created_at desc limit 1),1,'Nền tảng ghép mentor cập nhật','Mô tả đề tài đủ dài đã được leader cập nhật.','https://drive.google.com/file/d/proposal-demo/view',array['TRUC_TIEP']::text[]),'UPDATED','leader autosave uses expected version');
 select is(public.update_matching_request_draft(repeat('9',64),(select id from public.matching_requests where group_id=(select id from public.groups where code='MB-DEMO-01') order by created_at desc limit 1),1,'Sai version','Mô tả đề tài đủ dài nhưng version đã cũ.','https://drive.google.com/file/d/proposal-demo/view',array['TRUC_TIEP']::text[]),'DRAFT_STALE_OR_INVALID','stale draft mutation is rejected');
@@ -56,7 +56,7 @@ select is(public.report_proposal_problem(repeat('9',64),(select id from public.i
 select is((select phase from public.invitations where candidate_profile_id is not null order by created_at desc limit 1),'PROPOSAL_UNAVAILABLE','proposal review removes the active response deadline while Admin investigates');
 insert into public.accounts(id,auth_user_id,email) values('00000000-0000-0000-0000-000000006101','00000000-0000-0000-0000-000000006102','admin.proposal.fixture@test');
 insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-000000006101');
-insert into public.role_assignments(account_id,role,context_key) values('00000000-0000-0000-0000-000000006101','QUAN_TRI','proposal-fixture-admin');
+insert into public.role_assignments(account_id,role,context_key) values('00000000-0000-0000-0000-000000006101','ADMIN','proposal-fixture-admin');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('5',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days' from public.accounts a join public.role_assignments r on r.account_id=a.id join public.authority_epochs e on e.account_id=a.id where a.email='admin.proposal.fixture@test';
 select is(public.resolve_proposal_problem_as_admin(repeat('5',64),(select id from public.proposal_problem_reviews order by created_at desc limit 1),true),'RESUMED','Admin can resume the paused invitation from its remaining deadline budget');

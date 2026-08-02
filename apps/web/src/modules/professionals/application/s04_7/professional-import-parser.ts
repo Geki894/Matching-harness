@@ -81,13 +81,13 @@ export function createProfessionalImportPreview(input: {
         field: "email",
         message: "Email không hợp lệ.",
       });
-    if (!["MENTOR", "NHA_DAU_TU"].includes(row.role))
+    if (!["MENTOR", "INVESTOR"].includes(row.role))
       issues.push({
         row: rowNumber,
         email: row.email,
         componentKey: row.componentKey,
         field: "role",
-        message: "Role chỉ là MENTOR hoặc NHA_DAU_TU.",
+        message: "Role chỉ là MENTOR hoặc INVESTOR.",
       });
     if (row.display_name.length < 2)
       issues.push({
@@ -141,4 +141,4 @@ export function createProfessionalImportPreview(input: {
 }
 
 export const professionalImportTemplate = () =>
-  `${PROFESSIONAL_IMPORT_COLUMNS.join(",")}\nmentor@example.edu.vn,MENTOR,Nguyen Van Mentor,FPT University,Giảng viên,"Chuyên gia công nghệ với kinh nghiệm cố vấn startup.",Công nghệ; sản phẩm,https://example.com/minh-chung\ninvestor@example.edu.vn,NHA_DAU_TU,Tran Thi Investor,Demo Ventures,Đối tác,"Nhà đầu tư quan tâm startup công nghệ giai đoạn sớm.",SaaS; fintech,https://example.com/minh-chung\n`;
+  `${PROFESSIONAL_IMPORT_COLUMNS.join(",")}\nmentor@example.edu.vn,MENTOR,Nguyen Van Mentor,FPT University,Giảng viên,"Chuyên gia công nghệ với kinh nghiệm cố vấn startup.",Công nghệ; sản phẩm,https://example.com/minh-chung\ninvestor@example.edu.vn,INVESTOR,Tran Thi Investor,Demo Ventures,Đối tác,"Nhà đầu tư quan tâm startup công nghệ giai đoạn sớm.",SaaS; fintech,https://example.com/minh-chung\n`;

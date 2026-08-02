@@ -12,6 +12,17 @@ import {
 const calendarScope = "https://www.googleapis.com/auth/calendar.events.owned";
 const cookieName = "mentor_booking_calendar_oauth";
 
+export function isCalendarOAuthConfigured() {
+  return Boolean(
+    process.env.GOOGLE_CALENDAR_CLIENT_ID &&
+    process.env.GOOGLE_CALENDAR_CLIENT_SECRET &&
+    process.env.GOOGLE_CALENDAR_REDIRECT_URI &&
+    process.env.GOOGLE_CALENDAR_ORGANIZER_EMAIL?.trim() &&
+    process.env.SUPABASE_URL &&
+    process.env.SUPABASE_SERVICE_ROLE_KEY,
+  );
+}
+
 function config() {
   const clientId = process.env.GOOGLE_CALENDAR_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CALENDAR_CLIENT_SECRET;

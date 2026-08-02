@@ -51,7 +51,7 @@ export async function createMatchingDraftAction(
   );
   const supportedModes = formData.getAll("supportedModes").map(String);
   if (
-    !["MENTOR", "NHA_DAU_TU"].includes(requestedParticipantType) ||
+    !["MENTOR", "INVESTOR"].includes(requestedParticipantType) ||
     !supportedModes.length ||
     supportedModes.some((mode) => !["TRUC_TIEP", "TRUC_TUYEN"].includes(mode))
   ) {
@@ -68,7 +68,7 @@ export async function createMatchingDraftAction(
       domainCode: String(formData.get("domainCode") ?? "").trim(),
       description: String(formData.get("description") ?? "").trim(),
       requestedParticipantType: requestedParticipantType as
-        "MENTOR" | "NHA_DAU_TU",
+        "MENTOR" | "INVESTOR",
       proposalUrl: String(formData.get("proposalUrl") ?? "").trim(),
       supportedModes: supportedModes as Array<"TRUC_TIEP" | "TRUC_TUYEN">,
     });

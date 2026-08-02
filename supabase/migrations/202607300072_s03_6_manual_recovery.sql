@@ -44,7 +44,7 @@ begin
   where id = p_incident_id
   for update;
   if v_session.id is null
-    or v_role.role <> 'QUAN_TRI'
+    or v_role.role <> 'ADMIN'
     or v_incident.id is null
     or v_incident.status <> 'OPEN'
     or p_meet_url !~ '^https://meet[.]google[.]com/[a-z-]+$' then
@@ -103,7 +103,7 @@ begin
   where id = v_incident.meeting_id
   for update;
   if v_session.id is null
-    or v_role.role <> 'QUAN_TRI'
+    or v_role.role <> 'ADMIN'
     or v_incident.id is null
     or v_incident.status <> 'OPEN'
     or v_meeting.status <> 'PROVISIONING'

@@ -18,7 +18,7 @@ returns jsonb language plpgsql security definer set search_path=public,pg_temp a
 declare v_session public.app_sessions%rowtype; v_group public.groups%rowtype; v_id uuid;
 begin
   select s.* into v_session from public.app_sessions s join public.authority_epochs e on e.account_id=s.account_id and e.epoch=s.authority_epoch join public.role_assignments r on r.id=s.role_assignment_id and r.active
-  where s.token_hash=p_token_hash and r.role='NHOM' and s.revoked_at is null and s.idle_expires_at>clock_timestamp() and s.absolute_expires_at>clock_timestamp();
+  where s.token_hash=p_token_hash and r.role='GROUP_LEADER' and s.revoked_at is null and s.idle_expires_at>clock_timestamp() and s.absolute_expires_at>clock_timestamp();
   select * into v_group from public.groups where leader_account_id=v_session.account_id and active for update;
   if v_session.id is null or v_group.id is null or p_claim_hash !~ '^[a-f0-9]{64}$' or not exists(select 1 from public.group_members where group_id=v_group.id and email=lower(trim(p_target_email)) and active and member_role='MEMBER') then return jsonb_build_object('outcome','FORBIDDEN'); end if;
   update public.leader_transfers set status='EXPIRED' where group_id=v_group.id and status='PENDING' and expires_at<=clock_timestamp();
@@ -40,8 +40,8 @@ begin
   if v_target.id is null then insert into public.accounts(auth_user_id,email) values(gen_random_uuid(),v_proof.email) returning * into v_target; insert into public.authority_epochs(account_id) values(v_target.id); end if;
   update public.groups set leader_account_id=v_target.id where id=v_group.id;
   update public.group_members set member_role=case when email=v_transfer.target_email then 'LEADER' when member_role='LEADER' then 'MEMBER' else member_role end where group_id=v_group.id;
-  update public.role_assignments set active=false where account_id=v_old and role='NHOM' and context_key='group:'||v_group.id;
-  insert into public.role_assignments(account_id,role,context_key) values(v_target.id,'NHOM','group:'||v_group.id) on conflict(account_id,role,context_key) do update set active=true;
+  update public.role_assignments set active=false where account_id=v_old and role='GROUP_LEADER' and context_key='group:'||v_group.id;
+  insert into public.role_assignments(account_id,role,context_key) values(v_target.id,'GROUP_LEADER','group:'||v_group.id) on conflict(account_id,role,context_key) do update set active=true;
   perform public.bump_authority_epoch(v_old); perform public.bump_authority_epoch(v_target.id);
   update public.leader_transfers set status='CLAIMED',claimed_at=clock_timestamp() where id=v_transfer.id;
   update public.verified_login_proofs set consumed_at=clock_timestamp() where id=v_proof.id;

@@ -2,7 +2,7 @@ begin;
 select plan(5);
 insert into public.accounts(id,auth_user_id,email) values('00000000-0000-0000-0000-000000009901','00000000-0000-0000-0000-000000009902','outbox-admin@example.test');
 insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-000000009901');
-insert into public.role_assignments(id,account_id,role,context_key) values('00000000-0000-0000-0000-000000009903','00000000-0000-0000-0000-000000009901','QUAN_TRI','admin');
+insert into public.role_assignments(id,account_id,role,context_key) values('00000000-0000-0000-0000-000000009903','00000000-0000-0000-0000-000000009901','ADMIN','admin');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at) values('00000000-0000-0000-0000-000000009901','00000000-0000-0000-0000-000000009903','admin',repeat('a',64),1,clock_timestamp()+interval '1 hour',clock_timestamp()+interval '2 hours');
 insert into public.outbox_messages(id,topic,aggregate_type,aggregate_id,causation_id,idempotency_key,payload,status,delivery_kind,recipient_email,subject) values('00000000-0000-0000-0000-000000009904','delivery.fake','notification','00000000-0000-0000-0000-000000009905','00000000-0000-0000-0000-000000009906','dead-letter-demo-01','{}','DEAD','EMAIL','dead@example.test','Demo');
 insert into public.dead_letters(id,outbox_message_id,reason) values('00000000-0000-0000-0000-000000009907','00000000-0000-0000-0000-000000009904','provider unavailable');

@@ -6,7 +6,7 @@ begin
   if v.id is null or v.email<>lower(trim(p_email)) or v.consumed_at is not null or v.cancelled_at is not null or v.expires_at<=clock_timestamp() then return 'INVITATION_CONSUMED_OR_STALE'; end if;
   if not exists(select 1 from public.accounts where id=p_account_id and email=lower(trim(p_email))) then return 'INVITATION_CONSUMED_OR_STALE'; end if;
   update public.privileged_invitations set consumed_at=clock_timestamp() where id=v.id;
-  insert into public.role_assignments(account_id,role,context_key) values(p_account_id,'QUAN_TRI','admin') on conflict(account_id,role,context_key) do update set active=true;
+  insert into public.role_assignments(account_id,role,context_key) values(p_account_id,'ADMIN','admin') on conflict(account_id,role,context_key) do update set active=true;
   perform public.record_audit_event(p_account_id,null,'admin','INVITATION_CLAIM',null,null,'admin-activation','CLAIM_INVITATION','', 'SUCCESS','{}');
   return 'CLAIMED';
 end $$;

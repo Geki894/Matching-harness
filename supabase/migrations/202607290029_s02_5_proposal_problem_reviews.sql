@@ -41,7 +41,7 @@ returns text language plpgsql security definer set search_path=public,pg_temp as
 declare v public.proposal_problem_reviews%rowtype; v_invitation public.invitations%rowtype; v_admin uuid;
 begin
   select s.account_id into v_admin from public.app_sessions s join public.authority_epochs e on e.account_id=s.account_id and e.epoch=s.authority_epoch where s.token_hash=p_admin_token_hash and s.revoked_at is null and s.idle_expires_at>clock_timestamp() and s.absolute_expires_at>clock_timestamp();
-  if not exists(select 1 from public.role_assignments where account_id=v_admin and role='QUAN_TRI' and active) then return 'FORBIDDEN'; end if;
+  if not exists(select 1 from public.role_assignments where account_id=v_admin and role='ADMIN' and active) then return 'FORBIDDEN'; end if;
   select * into v from public.proposal_problem_reviews where id=p_review_id for update;
   select * into v_invitation from public.invitations where id=v.invitation_id for update;
   if v.id is null or v.status<>'PENDING' then return 'PROPOSAL_REVIEW_STALE'; end if;

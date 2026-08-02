@@ -149,7 +149,7 @@ export function MatchingWorkbench({ slots }: { slots: Slot[] }) {
               Cần gặp
               <select name="requestedParticipantType" defaultValue="MENTOR">
                 <option value="MENTOR">Mentor</option>
-                <option value="NHA_DAU_TU">Nhà đầu tư</option>
+                <option value="INVESTOR">Nhà đầu tư</option>
               </select>
             </label>
             <label>

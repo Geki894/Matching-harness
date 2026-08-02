@@ -400,6 +400,18 @@ a {
   border: 1px solid transparent;
 }
 
+.button-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.button-row form {
+  display: block;
+  margin: 0;
+}
+
 .button--primary {
   color: #ffffff;
   background: #2563eb;
@@ -699,6 +711,430 @@ a {
 
 .admin-card--wide {
   max-width: 1140px;
+}
+
+/* Admin workspace: keep the two admin destinations calm, scannable and task-focused. */
+.application-content .admin-shell {
+  align-items: stretch;
+  justify-content: flex-start;
+  overflow: auto;
+}
+
+.application-content .admin-card {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 40px 44px 56px;
+  border-radius: 20px;
+}
+
+.application-content .admin-card--wide {
+  max-width: 1240px;
+}
+
+.admin-card > h1 {
+  max-width: 760px;
+  margin-top: 18px;
+  font-size: clamp(1.75rem, 2.5vw, 2.35rem);
+  line-height: 1.15;
+}
+
+.admin-card > p:not(.section-kicker):not(.form-notice):not([role="status"]) {
+  max-width: 760px;
+  color: #64748b;
+  line-height: 1.7;
+}
+
+.admin-session-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 28px 0 36px;
+}
+
+.admin-session-summary > div {
+  padding: 16px 18px;
+  border: 1px solid #dbe4f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.admin-session-summary dt {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.admin-session-summary dd {
+  margin: 6px 0 0;
+  color: #0f172a;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.admin-card > h2 {
+  margin: 40px 0 8px;
+  padding-top: 28px;
+  border-top: 1px solid #e2e8f0;
+  color: #0f172a;
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+
+.admin-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 28px 0 18px;
+  padding: 5px;
+  border: 1px solid #dbe4f0;
+  border-radius: 14px;
+  background: #f8fafc;
+}
+
+.admin-tabs button {
+  display: grid;
+  gap: 4px;
+  min-height: 62px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #475569;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.admin-tabs button:hover,
+.admin-tabs button:focus-visible {
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+  background: #eff6ff;
+  outline: none;
+}
+
+.admin-tabs button.is-active {
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.08);
+}
+
+.admin-tabs strong {
+  font-size: 14px;
+}
+
+.admin-tabs small {
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.admin-tab-context {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.admin-tab-panel[hidden] {
+  display: none;
+}
+
+.admin-tab-panel {
+  display: grid;
+  gap: 18px;
+  padding: 28px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.admin-tab-panel > h2 {
+  margin: 22px 0 0;
+  padding: 22px 0 0;
+  border-top: 1px solid #e8eef6;
+  color: #0f172a;
+  font-size: 1.12rem;
+  line-height: 1.35;
+}
+
+.admin-tab-panel > h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.admin-tab-panel > h2 + p {
+  margin: -10px 0 0;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.admin-tab-panel > form.admin-login-form {
+  grid-template-columns: minmax(0, 1.5fr) minmax(220px, 0.8fr) auto;
+  align-items: end;
+  gap: 14px;
+  max-width: none;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.admin-tab-panel > form.admin-login-form > button {
+  min-height: 40px;
+  white-space: nowrap;
+}
+
+.admin-tab-panel > form.admin-invite-form {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.admin-tab-panel > form.admin-login-form > label:has(input[type="checkbox"]) {
+  align-self: center;
+}
+
+.admin-tab-panel .matching-summary {
+  margin-top: 0;
+  border-color: #dbe4f0;
+  box-shadow: none;
+}
+
+.admin-tab-panel .matching-summary h3 {
+  font-size: 1rem;
+}
+
+.admin-tab-panel .matching-summary .admin-login-form {
+  padding-top: 16px;
+  border-top: 1px solid #e8eef6;
+}
+
+.admin-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 2px 0 4px;
+}
+
+.admin-quick-links .button {
+  min-height: 42px;
+}
+
+.admin-card > h2 + p {
+  margin-top: 0;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.admin-card > form.admin-login-form,
+.admin-card > form:not(.admin-login-form) {
+  max-width: 860px;
+  margin-top: 18px;
+}
+
+.admin-card .meeting-list,
+.admin-card .configuration-list {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-card .meeting-list li,
+.admin-card .configuration-list li {
+  padding: 13px 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  color: #475569;
+  background: #f8fafc;
+  line-height: 1.5;
+}
+
+.configuration-section {
+  margin-top: 28px;
+  padding: 26px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #fbfdff;
+}
+
+.configuration-section h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.2rem;
+}
+
+.configuration-section > p {
+  margin: 8px 0 20px;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.configuration-section .compact-form {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  margin-top: 0;
+  padding: 18px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.configuration-section .compact-form fieldset {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.configuration-section .compact-form fieldset legend {
+  padding: 0 6px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.configuration-section .compact-form .checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.configuration-section .compact-form .checkbox-label input {
+  width: 18px;
+  height: 18px;
+}
+
+.configuration-section .compact-form button {
+  min-height: 40px;
+}
+
+.schedule-editor {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+}
+
+.schedule-day {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dbe4f0;
+  border-radius: 14px;
+  background: #f8fafc;
+}
+
+.schedule-day h3 {
+  margin: 0 0 10px;
+  padding: 4px 2px 8px;
+  border-bottom: 1px solid #dbe4f0;
+  color: #1e3a8a;
+  font-size: 14px;
+}
+
+.schedule-day fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.schedule-day fieldset legend {
+  grid-column: 1 / -1;
+  padding: 0 4px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.schedule-day fieldset label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: #475569;
+  font-size: 12px;
+}
+
+.schedule-day fieldset input[type="time"] {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 6px 7px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  color: #0f172a;
+  background: #ffffff;
+  font: inherit;
+  font-size: 12px;
+}
+
+.schedule-day fieldset .checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.schedule-day fieldset .checkbox-label input {
+  width: 16px;
+  height: 16px;
+}
+
+.configuration-section > form > .button {
+  margin-top: 20px;
+}
+
+@media (max-width: 900px) {
+  .application-content .admin-card,
+  .application-content .admin-card--wide {
+    padding: 28px 20px 40px;
+  }
+
+  .admin-session-summary,
+  .configuration-section .compact-form,
+  .schedule-editor {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-tabs {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-tab-panel {
+    padding: 20px;
+  }
+
+  .admin-tab-panel > form.admin-login-form {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-quick-links {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .schedule-day fieldset {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .otp-card h1,

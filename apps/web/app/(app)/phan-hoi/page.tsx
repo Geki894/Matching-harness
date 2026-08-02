@@ -7,7 +7,7 @@ export default async function PhanHoiPage() {
   const token = (await cookies()).get("mentor_booking_session")?.value;
   if (!token) redirect("/dang-nhap");
   const session = await resolveCourseSession(token);
-  if (session.outcome !== "AUTHORIZED" || session.role !== "NHOM")
+  if (session.outcome !== "AUTHORIZED" || session.role !== "GROUP_LEADER")
     redirect("/dang-nhap");
   const data = await readGroupCounterInvitations(token);
   const rows = (data.invitations ?? []) as any[];

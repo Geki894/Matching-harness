@@ -7,14 +7,14 @@ select is(public.seed_matching_demo_actors(), 'SEEDED', 'seed demo actors for en
 insert into public.app_sessions(account_id, role_assignment_id, context_key, token_hash, authority_epoch, idle_expires_at, absolute_expires_at)
 select a.id, r.id, r.context_key, repeat('7', 64), e.epoch, clock_timestamp() + interval '1 day', clock_timestamp() + interval '7 days'
 from public.accounts a
-join public.role_assignments r on r.account_id = a.id and r.role = 'NHOM'
+join public.role_assignments r on r.account_id = a.id and r.role = 'GROUP_LEADER'
 join public.authority_epochs e on e.account_id = a.id
 where a.email = 'leader.demo@mentor-booking.test';
 
 -- Admin setup
 insert into public.accounts(id, auth_user_id, email) values ('00000000-0000-0000-0000-000000008001', '00000000-0000-0000-0000-000000008002', 'admin.enf@example.test');
 insert into public.authority_epochs(account_id) values ('00000000-0000-0000-0000-000000008001');
-insert into public.role_assignments(id, account_id, role, context_key) values ('00000000-0000-0000-0000-000000008005', '00000000-0000-0000-0000-000000008001', 'QUAN_TRI', 'admin');
+insert into public.role_assignments(id, account_id, role, context_key) values ('00000000-0000-0000-0000-000000008005', '00000000-0000-0000-0000-000000008001', 'ADMIN', 'admin');
 insert into public.app_sessions(account_id, role_assignment_id, context_key, token_hash, authority_epoch, idle_expires_at, absolute_expires_at)
 values ('00000000-0000-0000-0000-000000008001', '00000000-0000-0000-0000-000000008005', 'admin', repeat('9', 64), 1, clock_timestamp() + interval '1 day', clock_timestamp() + interval '7 days');
 

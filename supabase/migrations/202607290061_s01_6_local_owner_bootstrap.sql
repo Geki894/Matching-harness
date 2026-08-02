@@ -22,10 +22,10 @@ begin
   set owner_account_id = v_account_id, bootstrapped_at = clock_timestamp(), version = version + 1
   where id = true;
   insert into public.role_assignments(account_id, role, context_key)
-  values(v_account_id, 'QUAN_TRI', 'owner')
+  values(v_account_id, 'ADMIN', 'owner')
   on conflict(account_id, role, context_key) do update set active = true;
   insert into public.privileged_invitations(email, target_role, token_hash, expires_at)
-  values(lower(trim(p_email)), 'QUAN_TRI', p_token_hash, clock_timestamp() + interval '24 hours');
+  values(lower(trim(p_email)), 'ADMIN', p_token_hash, clock_timestamp() + interval '24 hours');
   perform public.record_audit_event(
     v_account_id, null, 'owner', 'BOOTSTRAP', null, null,
     'trust-root', 'BOOTSTRAP_OWNER_INVITATION', '', 'SUCCESS', '{}'

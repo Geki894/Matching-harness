@@ -33,9 +33,9 @@ select is((public.verify_course_otp('otp-fixture@example.test', repeat('b',64), 
 select is((public.verify_course_otp('otp-fixture@example.test', repeat('b',64), repeat('3',64))->>'outcome'), 'EXPIRED_OR_INVALID', 'verified OTP cannot replay');
 select is((public.resolve_course_contexts('missing@example.test')), '[]'::jsonb, 'unknown email has zero contexts');
 select is(jsonb_array_length(public.resolve_course_contexts('session-fixture@example.test')), 1, 'verified fixture has one context');
-insert into public.role_assignments(id,account_id,role,context_key) values ('00000000-0000-0000-0000-000000000602','00000000-0000-0000-0000-000000000401','NHA_DAU_TU','investor-demo');
+insert into public.role_assignments(id,account_id,role,context_key) values ('00000000-0000-0000-0000-000000000602','00000000-0000-0000-0000-000000000401','INVESTOR','investor-demo');
 select is(jsonb_array_length(public.resolve_course_contexts('session-fixture@example.test')), 2, 'verified fixture exposes multiple explicit contexts');
-insert into public.role_assignments(id,account_id,role,context_key) values ('00000000-0000-0000-0000-000000000603','00000000-0000-0000-0000-000000000401','QUAN_TRI','admin-demo');
+insert into public.role_assignments(id,account_id,role,context_key) values ('00000000-0000-0000-0000-000000000603','00000000-0000-0000-0000-000000000401','ADMIN','admin-demo');
 select is(jsonb_array_length(public.resolve_course_contexts('session-fixture@example.test')), 2, 'ordinary OTP never exposes an Administrator context');
 select ok(public.reserve_course_otp('session-fixture@example.test', repeat('4',64)) is not null, 'session fixture receives reservation');
 select is(public.issue_course_otp('session-fixture@example.test', repeat('c',64), repeat('4',64)), 'ISSUED', 'session fixture OTP is issued');

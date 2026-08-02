@@ -148,10 +148,10 @@ export default async function CauHinhQuanTriPage({
           </ul>
         </section>
         <section className="configuration-section">
-          <h2>Ma trận thời gian 4 × 6</h2>
+          <h2>Lịch làm việc theo ngày</h2>
           <p>
-            Mỗi ô có giờ bắt đầu/kết thúc và hình thức được phép. Giữ đủ 24 ô để
-            nhóm chọn lịch ổn định.
+            Cấu hình 4 ca cho 6 ngày trong tuần. Mỗi ca có thể mở trực tiếp,
+            trực tuyến hoặc cả hai hình thức.
           </p>
           <form action={saveScheduleAction}>
             <input type="hidden" name="version" value={config.version} />

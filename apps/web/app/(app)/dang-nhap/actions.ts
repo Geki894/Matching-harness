@@ -9,6 +9,7 @@ import {
   issueReservedOtp,
   readProfessionalDraftFromProof,
   readProfessionalDraftFromOnboardingSession,
+  revokeAppSession,
   resolveCourseContexts,
   submitProfessionalProfileFromProof,
   submitProfessionalProfileFromOnboardingSession,
@@ -26,7 +27,7 @@ export type OtpActionState = {
   contexts?: Array<{ id: string; label: string; role: string }>;
   professionalDraft?: {
     profileId: string;
-    profileType: "MENTOR" | "NHA_DAU_TU";
+    profileType: "MENTOR" | "INVESTOR";
     version: number;
   };
   profileSubmitted?: boolean;
@@ -62,6 +63,11 @@ async function issueContextSession(contextId: string): Promise<OtpActionState> {
       message: "Không thể cấp phiên làm việc. Hãy xác minh lại email.",
     };
   }
+  const adminToken = jar.get("mentor_booking_admin_session")?.value;
+  if (adminToken) {
+    await revokeAppSession(adminToken).catch(() => undefined);
+    jar.delete("mentor_booking_admin_session");
+  }
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
@@ -74,7 +80,7 @@ async function issueContextSession(contextId: string): Promise<OtpActionState> {
     status: "verified",
     message: `Đã vào ngữ cảnh ${result.contextKey ?? "đã chọn"}.`,
     destination:
-      result.role === "MENTOR" || result.role === "NHA_DAU_TU"
+      result.role === "MENTOR" || result.role === "INVESTOR"
         ? "/loi-moi"
         : "/cong-viec",
   };
@@ -237,7 +243,7 @@ export async function createProfessionalDraft(
     .toLowerCase();
   if (
     (!onboardingToken && (!proofId || !proof)) ||
-    !["MENTOR", "NHA_DAU_TU"].includes(profileType)
+    !["MENTOR", "INVESTOR"].includes(profileType)
   ) {
     return {
       status: "error",
@@ -247,12 +253,12 @@ export async function createProfessionalDraft(
   const result = onboardingToken
     ? await createProfessionalDraftFromOnboardingSession({
         token: onboardingToken,
-        profileType: profileType as "MENTOR" | "NHA_DAU_TU",
+        profileType: profileType as "MENTOR" | "INVESTOR",
       })
     : await createProfessionalDraftFromProof({
         proofId,
         proof,
-        profileType: profileType as "MENTOR" | "NHA_DAU_TU",
+        profileType: profileType as "MENTOR" | "INVESTOR",
       });
   if (result.outcome === "DRAFT_CREATED") {
     const draft = onboardingToken

@@ -26,7 +26,7 @@ export function OtpForm({
   hasProfessionalProof?: boolean;
   initialProfessionalDraft?: {
     profileId: string;
-    profileType: "MENTOR" | "NHA_DAU_TU";
+    profileType: "MENTOR" | "INVESTOR";
     version: number;
   };
 }) {
@@ -216,7 +216,7 @@ export function OtpForm({
             <button
               className="button button--secondary"
               name="profileType"
-              value="NHA_DAU_TU"
+              value="INVESTOR"
               type="submit"
               disabled={drafting}
             >

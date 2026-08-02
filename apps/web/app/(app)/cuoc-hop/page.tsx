@@ -39,9 +39,9 @@ export default async function CuocHopPage({
   if (!token) redirect("/dang-nhap");
 
   const session = await resolveCourseSession(token);
-  const isGroup = session.role === "NHOM";
+  const isGroup = session.role === "GROUP_LEADER";
   const isProfessional =
-    session.role === "MENTOR" || session.role === "NHA_DAU_TU";
+    session.role === "MENTOR" || session.role === "INVESTOR";
   if (session.outcome !== "AUTHORIZED" || (!isGroup && !isProfessional)) {
     redirect("/dang-nhap");
   }

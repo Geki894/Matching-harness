@@ -15,7 +15,7 @@ function config() {
 export async function issuePersonInvitation(input: {
   adminToken: string;
   email: string;
-  targetKind: "LEADER" | "MENTOR" | "NHA_DAU_TU";
+  targetKind: "LEADER" | "MENTOR" | "INVESTOR";
   token: string;
 }) {
   const { url, key } = config();

@@ -3,7 +3,7 @@ insert into public.accounts(id,auth_user_id,email) values
   ('00000000-0000-0000-0000-000000004101','00000000-0000-0000-0000-000000004102','roster-admin@example.test');
 insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-000000004101');
 insert into public.role_assignments(id,account_id,role,context_key) values
-  ('00000000-0000-0000-0000-000000004103','00000000-0000-0000-0000-000000004101','QUAN_TRI','roster-admin');
+  ('00000000-0000-0000-0000-000000004103','00000000-0000-0000-0000-000000004101','ADMIN','roster-admin');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 values('00000000-0000-0000-0000-000000004101','00000000-0000-0000-0000-000000004103','roster-admin',repeat('a',64),1,clock_timestamp()+interval '1 hour',clock_timestamp()+interval '8 hours');
 
@@ -19,7 +19,7 @@ values('00000000-0000-0000-0000-000000004105','00000000-0000-0000-0000-000000004
 select is((public.apply_roster_import_component(repeat('a',64),'00000000-0000-0000-0000-000000004105','MB-APPLY-01')->>'outcome'),'APPLIED','valid component applies independently');
 select is((select count(*)::text from public.group_members m join public.groups g on g.id=m.group_id where g.code='MB-APPLY-01' and m.active),'2','component applies all roster members');
 select is((select a.email from public.groups g join public.accounts a on a.id=g.leader_account_id where g.code='MB-APPLY-01'),'leader@apply.test','import binds the active Leader to the group account');
-select ok(exists(select 1 from public.role_assignments r join public.groups g on r.context_key='group:'||g.id and r.role='NHOM' and r.active where g.code='MB-APPLY-01'),'import creates an active group-leader context');
+select ok(exists(select 1 from public.role_assignments r join public.groups g on r.context_key='group:'||g.id and r.role='GROUP_LEADER' and r.active where g.code='MB-APPLY-01'),'import creates an active group-leader context');
 select is((public.apply_roster_import_component(repeat('a',64),'00000000-0000-0000-0000-000000004105','MB-APPLY-01')->>'outcome'),'ALREADY_APPLIED','component replay does not duplicate roster');
 select is((select revision::text from public.roster_revisions r join public.groups g on g.id=r.group_id where g.code='MB-APPLY-01'),'1','applied component receives roster revision');
 select * from finish();

@@ -51,7 +51,7 @@ returns jsonb language plpgsql security definer set search_path=public,pg_temp a
 declare v_session public.professional_onboarding_sessions%rowtype; v_account public.accounts%rowtype; v_profile uuid;
 begin
   select * into v_session from public.professional_onboarding_sessions where token_hash=p_token_hash and revoked_at is null and expires_at>clock_timestamp() for update;
-  if v_session.id is null or p_profile_type not in ('MENTOR','NHA_DAU_TU') then return jsonb_build_object('outcome','FORBIDDEN'); end if;
+  if v_session.id is null or p_profile_type not in ('MENTOR','INVESTOR') then return jsonb_build_object('outcome','FORBIDDEN'); end if;
   select * into v_account from public.accounts where email=v_session.email;
   if v_account.id is null then
     insert into public.accounts(auth_user_id,email) values(gen_random_uuid(),v_session.email) returning * into v_account;

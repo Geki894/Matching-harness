@@ -6,10 +6,15 @@ import { revokeAppSession } from "../../src/modules/identity/infrastructure/s01_
 
 async function endSession(everyDevice: boolean) {
   const jar = await cookies();
-  const token =
-    jar.get("mentor_booking_session")?.value ??
-    jar.get("mentor_booking_admin_session")?.value;
-  if (token) await revokeAppSession(token, everyDevice);
+  const tokens = [
+    jar.get("mentor_booking_session")?.value,
+    jar.get("mentor_booking_admin_session")?.value,
+  ].filter((token): token is string => Boolean(token));
+  await Promise.all(
+    tokens.map((token) =>
+      revokeAppSession(token, everyDevice).catch(() => undefined),
+    ),
+  );
   jar.delete("mentor_booking_session");
   jar.delete("mentor_booking_admin_session");
   redirect("/");

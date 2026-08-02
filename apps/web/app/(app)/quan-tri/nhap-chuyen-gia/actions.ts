@@ -100,7 +100,7 @@ export async function commitProfessionalPreapprovals(
     if (
       !row ||
       !/^\S+@\S+\.\S+$/.test(row.email) ||
-      !["MENTOR", "NHA_DAU_TU"].includes(row.role) ||
+      !["MENTOR", "INVESTOR"].includes(row.role) ||
       row.display_name.length < 2 ||
       row.bio.length < 20 ||
       row.interests.length < 2 ||

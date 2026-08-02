@@ -2,7 +2,7 @@ begin;
 select plan(12);
 insert into public.accounts(id,auth_user_id,email) values ('00000000-0000-0000-0000-000000008301','00000000-0000-0000-0000-000000008302','invite-admin@example.test');
 insert into public.authority_epochs(account_id) values ('00000000-0000-0000-0000-000000008301');
-insert into public.role_assignments(id,account_id,role,context_key) values ('00000000-0000-0000-0000-000000008303','00000000-0000-0000-0000-000000008301','QUAN_TRI','admin');
+insert into public.role_assignments(id,account_id,role,context_key) values ('00000000-0000-0000-0000-000000008303','00000000-0000-0000-0000-000000008301','ADMIN','admin');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at) values ('00000000-0000-0000-0000-000000008301','00000000-0000-0000-0000-000000008303','admin',repeat('a',64),1,clock_timestamp()+interval '1 hour',clock_timestamp()+interval '2 hour');
 select is((public.issue_person_invitation(repeat('a',64),'new-mentor@example.test','MENTOR',repeat('b',64))->>'outcome'),'PENDING_DELIVERY','Admin issues bounded invitation through delivery outbox');
 select is(public.record_person_invitation_delivery(repeat('a',64),(select id from public.person_invitations where email='new-mentor@example.test'), 'brevo-fixture-001','ACCEPTED'),'DELIVERED','accepted provider receipt marks the invite outbox delivered');

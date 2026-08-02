@@ -1,6 +1,6 @@
 alter table public.projects
   add column group_id uuid references public.groups(id),
-  add column requested_participant_type text check (requested_participant_type in ('MENTOR', 'NHA_DAU_TU')),
+  add column requested_participant_type text check (requested_participant_type in ('MENTOR', 'INVESTOR')),
   add column supported_modes text[] not null default array['TRUC_TIEP']::text[],
   add column proposal_acknowledged_at timestamptz;
 
@@ -18,7 +18,7 @@ begin
   select g.id into v_group_id
   from public.app_sessions s
   join public.authority_epochs e on e.account_id=s.account_id and e.epoch=s.authority_epoch
-  join public.role_assignments r on r.id=s.role_assignment_id and r.account_id=s.account_id and r.active and r.role='NHOM'
+  join public.role_assignments r on r.id=s.role_assignment_id and r.account_id=s.account_id and r.active and r.role='GROUP_LEADER'
   join public.groups g on g.leader_account_id=s.account_id and g.active
   where s.token_hash=p_token_hash and s.revoked_at is null and s.idle_expires_at>clock_timestamp() and s.absolute_expires_at>clock_timestamp()
   limit 1;
@@ -34,7 +34,7 @@ begin
   v_group_id := public.authorized_group_for_session(p_token_hash);
   if v_group_id is null or length(trim(p_title)) not between 3 and 160
     or length(trim(p_description)) not between 10 and 2000
-    or p_requested_participant_type not in ('MENTOR','NHA_DAU_TU')
+    or p_requested_participant_type not in ('MENTOR','INVESTOR')
     or not exists(select 1 from public.taxonomy_nodes where code=p_domain_code and active)
     or cardinality(p_supported_modes) < 1 or not (p_supported_modes <@ array['TRUC_TIEP','TRUC_TUYEN']::text[])
     or (nullif(trim(coalesce(p_proposal_url,'')),'') is not null and p_proposal_url !~ '^https://drive\.google\.com/file/d/[^/?#]+')

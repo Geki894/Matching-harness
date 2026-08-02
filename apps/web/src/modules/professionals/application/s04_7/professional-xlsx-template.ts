@@ -16,7 +16,7 @@ export function professionalImportXlsxTemplate() {
     ],
     [
       "investor@example.edu.vn",
-      "NHA_DAU_TU",
+      "INVESTOR",
       "Tran Thi Investor",
       "Demo Ventures",
       "Đối tác",

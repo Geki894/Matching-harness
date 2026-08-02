@@ -32,7 +32,7 @@ begin
     or v_proof.consumed_at is not null
     or v_proof.expires_at<=clock_timestamp()
     or v_proof.proof_hash<>p_proof_hash
-    or p_profile_type not in ('MENTOR','NHA_DAU_TU') then
+    or p_profile_type not in ('MENTOR','INVESTOR') then
     return jsonb_build_object('outcome','FORBIDDEN');
   end if;
   select * into v_account from public.accounts where email=v_proof.email;

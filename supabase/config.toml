@@ -2,13 +2,13 @@ project_id = "mentor-booking-course"
 
 [api]
 enabled = true
-port = 54321
+port = 55321
 schemas = ["public", "storage", "graphql_public"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
 
 [db]
-port = 54329
+port = 55329
 
 [auth]
 enabled = true
@@ -19,4 +19,10 @@ enable_signup = false
 
 [studio]
 enabled = true
-port = 54323
+port = 55323
+
+[local_smtp]
+enabled = false
+
+[analytics]
+enabled = false

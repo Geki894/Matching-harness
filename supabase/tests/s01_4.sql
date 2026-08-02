@@ -1,15 +1,15 @@
 begin;
 insert into public.accounts(id,auth_user_id,email) values('00000000-0000-0000-0000-000000000701','00000000-0000-0000-0000-000000000702','admin@example.test');
 insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-000000000701');
-insert into public.role_assignments(id,account_id,role,context_key) values('00000000-0000-0000-0000-000000000703','00000000-0000-0000-0000-000000000701','QUAN_TRI','admin-demo');
+insert into public.role_assignments(id,account_id,role,context_key) values('00000000-0000-0000-0000-000000000703','00000000-0000-0000-0000-000000000701','ADMIN','admin-demo');
 insert into public.privileged_credentials(account_id,password_hash,password_algorithm,totp_secret_hash,totp_secret_ciphertext) values('00000000-0000-0000-0000-000000000701',extensions.crypt('MatKhau123',extensions.gen_salt('bf',12)),'BCRYPT_V1',repeat('a',64),repeat('c',64));
 insert into public.accounts(id,auth_user_id,email) values('00000000-0000-0000-0000-000000000721','00000000-0000-0000-0000-000000000722','legacy-admin@example.test');
 insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-000000000721');
-insert into public.role_assignments(id,account_id,role,context_key) values('00000000-0000-0000-0000-000000000723','00000000-0000-0000-0000-000000000721','QUAN_TRI','legacy-admin');
+insert into public.role_assignments(id,account_id,role,context_key) values('00000000-0000-0000-0000-000000000723','00000000-0000-0000-0000-000000000721','ADMIN','legacy-admin');
 insert into public.privileged_credentials(account_id,password_hash,password_algorithm,totp_secret_hash) values('00000000-0000-0000-0000-000000000721',encode(extensions.digest('MatKhau123','sha256'),'hex'),'LEGACY_REENROLL_REQUIRED',repeat('a',64));
 insert into public.accounts(id,auth_user_id,email) values('00000000-0000-0000-0000-000000000711','00000000-0000-0000-0000-000000000712','activated-admin@example.test');
 insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-000000000711');
-insert into public.privileged_invitations(email,target_role,token_hash,expires_at) values('activated-admin@example.test','QUAN_TRI',repeat('c',64),clock_timestamp()+interval '1 hour');
+insert into public.privileged_invitations(email,target_role,token_hash,expires_at) values('activated-admin@example.test','ADMIN',repeat('c',64),clock_timestamp()+interval '1 hour');
 select plan(10);
 select hasnt_column('public','privileged_credentials','totp_secret','plaintext TOTP column is removed');
 select is((public.verify_privileged_password('legacy-admin@example.test','MatKhau123','SERVER_TOTP_VERIFIED',repeat('l',64))->>'outcome'),'FORBIDDEN','legacy SHA-256 credential must re-enroll');

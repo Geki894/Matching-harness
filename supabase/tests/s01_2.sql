@@ -7,7 +7,7 @@ insert into public.accounts (id, auth_user_id, email) values
 insert into public.authority_epochs (account_id) values
   ('00000000-0000-0000-0000-000000000101'), ('00000000-0000-0000-0000-000000000102');
 insert into public.role_assignments (id, account_id, role, context_key) values
-  ('00000000-0000-0000-0000-000000000301', '00000000-0000-0000-0000-000000000101', 'NHOM', 'team-a'),
+  ('00000000-0000-0000-0000-000000000301', '00000000-0000-0000-0000-000000000101', 'GROUP_LEADER', 'team-a'),
   ('00000000-0000-0000-0000-000000000302', '00000000-0000-0000-0000-000000000102', 'MENTOR', 'mentor-b');
 
 commit;
@@ -40,7 +40,7 @@ select is((select count(*) from public.app_sessions where account_id = '00000000
 commit;
 begin;
 set local role none;
-select dblink_connect('epoch_race', 'host=host.docker.internal port=54329 dbname=postgres user=supabase_admin password=postgres');
+select dblink_connect('epoch_race', 'host=host.docker.internal port=55329 dbname=postgres user=supabase_admin password=postgres');
 select dblink_send_query('epoch_race', $$begin; select pg_advisory_xact_lock(hashtextextended('00000000-0000-0000-0000-000000000101', 0)); select pg_sleep(0.25); select public.bump_authority_epoch('00000000-0000-0000-0000-000000000101'); commit;$$);
 select pg_sleep(0.05);
 set local role authenticated;
@@ -60,7 +60,7 @@ set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000201';
 select is(public.protected_session_mutation(repeat('e', 64), '00000000-0000-0000-0000-000000000101', 'team-a', 2), 'AUTHORIZED', 'epoch-guarded mutation commits at its current epoch before later revocation');
 set local role none;
-select dblink_connect('epoch_mutation_first', 'host=host.docker.internal port=54329 dbname=postgres user=supabase_admin password=postgres');
+select dblink_connect('epoch_mutation_first', 'host=host.docker.internal port=55329 dbname=postgres user=supabase_admin password=postgres');
 select dblink_send_query('epoch_mutation_first', $$begin; select pg_advisory_xact_lock(hashtextextended('00000000-0000-0000-0000-000000000101', 0)); select public.bump_authority_epoch('00000000-0000-0000-0000-000000000101'); commit;$$);
 select pg_sleep(0.05);
 select is(dblink_is_busy('epoch_mutation_first'), 1, 'later epoch revocation is waiting on the committed mutation lock');

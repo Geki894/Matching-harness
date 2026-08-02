@@ -23,7 +23,7 @@ returns jsonb language plpgsql security definer set search_path=public,pg_temp a
 declare v_proof public.verified_login_proofs%rowtype; v_account public.accounts%rowtype; v_profile uuid;
 begin
   select * into v_proof from public.verified_login_proofs where id=p_proof_id for update;
-  if v_proof.id is null or v_proof.consumed_at is not null or v_proof.expires_at<=clock_timestamp() or v_proof.proof_hash<>p_proof_hash or p_profile_type not in ('MENTOR','NHA_DAU_TU') then return jsonb_build_object('outcome','FORBIDDEN'); end if;
+  if v_proof.id is null or v_proof.consumed_at is not null or v_proof.expires_at<=clock_timestamp() or v_proof.proof_hash<>p_proof_hash or p_profile_type not in ('MENTOR','INVESTOR') then return jsonb_build_object('outcome','FORBIDDEN'); end if;
   select * into v_account from public.accounts where email=v_proof.email;
   if v_account.id is null then
     insert into public.accounts(auth_user_id,email) values(gen_random_uuid(),v_proof.email) returning * into v_account;
@@ -60,7 +60,7 @@ begin
   select s.* into v_session from public.app_sessions s join public.authority_epochs e on e.account_id=s.account_id and e.epoch=s.authority_epoch where s.token_hash=p_admin_token_hash and s.revoked_at is null and s.idle_expires_at>clock_timestamp() and s.absolute_expires_at>clock_timestamp();
   select * into v_role from public.role_assignments where id=v_session.role_assignment_id and active;
   select * into v_profile from public.professional_profiles where id=p_profile_id for update;
-  if v_session.id is null or v_role.role<>'QUAN_TRI' or v_profile.id is null or v_profile.account_id=v_session.account_id or v_profile.profile_status<>'REQUESTED' or v_profile.version<>p_expected_version or p_decision not in ('APPROVE','REJECT') or trim(p_reason)='' then return 'FORBIDDEN'; end if;
+  if v_session.id is null or v_role.role<>'ADMIN' or v_profile.id is null or v_profile.account_id=v_session.account_id or v_profile.profile_status<>'REQUESTED' or v_profile.version<>p_expected_version or p_decision not in ('APPROVE','REJECT') or trim(p_reason)='' then return 'FORBIDDEN'; end if;
   update public.professional_profiles set profile_status=case when p_decision='APPROVE' then 'ACTIVE' else 'REJECTED' end,active=(p_decision='APPROVE'),accepting_requests=(p_decision='APPROVE'),version=version+1 where id=v_profile.id;
   if p_decision='APPROVE' then insert into public.role_assignments(account_id,role,context_key) values(v_profile.account_id,v_profile.profile_type,'profile:'||v_profile.id) on conflict(account_id,role,context_key) do update set active=true; end if;
   insert into public.professional_review_decisions(profile_id,decided_by,decision,reason) values(v_profile.id,v_session.account_id,p_decision,trim(p_reason));

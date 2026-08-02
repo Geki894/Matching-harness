@@ -17,7 +17,7 @@ create table public.authority_epochs (
 create table public.role_assignments (
   id uuid primary key default gen_random_uuid(),
   account_id uuid not null references public.accounts(id) on delete cascade,
-  role text not null check (role in ('NHOM', 'MENTOR', 'NHA_DAU_TU', 'QUAN_TRI')),
+  role text not null check (role in ('GROUP_LEADER', 'MENTOR', 'INVESTOR', 'ADMIN')),
   context_key text not null,
   active boolean not null default true,
   created_at timestamptz not null default now(),
@@ -228,7 +228,7 @@ begin
      or v_proof.expires_at <= clock_timestamp() or v_proof.proof_hash <> p_proof_hash then return jsonb_build_object('outcome','FORBIDDEN'); end if;
   select * into v_account from public.accounts where email=v_proof.email;
   select * into v_role from public.role_assignments where id=p_role_assignment_id and account_id=v_account.id and active;
-  if v_account.id is null or v_role.id is null or v_role.role='QUAN_TRI' or p_token_hash !~ '^[a-f0-9]{64}$' then return jsonb_build_object('outcome','FORBIDDEN'); end if;
+  if v_account.id is null or v_role.id is null or v_role.role='ADMIN' or p_token_hash !~ '^[a-f0-9]{64}$' then return jsonb_build_object('outcome','FORBIDDEN'); end if;
   perform pg_advisory_xact_lock(hashtextextended(v_account.id::text,0));
   select epoch into v_epoch from public.authority_epochs where account_id=v_account.id;
   if v_epoch is null then return jsonb_build_object('outcome','FORBIDDEN'); end if;
@@ -256,7 +256,7 @@ begin
   for update;
   if v_session.id is null then return jsonb_build_object('outcome','FORBIDDEN'); end if;
   select * into v_role from public.role_assignments where id=v_session.role_assignment_id and account_id=v_session.account_id and active;
-  if v_role.id is null or v_role.role='QUAN_TRI' then return jsonb_build_object('outcome','FORBIDDEN'); end if;
+  if v_role.id is null or v_role.role='ADMIN' then return jsonb_build_object('outcome','FORBIDDEN'); end if;
   update public.app_sessions set last_seen_at=clock_timestamp(), idle_expires_at=least(absolute_expires_at,clock_timestamp()+interval '24 hours') where id=v_session.id;
   return jsonb_build_object('outcome','AUTHORIZED','contextKey',v_session.context_key,'role',v_role.role);
 end $$;

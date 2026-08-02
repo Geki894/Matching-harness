@@ -14,7 +14,7 @@ begin
   select s.* into v_session from public.app_sessions s join public.authority_epochs e on e.account_id=s.account_id and e.epoch=s.authority_epoch
   where s.token_hash=p_admin_token_hash and s.revoked_at is null and s.idle_expires_at>clock_timestamp() and s.absolute_expires_at>clock_timestamp();
   select * into v_role from public.role_assignments where id=v_session.role_assignment_id and account_id=v_session.account_id and active;
-  if v_session.id is null or v_role.role <> 'QUAN_TRI' then return jsonb_build_object('outcome','FORBIDDEN'); end if;
+  if v_session.id is null or v_role.role <> 'ADMIN' then return jsonb_build_object('outcome','FORBIDDEN'); end if;
   select * into v_preview from public.import_previews where id=p_preview_id for update;
   select * into v_job from public.import_jobs where id=v_preview.job_id;
   if v_preview.id is null or v_preview.expires_at <= clock_timestamp() then return jsonb_build_object('outcome','PREVIEW_EXPIRED'); end if;
@@ -52,12 +52,12 @@ begin
     update public.groups set leader_account_id=v_leader_account where id=v_group.id;
     if v_previous_leader is distinct from v_leader_account then
       if v_previous_leader is not null then
-        update public.role_assignments set active=false where account_id=v_previous_leader and role='NHOM' and context_key='group:'||v_group.id;
+        update public.role_assignments set active=false where account_id=v_previous_leader and role='GROUP_LEADER' and context_key='group:'||v_group.id;
         perform public.bump_authority_epoch(v_previous_leader);
       end if;
       perform public.bump_authority_epoch(v_leader_account);
     end if;
-    insert into public.role_assignments(account_id,role,context_key) values(v_leader_account,'NHOM','group:'||v_group.id)
+    insert into public.role_assignments(account_id,role,context_key) values(v_leader_account,'GROUP_LEADER','group:'||v_group.id)
       on conflict(account_id,role,context_key) do update set active=true;
     select encode(extensions.digest(coalesce(v_rows::text,''),'sha256'),'hex') into v_hash;
     insert into public.roster_revisions(group_id,content_hash) values(v_group.id,v_hash)

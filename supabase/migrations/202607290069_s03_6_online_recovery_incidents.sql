@@ -117,7 +117,7 @@ begin
   select * into v_role
   from public.role_assignments
   where id = v_session.role_assignment_id and active;
-  if v_session.id is null or v_role.role <> 'QUAN_TRI' then
+  if v_session.id is null or v_role.role <> 'ADMIN' then
     return jsonb_build_object('outcome', 'FORBIDDEN');
   end if;
   return jsonb_build_object(

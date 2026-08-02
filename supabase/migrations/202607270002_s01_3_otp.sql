@@ -80,7 +80,7 @@ end $$;
 create or replace function public.resolve_course_contexts(p_email text)
 returns jsonb language sql security definer set search_path = public, pg_temp as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'label', r.context_key, 'role', r.role) order by r.role, r.context_key), '[]'::jsonb)
-  from public.accounts a join public.role_assignments r on r.account_id=a.id and r.active and r.role <> 'QUAN_TRI'
+  from public.accounts a join public.role_assignments r on r.account_id=a.id and r.active and r.role <> 'ADMIN'
   where a.email=lower(trim(p_email));
 $$;
 

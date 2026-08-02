@@ -1,7 +1,7 @@
 begin;
 select plan(3);
 select public.seed_matching_demo_actors();
-insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at) select a.id,r.id,r.context_key,repeat('3',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days' from public.accounts a join public.role_assignments r on r.account_id=a.id and r.role='NHOM' join public.authority_epochs e on e.account_id=a.id where a.email='leader.demo@mentor-booking.test';
+insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at) select a.id,r.id,r.context_key,repeat('3',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days' from public.accounts a join public.role_assignments r on r.account_id=a.id and r.role='GROUP_LEADER' join public.authority_epochs e on e.account_id=a.id where a.email='leader.demo@mentor-booking.test';
 insert into public.projects(leader_account_id,group_id,title,domain_code,description,requested_participant_type,supported_modes) select g.leader_account_id,g.id,'Containment fixture','CONG_NGHE','Mo ta du dai cho containment fixture.','MENTOR',array['TRUC_TUYEN']::text[] from public.groups g where g.code='MB-DEMO-01';
 insert into public.matching_requests(project_id,group_id,status) select p.id,p.group_id,'OFFERED' from public.projects p where p.title='Containment fixture';
 insert into public.invitations(request_id,candidate_name,candidate_profile_id,phase,phase_version,selected_slot,mode,expires_at) select r.id,p.display_name,p.id,'ACCEPTED',1,'fixture|'||(clock_timestamp()+interval '2 days')::text,'TRUC_TUYEN',clock_timestamp()+interval '2 days' from public.matching_requests r join public.projects pr on pr.id=r.project_id join public.professional_profiles p on p.profile_type='MENTOR' where pr.title='Containment fixture';
@@ -12,7 +12,7 @@ select is((select status from public.recipient_containment_incidents order by cr
 select is((select generation from public.calendar_event_projections order by created_at desc limit 1),2,'online projection generation advances on containment');
 insert into public.accounts(id,auth_user_id,email) values ('00000000-0000-0000-0000-000000008101','00000000-0000-0000-0000-000000008102','containment-admin@example.test');
 insert into public.authority_epochs(account_id) values ('00000000-0000-0000-0000-000000008101');
-insert into public.role_assignments(id,account_id,role,context_key) values ('00000000-0000-0000-0000-000000008103','00000000-0000-0000-0000-000000008101','QUAN_TRI','admin');
+insert into public.role_assignments(id,account_id,role,context_key) values ('00000000-0000-0000-0000-000000008103','00000000-0000-0000-0000-000000008101','ADMIN','admin');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at) values ('00000000-0000-0000-0000-000000008101','00000000-0000-0000-0000-000000008103','admin',repeat('9',64),1,clock_timestamp()+interval '1 hour',clock_timestamp()+interval '2 hour');
 select is(public.complete_recipient_containment_with_recreated_event(repeat('9',64),(select id from public.recipient_containment_incidents order by created_at desc limit 1),2,'mbcontainmentg2','https://meet.google.com/abc-defg-hij'),'CONTAINED','verified replacement event atomically completes containment');
 select * from finish(); rollback;

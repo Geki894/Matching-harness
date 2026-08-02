@@ -68,7 +68,7 @@ export async function readProfessionalDraftFromProof(input: {
   return rpc<{
     outcome: "DRAFT" | "NO_DRAFT" | "FORBIDDEN";
     profileId?: string;
-    profileType?: "MENTOR" | "NHA_DAU_TU";
+    profileType?: "MENTOR" | "INVESTOR";
     version?: number;
   }>("read_professional_draft_from_proof", {
     p_proof_id: input.proofId,
@@ -82,7 +82,7 @@ export async function readProfessionalDraftFromOnboardingSession(
   return rpc<{
     outcome: "DRAFT" | "NO_DRAFT" | "FORBIDDEN";
     profileId?: string;
-    profileType?: "MENTOR" | "NHA_DAU_TU";
+    profileType?: "MENTOR" | "INVESTOR";
     version?: number;
   }>("read_professional_draft_from_onboarding_session", {
     p_token_hash: hash(token),
@@ -92,7 +92,7 @@ export async function readProfessionalDraftFromOnboardingSession(
 export async function createProfessionalDraftFromProof(input: {
   proofId: string;
   proof: string;
-  profileType: "MENTOR" | "NHA_DAU_TU";
+  profileType: "MENTOR" | "INVESTOR";
 }) {
   return rpc<{ outcome: string; profileId?: string }>(
     "create_professional_draft_from_proof",
@@ -106,7 +106,7 @@ export async function createProfessionalDraftFromProof(input: {
 
 export async function createProfessionalDraftFromOnboardingSession(input: {
   token: string;
-  profileType: "MENTOR" | "NHA_DAU_TU";
+  profileType: "MENTOR" | "INVESTOR";
 }) {
   return rpc<{ outcome: string; profileId?: string }>(
     "create_professional_draft_from_onboarding_session",
@@ -242,5 +242,20 @@ export async function resolvePrivilegedSession(token: string) {
   return rpc<{ outcome: string; contextKey?: string; role?: string }>(
     "resolve_privileged_session",
     { p_token_hash: hash(token) },
+  );
+}
+
+export async function issueAdminInvitation(input: {
+  adminToken: string;
+  email: string;
+  invitationToken: string;
+}) {
+  return rpc<{ outcome: string; invitationId?: string }>(
+    "issue_admin_invitation_from_session",
+    {
+      p_token_hash: hash(input.adminToken),
+      p_email: input.email,
+      p_invitation_token_hash: hash(input.invitationToken),
+    },
   );
 }

@@ -17,7 +17,7 @@ as $$
   select s.account_id, r.context_key
   from public.app_sessions s
   join public.authority_epochs e on e.account_id=s.account_id and e.epoch=s.authority_epoch
-  join public.role_assignments r on r.id=s.role_assignment_id and r.active and r.role='QUAN_TRI'
+  join public.role_assignments r on r.id=s.role_assignment_id and r.active and r.role='ADMIN'
   where s.token_hash=p_token_hash and s.revoked_at is null
     and s.idle_expires_at>clock_timestamp() and s.absolute_expires_at>clock_timestamp()
 $$;

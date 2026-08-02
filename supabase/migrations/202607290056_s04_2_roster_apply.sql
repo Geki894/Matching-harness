@@ -35,7 +35,7 @@ begin
   select s.* into v_session from public.app_sessions s join public.authority_epochs e on e.account_id=s.account_id and e.epoch=s.authority_epoch
   where s.token_hash=p_admin_token_hash and s.revoked_at is null and s.idle_expires_at>clock_timestamp() and s.absolute_expires_at>clock_timestamp();
   select * into v_role from public.role_assignments where id=v_session.role_assignment_id and account_id=v_session.account_id and active;
-  if v_session.id is null or v_role.role <> 'QUAN_TRI' then return jsonb_build_object('outcome','FORBIDDEN'); end if;
+  if v_session.id is null or v_role.role <> 'ADMIN' then return jsonb_build_object('outcome','FORBIDDEN'); end if;
   select * into v_preview from public.import_previews where id=p_preview_id for update;
   select * into v_job from public.import_jobs where id=v_preview.job_id;
   if v_preview.id is null or v_preview.expires_at <= clock_timestamp() then return jsonb_build_object('outcome','PREVIEW_EXPIRED'); end if;

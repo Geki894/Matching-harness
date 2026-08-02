@@ -58,7 +58,7 @@ begin
     and s.idle_expires_at > clock_timestamp() and s.absolute_expires_at > clock_timestamp();
   select * into v_role from public.role_assignments
   where id=v_session.role_assignment_id and account_id=v_session.account_id and active;
-  if v_session.id is null or v_role.id is null or v_role.role <> 'QUAN_TRI'
+  if v_session.id is null or v_role.id is null or v_role.role <> 'ADMIN'
     or p_source_kind not in ('CSV','XLSX') or p_import_mode not in ('SNAPSHOT','DELTA')
     or p_source_hash !~ '^[a-f0-9]{64}$' then
     return jsonb_build_object('outcome','FORBIDDEN');

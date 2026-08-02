@@ -490,7 +490,7 @@ begin
   if v_session.id is null then return jsonb_build_object('outcome', 'FORBIDDEN'); end if;
 
   select * into v_role from public.role_assignments where id = v_session.role_assignment_id and account_id = v_session.account_id and active;
-  if v_role.id is null or v_role.role not in ('QUAN_TRI', 'TRUST_ROOT', 'ADMIN') then
+  if v_role.id is null or v_role.role not in ('ADMIN', 'TRUST_ROOT', 'ADMIN') then
     return jsonb_build_object('outcome', 'FORBIDDEN');
   end if;
 
@@ -555,7 +555,7 @@ begin
   if v_session.id is null then return jsonb_build_object('outcome', 'FORBIDDEN'); end if;
 
   select * into v_role from public.role_assignments where id = v_session.role_assignment_id and account_id = v_session.account_id and active;
-  if v_role.id is null or v_role.role not in ('QUAN_TRI', 'TRUST_ROOT', 'ADMIN') then
+  if v_role.id is null or v_role.role not in ('ADMIN', 'TRUST_ROOT', 'ADMIN') then
     return jsonb_build_object('outcome', 'FORBIDDEN');
   end if;
 

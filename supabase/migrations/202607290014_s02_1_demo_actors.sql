@@ -17,7 +17,7 @@ create table public.group_members (
 create table public.professional_profiles (
   id uuid primary key default gen_random_uuid(),
   account_id uuid not null unique references public.accounts(id),
-  profile_type text not null check (profile_type in ('MENTOR', 'NHA_DAU_TU')),
+  profile_type text not null check (profile_type in ('MENTOR', 'INVESTOR')),
   display_name text not null, organization text, title text,
   bio text not null default '', accepting_requests boolean not null default true,
   active boolean not null default true, demo_fixture boolean not null default false,
@@ -48,7 +48,7 @@ begin
     (v_investor, '00000000-0000-0000-0000-000000003201', 'investor.demo@mentor-booking.test') on conflict(email) do nothing;
   insert into public.authority_epochs(account_id) values(v_group_leader), (v_mentor), (v_investor) on conflict do nothing;
   insert into public.role_assignments(account_id, role, context_key) values
-    (v_group_leader, 'NHOM', 'demo-group'), (v_mentor, 'MENTOR', 'demo-mentor'), (v_investor, 'NHA_DAU_TU', 'demo-investor')
+    (v_group_leader, 'GROUP_LEADER', 'demo-group'), (v_mentor, 'MENTOR', 'demo-mentor'), (v_investor, 'INVESTOR', 'demo-investor')
   on conflict(account_id, role, context_key) do update set active = true;
   insert into public.groups(code, name, leader_account_id, demo_fixture) values('MB-DEMO-01', 'Nhóm Startup Demo', v_group_leader, true)
   on conflict(code) do update set leader_account_id = excluded.leader_account_id, active = true returning id into v_group;
@@ -57,7 +57,7 @@ begin
     (v_group, 'member.demo@mentor-booking.test', 'Thành viên Demo', 'MEMBER') on conflict(group_id, email) do update set active = true;
   insert into public.professional_profiles(account_id, profile_type, display_name, organization, title, bio, demo_fixture) values
     (v_mentor, 'MENTOR', 'TS. Nguyễn Hải An', 'FPT Education', 'Mentor công nghệ', 'Cố vấn sản phẩm và SaaS.', true),
-    (v_investor, 'NHA_DAU_TU', 'Lê Thanh Vy', 'Quỹ Demo', 'Nhà đầu tư', 'Quan tâm EdTech và startup giai đoạn hạt giống.', true)
+    (v_investor, 'INVESTOR', 'Lê Thanh Vy', 'Quỹ Demo', 'Nhà đầu tư', 'Quan tâm EdTech và startup giai đoạn hạt giống.', true)
   on conflict(account_id) do update set active = true, accepting_requests = true;
   select id into v_mentor_profile from public.professional_profiles where account_id = v_mentor;
   select id into v_investor_profile from public.professional_profiles where account_id = v_investor;

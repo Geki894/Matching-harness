@@ -3,7 +3,7 @@ select plan(16);
 select is(public.seed_matching_demo_actors(),'SEEDED','room meeting fixture has a real group and professional');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('7',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
-from public.accounts a join public.role_assignments r on r.account_id=a.id and r.role='NHOM' join public.authority_epochs e on e.account_id=a.id where a.email='leader.demo@mentor-booking.test';
+from public.accounts a join public.role_assignments r on r.account_id=a.id and r.role='GROUP_LEADER' join public.authority_epochs e on e.account_id=a.id where a.email='leader.demo@mentor-booking.test';
 insert into public.projects(leader_account_id,group_id,title,domain_code,description,requested_participant_type,supported_modes)
 select g.leader_account_id,g.id,'Room confirmation fixture','CONG_NGHE','Mo ta du dai cho room confirmation fixture.','MENTOR',array['TRUC_TIEP']::text[] from public.groups g where g.code='MB-DEMO-01';
 insert into public.matching_requests(project_id,group_id,status)
@@ -46,7 +46,7 @@ where i.request_id=(select mr.id from public.matching_requests mr join public.pr
 select is(public.cancel_room_meeting_v2(repeat('8',64),(select id from public.meetings order by created_at desc limit 1),'Mentor can cancel this meeting','professional-cancel-001'),'CANCELLED','the invited professional can cancel a confirmed meeting before the cutoff');
 insert into public.accounts(id,auth_user_id,email) values('00000000-0000-0000-0000-000000006001','00000000-0000-0000-0000-000000006002','admin.room.fixture@test');
 insert into public.authority_epochs(account_id) values('00000000-0000-0000-0000-000000006001');
-insert into public.role_assignments(account_id,role,context_key) values('00000000-0000-0000-0000-000000006001','QUAN_TRI','room-fixture-admin');
+insert into public.role_assignments(account_id,role,context_key) values('00000000-0000-0000-0000-000000006001','ADMIN','room-fixture-admin');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('6',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
 from public.accounts a join public.role_assignments r on r.account_id=a.id join public.authority_epochs e on e.account_id=a.id where a.email='admin.room.fixture@test';

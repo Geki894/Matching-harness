@@ -4,7 +4,7 @@ select is(public.seed_matching_demo_actors(), 'SEEDED', 'recovery fixture has ac
 insert into public.app_sessions(account_id, role_assignment_id, context_key, token_hash, authority_epoch, idle_expires_at, absolute_expires_at)
 select a.id, r.id, r.context_key, repeat('4',64), e.epoch, clock_timestamp()+interval '1 day', clock_timestamp()+interval '7 days'
 from public.accounts a
-join public.role_assignments r on r.account_id=a.id and r.role='NHOM'
+join public.role_assignments r on r.account_id=a.id and r.role='GROUP_LEADER'
 join public.authority_epochs e on e.account_id=a.id
 where a.email='leader.demo@mentor-booking.test';
 insert into public.projects(leader_account_id,group_id,title,domain_code,description,requested_participant_type,supported_modes)
@@ -53,7 +53,7 @@ values('00000000-0000-0000-0000-000000009101','00000000-0000-0000-0000-000000009
 insert into public.authority_epochs(account_id)
 values('00000000-0000-0000-0000-000000009101');
 insert into public.role_assignments(account_id,role,context_key)
-values('00000000-0000-0000-0000-000000009101','QUAN_TRI','recovery-admin');
+values('00000000-0000-0000-0000-000000009101','ADMIN','recovery-admin');
 insert into public.app_sessions(account_id,role_assignment_id,context_key,token_hash,authority_epoch,idle_expires_at,absolute_expires_at)
 select a.id,r.id,r.context_key,repeat('5',64),e.epoch,clock_timestamp()+interval '1 day',clock_timestamp()+interval '7 days'
 from public.accounts a join public.role_assignments r on r.account_id=a.id join public.authority_epochs e on e.account_id=a.id

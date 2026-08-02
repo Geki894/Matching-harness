@@ -44,6 +44,7 @@ const authRoutes = new Set([
 
 export function ApplicationShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const isAdminContext = pathname.startsWith("/quan-tri");
   if (authRoutes.has(pathname)) return <>{children}</>;
 
   return (
@@ -53,47 +54,60 @@ export function ApplicationShell({ children }: { children: ReactNode }) {
           <img src="/logo.png" alt="" width={32} height={32} />
           <span>Mentor Booking</span>
         </Link>
-        <p>Không gian kết nối và điều phối cuộc gặp</p>
-        <Link className="application-profile" href="/ho-so">
+        <p>
+          {isAdminContext
+            ? "Không gian quản trị hệ thống"
+            : "Không gian kết nối và điều phối cuộc gặp"}
+        </p>
+        <Link
+          className="application-profile"
+          href={isAdminContext ? "/quan-tri" : "/ho-so"}
+        >
           <span className="application-profile__avatar" aria-hidden="true">
-            NA
+            {isAdminContext ? "AD" : "NA"}
           </span>
           <span className="application-profile__identity">
-            <strong>Nguyễn Hải An</strong>
-            <small>Tài khoản demo</small>
+            <strong>
+              {isAdminContext ? "Quản trị viên" : "Nguyễn Hải An"}
+            </strong>
+            <small>{isAdminContext ? "Phiên Admin" : "Tài khoản demo"}</small>
           </span>
           <UserRound size={17} aria-hidden="true" />
         </Link>
       </header>
 
       <aside className="application-sidebar" aria-label="Điều hướng chính">
-        <nav>
-          <p className="application-sidebar__label">Không gian làm việc</p>
-          {navigation.map(({ href, label, icon: Icon }) => (
+        {!isAdminContext ? (
+          <nav>
+            <p className="application-sidebar__label">Không gian làm việc</p>
+            {navigation.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                className={pathname === href ? "is-active" : undefined}
+              >
+                <Icon size={18} aria-hidden="true" />
+                {label}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
+        {isAdminContext ? (
+          <nav>
+            <p className="application-sidebar__label">Quản trị</p>
             <Link
-              key={href}
-              href={href}
-              className={pathname === href ? "is-active" : undefined}
+              href="/quan-tri"
+              className={pathname === "/quan-tri" ? "is-active" : undefined}
             >
-              <Icon size={18} aria-hidden="true" />
-              {label}
+              <Settings size={18} aria-hidden="true" />
+              Bảng điều phối
             </Link>
-          ))}
-        </nav>
-        <nav>
-          <p className="application-sidebar__label">Quản trị</p>
-          <Link
-            href="/quan-tri"
-            className={pathname === "/quan-tri" ? "is-active" : undefined}
-          >
-            <Settings size={18} aria-hidden="true" />
-            Bảng điều phối
-          </Link>
-          <Link href="/quan-tri/cau-hinh">
-            <Settings size={18} aria-hidden="true" />
-            Cấu hình hệ thống
-          </Link>
-        </nav>
+            <Link href="/quan-tri/cau-hinh">
+              <Settings size={18} aria-hidden="true" />
+              Cấu hình hệ thống
+            </Link>
+          </nav>
+        ) : null}
         <div className="application-sidebar__session">
           <form action={logoutCurrent}>
             <button type="submit">
