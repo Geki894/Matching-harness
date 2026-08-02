@@ -481,12 +481,6 @@ a {
   border-radius: 8px;
 }
 
-.application-header p {
-  margin: 0;
-  color: #64748b;
-  font-size: 14px;
-}
-
 .application-profile {
   display: inline-flex;
   align-items: center;
@@ -641,10 +635,6 @@ a {
 
   .application-header {
     padding: 16px 20px;
-  }
-
-  .application-header p {
-    display: none;
   }
 
   .application-profile {

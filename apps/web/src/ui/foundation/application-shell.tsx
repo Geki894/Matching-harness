@@ -68,11 +68,6 @@ export function ApplicationShell({
           <img src="/logo.png" alt="" width={32} height={32} />
           <span>Mentor Booking</span>
         </Link>
-        <p>
-          {isAdminContext
-            ? "Không gian quản trị hệ thống"
-            : "Không gian kết nối và điều phối cuộc gặp"}
-        </p>
         <Link
           className="application-profile"
           href={isAdminContext ? "/quan-tri" : "/ho-so"}
