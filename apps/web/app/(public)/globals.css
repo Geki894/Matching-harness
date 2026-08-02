@@ -1719,6 +1719,198 @@ a {
   line-height: 1.6;
 }
 
+.professional-profile {
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.professional-profile__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.professional-profile__header .section-kicker {
+  margin: 0 0 8px;
+}
+
+.professional-profile__header h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.professional-profile__header p:last-child {
+  max-width: 580px;
+  margin: 8px 0 0;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.professional-profile__status {
+  flex: none;
+  padding: 7px 10px;
+  border: 1px solid #bbf7d0;
+  border-radius: 999px;
+  color: #15803d;
+  background: #f0fdf4;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.professional-profile__form {
+  display: grid;
+  gap: 18px;
+}
+
+.professional-profile__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.professional-profile__form label {
+  display: grid;
+  gap: 8px;
+  color: #1e3a5f;
+  font-weight: 700;
+}
+
+.professional-profile__form textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.professional-profile__taxonomy {
+  margin: 0;
+  padding: 18px;
+  border: 1px solid #dbe5f2;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.professional-profile__taxonomy legend {
+  padding: 0 6px;
+  color: #0f172a;
+  font-weight: 800;
+}
+
+.professional-profile__taxonomy > p {
+  margin: 0 0 16px;
+  color: #64748b;
+  line-height: 1.55;
+}
+
+.professional-profile__taxonomy-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.professional-profile__taxonomy-group {
+  display: grid;
+  align-content: start;
+  gap: 9px;
+  padding: 13px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.professional-profile__taxonomy-group > strong {
+  color: #475569;
+  font-size: 13px;
+}
+
+.professional-profile__taxonomy-option {
+  display: flex !important;
+  grid-template-columns: none !important;
+  align-items: center;
+  gap: 8px !important;
+  color: #1e293b !important;
+  font-size: 14px;
+  font-weight: 600 !important;
+}
+
+.professional-profile__taxonomy-option input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+
+.professional-profile__actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.professional-profile__actions p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.flash-toast {
+  position: fixed;
+  z-index: 100;
+  top: 88px;
+  right: 28px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: min(440px, calc(100vw - 32px));
+  padding: 14px 14px 14px 16px;
+  border: 1px solid;
+  border-radius: 12px;
+  box-shadow: 0 16px 36px rgb(15 23 42 / 18%);
+  animation: flash-toast-in 180ms ease-out;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.flash-toast--success {
+  border-color: #86efac;
+  color: #166534;
+  background: #f0fdf4;
+}
+
+.flash-toast--error {
+  border-color: #fca5a5;
+  color: #991b1b;
+  background: #fef2f2;
+}
+
+.flash-toast button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.flash-toast button:hover,
+.flash-toast button:focus-visible {
+  background: rgb(15 23 42 / 8%);
+}
+
+@keyframes flash-toast-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .report-page-shell {
   align-items: stretch;
   justify-content: flex-start;
@@ -1845,6 +2037,22 @@ a {
 
   .profile-details strong {
     text-align: left;
+  }
+
+  .professional-profile__header,
+  .professional-profile__actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .professional-profile__grid,
+  .professional-profile__taxonomy-groups {
+    grid-template-columns: 1fr;
+  }
+
+  .flash-toast {
+    top: 76px;
+    right: 16px;
   }
 }
 

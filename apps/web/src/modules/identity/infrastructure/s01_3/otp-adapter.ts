@@ -13,7 +13,10 @@ function config() {
   if (!url || !key) throw new Error("OTP_ADAPTER_NOT_CONFIGURED");
   return { url: `${url.replace(/\/$/, "")}/rest/v1/rpc`, key };
 }
-async function rpc<T>(name: string, body: Record<string, string>): Promise<T> {
+async function rpc<T>(
+  name: string,
+  body: Record<string, string | number | string[] | null>,
+): Promise<T> {
   const { url, key } = config();
   const response = await fetch(`${url}/${name}`, {
     method: "POST",
@@ -196,6 +199,56 @@ export async function readCurrentAccountSummary(token: string) {
     contextKey?: string;
     displayName?: string;
   }>("read_current_account_summary", { p_token_hash: hash(token) });
+}
+
+export type OwnProfessionalProfile = {
+  id: string;
+  type: "MENTOR" | "INVESTOR";
+  displayName: string;
+  organization: string;
+  title: string;
+  bio: string;
+  interests: string;
+  status: string;
+  acceptingRequests: boolean;
+  version: number;
+  taxonomyCodes: string[];
+};
+
+export type ProfessionalTaxonomy = {
+  code: string;
+  label: string;
+  kind: "NGANH" | "CHUYEN_MON" | "QUAN_TAM";
+};
+
+export async function readOwnProfessionalProfile(token: string) {
+  return rpc<{
+    outcome: string;
+    profile?: OwnProfessionalProfile;
+    taxonomy?: ProfessionalTaxonomy[];
+  }>("read_own_professional_profile", { p_token_hash: hash(token) });
+}
+
+export async function updateOwnProfessionalProfile(input: {
+  token: string;
+  expectedVersion: number;
+  displayName: string;
+  organization: string;
+  title: string;
+  bio: string;
+  interests: string;
+  taxonomyCodes: string[];
+}) {
+  return rpc<string>("update_own_professional_profile", {
+    p_token_hash: hash(input.token),
+    p_expected_version: input.expectedVersion,
+    p_display_name: input.displayName,
+    p_organization: input.organization,
+    p_title: input.title,
+    p_bio: input.bio,
+    p_interests: input.interests,
+    p_taxonomy_codes: input.taxonomyCodes,
+  });
 }
 
 export async function revokeAppSession(token: string, everyDevice = false) {
