@@ -37,6 +37,26 @@ export type InvitationState = {
   message: string;
 };
 
+function isSupportedProposalUrl(value: string) {
+  if (!value) return true;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:") return false;
+    if (url.hostname === "drive.google.com") {
+      return (
+        /^\/file\/d\/[^/?#]+/.test(url.pathname) ||
+        (["/open", "/uc"].includes(url.pathname) && Boolean(url.searchParams.get("id")))
+      );
+    }
+    return (
+      url.hostname === "docs.google.com" &&
+      /^\/document\/d\/[^/?#]+/.test(url.pathname)
+    );
+  } catch {
+    return false;
+  }
+}
+
 export async function createMatchingDraftAction(
   _: MatchingDraftState,
   formData: FormData,
@@ -53,6 +73,7 @@ export async function createMatchingDraftAction(
     formData.get("requestedParticipantType") ?? "MENTOR",
   );
   const supportedModes = formData.getAll("supportedModes").map(String);
+  const proposalUrl = String(formData.get("proposalUrl") ?? "").trim();
   if (
     !["MENTOR", "INVESTOR"].includes(requestedParticipantType) ||
     !supportedModes.length ||
@@ -61,6 +82,13 @@ export async function createMatchingDraftAction(
     return {
       status: "error",
       message: "Hãy chọn người cần gặp và ít nhất một hình thức gặp.",
+    };
+  }
+  if (!isSupportedProposalUrl(proposalUrl)) {
+    return {
+      status: "error",
+      message:
+        "Link tài liệu chưa đúng. Hãy dùng link tệp Google Drive, Google Docs hoặc link Drive có tham số id; không dùng link thư mục.",
     };
   }
 
@@ -72,7 +100,7 @@ export async function createMatchingDraftAction(
       description: String(formData.get("description") ?? "").trim(),
       requestedParticipantType: requestedParticipantType as
         "MENTOR" | "INVESTOR",
-      proposalUrl: String(formData.get("proposalUrl") ?? "").trim(),
+      proposalUrl,
       supportedModes: supportedModes as Array<"TRUC_TIEP" | "TRUC_TUYEN">,
     });
     if (result.outcome !== "CREATED" || !result.requestId) {

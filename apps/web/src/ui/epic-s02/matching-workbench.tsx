@@ -153,11 +153,13 @@ export function MatchingWorkbench({ slots }: { slots: Slot[] }) {
               </select>
             </label>
             <label>
-              Link proposal Google Drive (tùy chọn)
+              Link tài liệu Google (tùy chọn)
               <input
                 name="proposalUrl"
-                placeholder="https://drive.google.com/file/d/..."
+                type="url"
+                placeholder="https://drive.google.com/file/d/.../view"
               />
+              <small>Hỗ trợ link một tệp từ Google Drive hoặc Google Docs; không dùng link thư mục.</small>
             </label>
             <fieldset className="matching-fieldset">
               <legend>Hình thức nhóm có thể tham gia</legend>
