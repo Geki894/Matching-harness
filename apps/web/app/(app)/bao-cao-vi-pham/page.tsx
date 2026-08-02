@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { FlashToast } from "../../../src/ui/foundation/flash-toast";
 import { resolveCourseSession } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
 import { readUserSanctionsAndAppeals } from "../../../src/modules/enforcement/infrastructure/enforcement-adapter";
 import { submitReportAction, submitAppealAction } from "./actions";
@@ -36,32 +37,16 @@ export default async function BaoCaoViPhamPage({
         </div>
 
         {reportSent ? (
-          <div
-            role="status"
-            className="alert alert--success"
-            style={{ marginBottom: "1rem" }}
-          >
-            Đã gửi báo cáo vi phạm thành công. Ban quản trị (Admin) sẽ xem xét
-            và giải quyết.
-          </div>
+          <FlashToast message="Đã gửi báo cáo vi phạm. Ban quản trị sẽ xem xét và phản hồi." />
         ) : null}
         {appealSent ? (
-          <div
-            role="status"
-            className="alert alert--success"
-            style={{ marginBottom: "1rem" }}
-          >
-            Đã gửi đơn kháng nghị thành công. Admin sẽ kiểm tra đơn của bạn.
-          </div>
+          <FlashToast message="Đã gửi đơn kháng nghị. Ban quản trị sẽ kiểm tra đơn của bạn." />
         ) : null}
         {error ? (
-          <div
-            role="status"
-            className="alert alert--error"
-            style={{ marginBottom: "1rem" }}
-          >
-            Vui lòng điền đầy đủ các thông tin bắt buộc.
-          </div>
+          <FlashToast
+            tone="error"
+            message="Vui lòng điền đầy đủ các thông tin bắt buộc."
+          />
         ) : null}
 
         {/* SECTION 1: ACTIVE SANCTIONS & APPEALS */}

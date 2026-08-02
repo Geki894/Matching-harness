@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { FlashToast } from "../../../src/ui/foundation/flash-toast";
 import { resolveCourseSession } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
 import { readMeetingFeedbackAndNotes } from "../../../src/modules/feedback/infrastructure/feedback-adapter";
 import {
@@ -75,31 +76,13 @@ export default async function DanhGiaCuocHopPage({
         <h1>Đánh giá & Ghi chú cuộc gặp</h1>
 
         {submitted ? (
-          <div
-            role="status"
-            className="alert alert--success"
-            style={{ marginBottom: "1rem" }}
-          >
-            Đã lưu kết quả đánh giá cuộc gặp thành công.
-          </div>
+          <FlashToast message="Đã lưu kết quả đánh giá cuộc gặp thành công." />
         ) : null}
         {amended ? (
-          <div
-            role="status"
-            className="alert alert--success"
-            style={{ marginBottom: "1rem" }}
-          >
-            Đã cập nhật chỉnh sửa đánh giá thành công.
-          </div>
+          <FlashToast message="Đã cập nhật chỉnh sửa đánh giá thành công." />
         ) : null}
         {savedNote ? (
-          <div
-            role="status"
-            className="alert alert--success"
-            style={{ marginBottom: "1rem" }}
-          >
-            Đã lưu ghi chú cuộc gặp thành công.
-          </div>
+          <FlashToast message="Đã lưu ghi chú cuộc gặp thành công." />
         ) : null}
 
         <div className="matching-summary" style={{ marginBottom: "1.5rem" }}>

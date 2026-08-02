@@ -1,5 +1,13 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import {
+  Bell,
+  CalendarClock,
+  ClipboardCheck,
+  Mail,
+  MapPin,
+  Video,
+} from "lucide-react";
 import { FlashToast } from "../../../src/ui/foundation/flash-toast";
 import { resolveCourseSession } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
 import {
@@ -35,9 +43,15 @@ const historyStatusLabel: Record<string, string> = {
   CANCELLED: "Đã hủy",
   COMPLETED: "Đã hoàn thành",
   NO_SHOW: "Có bên vắng mặt",
-  AWAITING_FEEDBACK: "Chờ đánh giá",
+  AWAITING_FEEDBACK: "Chờ phía còn lại đánh giá",
   DISPUTED: "Đang chờ làm rõ",
 };
+
+function deliveryStatusLabel(status: string) {
+  if (status === "DELIVERED") return "Đã gửi";
+  if (status === "FAILED") return "Chưa gửi được";
+  return "Đang chờ gửi";
+}
 
 export default async function CuocHopPage({
   searchParams,
@@ -70,13 +84,16 @@ export default async function CuocHopPage({
 
   return (
     <main className="auth-shell">
-      <section className="otp-card">
+      <section className="otp-card meeting-page-card">
         <p className="section-kicker">
           {isGroup ? "XÁC NHẬN CUỘC GẶP" : "LỊCH GẶP"}
         </p>
         <h1>{isGroup ? "Quản lý cuộc gặp" : "Cuộc gặp của bạn"}</h1>
         {online && onlineNotice[online] ? (
-          <p role="status">{onlineNotice[online]}</p>
+          <FlashToast
+            tone={online === "confirmed" ? "success" : "error"}
+            message={onlineNotice[online]}
+          />
         ) : null}
         {cancellation === "cancelled" ? (
           <FlashToast message="Đã hủy cuộc gặp và giải phóng lịch/phòng liên quan." />
@@ -176,69 +193,143 @@ export default async function CuocHopPage({
             </>
           ))}
 
-        <h2>Cuộc gặp đã xác nhận</h2>
+        <div className="meeting-section-heading">
+          <div>
+            <p className="section-kicker">LỊCH HẸN</p>
+            <h2>Cuộc gặp cần theo dõi</h2>
+          </div>
+          {confirmed.length ? <span>{confirmed.length} cuộc gặp</span> : null}
+        </div>
         {!confirmed.length ? (
-          <p>Chưa có cuộc gặp nào được cấp tài nguyên.</p>
+          <div className="meeting-empty-state">
+            Chưa có cuộc gặp nào cần bạn theo dõi.
+          </div>
         ) : (
-          confirmed.map((item) => (
-            <article key={item.meetingId} className="matching-summary">
-              <h3>{item.projectTitle}</h3>
-              {!isGroup && item.groupCode ? (
-                <p>Nhóm: {item.groupCode}</p>
-              ) : null}
-              <p>
-                {item.mode === "TRUC_TUYEN"
-                  ? "Trực tuyến qua Google Meet"
-                  : item.roomName}
-                {" · "}
-                {formatDate(item.startsAt)}
-              </p>
-              {item.meetUrl ? (
-                <p>
-                  <a href={item.meetUrl} target="_blank" rel="noreferrer">
-                    Mở Google Meet
-                  </a>
-                </p>
-              ) : null}
-              {(delivery.entries ?? [])
-                .filter((entry) => entry.meetingId === item.meetingId)
-                .map((entry) => (
-                  <p
-                    key={`${entry.recipientEmail}-${entry.channel}`}
-                    role="status"
+          confirmed.map((item) => {
+            const deliveries = (delivery.entries ?? []).filter(
+              (entry) => entry.meetingId === item.meetingId,
+            );
+
+            return (
+              <article key={item.meetingId} className="current-meeting-card">
+                <header className="meeting-card__header">
+                  <div>
+                    <p className="section-kicker">CUỘC GẶP</p>
+                    <h3>{item.projectTitle}</h3>
+                    {!isGroup && item.groupCode ? (
+                      <p>Nhóm: <strong>{item.groupCode}</strong></p>
+                    ) : null}
+                  </div>
+                  <span
+                    className={`meeting-status ${item.status === "AWAITING_FEEDBACK" ? "meeting-status--attention" : "meeting-status--ready"}`}
                   >
-                    {entry.channel === "EMAIL" ? "Email" : "Thông báo"} tới{" "}
-                    {entry.recipientEmail}:{" "}
-                    {entry.status === "DELIVERED"
-                      ? "đã gửi"
-                      : entry.status === "FAILED"
-                        ? "chưa gửi được"
-                        : "đang chờ gửi"}
-                    .
-                  </p>
-                ))}
-              <div className="button-row" style={{ marginTop: "0.5rem" }}>
-                <a
-                  href={`/danh-gia-cuoc-hop?meetingId=${item.meetingId}`}
-                  className="button button--secondary"
-                >
-                  Đánh giá & Ghi chú
-                </a>
-              </div>
-              <form
-                action={cancelRoomAction}
-                className="admin-login-form"
-                style={{ marginTop: "0.5rem" }}
-              >
-                <input type="hidden" name="meetingId" value={item.meetingId} />
-                <label>
-                  Lý do hủy
-                  <input name="reason" required minLength={1} />
-                </label>
-                <button className="link-button">Hủy cuộc gặp</button>
-              </form>
-            </article>
-          ))
+                    {item.status === "AWAITING_FEEDBACK"
+                      ? "Cần đánh giá"
+                      : "Đã sẵn sàng"}
+                  </span>
+                </header>
+
+                <div className="meeting-card__details">
+                  <div>
+                    <CalendarClock size={19} aria-hidden="true" />
+                    <span>Thời gian</span>
+                    <strong>{formatDate(item.startsAt)}</strong>
+                  </div>
+                  <div>
+                    {item.mode === "TRUC_TUYEN" ? (
+                      <Video size={19} aria-hidden="true" />
+                    ) : (
+                      <MapPin size={19} aria-hidden="true" />
+                    )}
+                    <span>
+                      {item.mode === "TRUC_TUYEN" ? "Hình thức" : "Địa điểm"}
+                    </span>
+                    <strong>
+                      {item.mode === "TRUC_TUYEN"
+                        ? "Trực tuyến qua Google Meet"
+                        : item.roomName}
+                    </strong>
+                  </div>
+                </div>
+
+                {item.status === "AWAITING_FEEDBACK" ? (
+                  <div className="meeting-card__prompt" role="status">
+                    <ClipboardCheck size={20} aria-hidden="true" />
+                    <div>
+                      <strong>Phía nhóm đã gửi đánh giá.</strong>
+                      <span>
+                        Hãy gửi đánh giá của bạn để hoàn tất kết quả cuộc gặp.
+                      </span>
+                    </div>
+                  </div>
+                ) : null}
+
+                <div className="meeting-card__actions">
+                  {item.meetUrl ? (
+                    <a
+                      href={item.meetUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="button button--secondary"
+                    >
+                      <Video size={18} aria-hidden="true" /> Mở Google Meet
+                    </a>
+                  ) : null}
+                  <a
+                    href={`/danh-gia-cuoc-hop?meetingId=${item.meetingId}`}
+                    className="button button--primary"
+                  >
+                    <ClipboardCheck size={18} aria-hidden="true" /> Đánh giá & Ghi chú
+                  </a>
+                </div>
+
+                <details className="meeting-delivery-log">
+                  <summary>
+                    <Bell size={17} aria-hidden="true" /> Lịch sử thông báo ({deliveries.length})
+                  </summary>
+                  <ul>
+                    {deliveries.map((entry) => (
+                      <li key={`${entry.recipientEmail}-${entry.channel}`}>
+                        {entry.channel === "EMAIL" ? (
+                          <Mail size={16} aria-hidden="true" />
+                        ) : (
+                          <Bell size={16} aria-hidden="true" />
+                        )}
+                        <span>
+                          <strong>{entry.recipientEmail}</strong> ·{" "}
+                          {entry.channel === "EMAIL" ? "Email" : "Thông báo"}
+                        </span>
+                        <em className={`delivery-status is-${entry.status.toLowerCase()}`}>
+                          {deliveryStatusLabel(entry.status)}
+                        </em>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+
+                {item.status === "CONFIRMED" ? (
+                  <details className="meeting-cancel">
+                    <summary>Hủy cuộc gặp</summary>
+                    <form action={cancelRoomAction} className="admin-login-form">
+                      <input type="hidden" name="meetingId" value={item.meetingId} />
+                      <label>
+                        Lý do hủy
+                        <input
+                          name="reason"
+                          required
+                          minLength={1}
+                          placeholder="Ví dụ: thay đổi kế hoạch"
+                        />
+                      </label>
+                      <button className="button button--secondary">
+                        Gửi yêu cầu hủy
+                      </button>
+                    </form>
+                  </details>
+                ) : null}
+              </article>
+            );
+          })
         )}
 
         <section className="meeting-history" aria-labelledby="meeting-history-title">
