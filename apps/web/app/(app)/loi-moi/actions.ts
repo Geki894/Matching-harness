@@ -1,5 +1,7 @@
 "use server";
 import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
 import {
   reportProposalProblem,
@@ -8,10 +10,10 @@ import {
 
 export async function respondInvitationAction(formData: FormData) {
   const token = (await cookies()).get("mentor_booking_session")?.value;
-  if (!token) return;
+  if (!token) redirect("/dang-nhap");
   const action = String(formData.get("action")) as
     "ACCEPT" | "COUNTER" | "REJECT";
-  await respondToProfileInvitation({
+  const outcome = await respondToProfileInvitation({
     sessionToken: token,
     invitationId: String(formData.get("invitationId")),
     action,
@@ -24,16 +26,32 @@ export async function respondInvitationAction(formData: FormData) {
     mode: String(formData.get("mode") || "") || undefined,
     reason: String(formData.get("reason") || "") || undefined,
   });
+
+  const notice =
+    outcome === "ACCEPTED"
+      ? "accepted"
+      : outcome === "COUNTERED"
+        ? "countered"
+        : outcome === "REJECTED"
+          ? "rejected"
+          : outcome === "SLOT_OR_MODE_INVALID"
+            ? "invalid-slot"
+            : "unavailable";
+
+  revalidatePath("/loi-moi");
+  redirect(`/loi-moi?response=${notice}`);
 }
 
 export async function reportProposalProblemAction(formData: FormData) {
   const token = (await cookies()).get("mentor_booking_session")?.value;
-  if (!token) return;
-  await reportProposalProblem({
+  if (!token) redirect("/dang-nhap");
+  const outcome = await reportProposalProblem({
     sessionToken: token,
     invitationId: String(formData.get("invitationId") ?? ""),
     reason: String(formData.get("proposalProblemReason") ?? ""),
     phaseVersion: Number(formData.get("phaseVersion")),
     idempotencyKey: `proposal-problem-${randomUUID()}`,
   });
+  revalidatePath("/loi-moi");
+  redirect(`/loi-moi?proposal=${outcome === "REPORTED" ? "reported" : "invalid"}`);
 }

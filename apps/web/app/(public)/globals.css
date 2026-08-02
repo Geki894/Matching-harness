@@ -1521,6 +1521,51 @@ a {
   margin-top: 20px;
 }
 
+.counter-response-panel {
+  max-width: 1120px;
+  margin: 28px auto 0;
+  border-color: #bfdbfe;
+  background: linear-gradient(135deg, #eff6ff 0%, #ffffff 65%);
+}
+
+.counter-response-panel__heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.counter-response-panel__heading .section-kicker {
+  margin-bottom: 8px;
+}
+
+.counter-response-panel__heading h2 {
+  margin-bottom: 6px;
+}
+
+.counter-response-card {
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px solid #dbeafe;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.counter-response-card .button-row {
+  margin-top: 18px;
+}
+
+@media (max-width: 640px) {
+  .counter-response-panel {
+    margin: 20px 16px 0;
+  }
+
+  .counter-response-card .button-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
 .group-page-shell {
   align-items: stretch;
   justify-content: flex-start;

@@ -1,12 +1,15 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
 import {
   createMatchingDraft,
   dispatchInvitation,
   readMatchingInvitationDeliveryTarget,
   recordMatchingInvitationDeliveryResult,
+  respondToCounter,
   saveSlotsAndRank,
 } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
 import { sendBrevoDemoEmail } from "../../../src/modules/communications/infrastructure/s03_2/brevo-mail";
@@ -216,10 +219,22 @@ export async function dispatchInvitationAction(
           "Brevo từ chối email; lời mời đã được thu hồi để nhóm chọn người khác.",
       };
     }
+    const inAppOutcome = await recordMatchingInvitationDeliveryResult({
+      invitationId: result.invitationId,
+      providerReceipt: `in-app-demo:${result.invitationId}`,
+      outcome: "ACCEPTED",
+    });
+    if (inAppOutcome === "OFFERED") {
+      return {
+        status: "offered",
+        message:
+          "Đã gửi lời mời trong ứng dụng. Người nhận có 36 giờ để phản hồi; email ngoài hệ thống chưa được gửi.",
+      };
+    }
     return {
-      status: "offered",
+      status: "error",
       message:
-        "Đã tạo lời mời nội bộ nhưng chưa gửi email thật vì egress demo hoặc allowlist không cho phép người nhận này. Deadline 36 giờ chưa bắt đầu.",
+        "Không thể ghi nhận việc gửi lời mời trong ứng dụng. Hãy tải lại danh sách và thử lại.",
     };
   } catch {
     return {
@@ -227,4 +242,26 @@ export async function dispatchInvitationAction(
       message: "Không thể gửi lời mời ở thời điểm này.",
     };
   }
+}
+
+export async function respondToCounterAction(formData: FormData) {
+  const sessionToken = (await cookies()).get("mentor_booking_session")?.value;
+  if (!sessionToken) redirect("/dang-nhap");
+
+  const outcome = await respondToCounter({
+    sessionToken,
+    invitationId: String(formData.get("invitationId") ?? ""),
+    phaseVersion: Number(formData.get("phaseVersion")),
+    action: String(formData.get("action")) === "ACCEPT" ? "ACCEPT" : "REJECT",
+    idempotencyKey: `group-counter-response-${randomUUID()}`,
+  });
+
+  const response =
+    outcome === "ACCEPTED"
+      ? "counter-accepted"
+      : outcome === "REJECTED"
+        ? "counter-rejected"
+        : "counter-unavailable";
+  revalidatePath("/cong-viec");
+  redirect(`/cong-viec?response=${response}`);
 }

@@ -47,7 +47,7 @@ test("Epic 2: Leader lưu đề tài rồi đi đến bước chọn khung giờ
   await page.getByRole("button", { name: "Gửi lời mời" }).click();
   await expect(
     page.getByText(
-      "Đã tạo lời mời nội bộ nhưng chưa gửi email thật vì egress demo hoặc allowlist không cho phép người nhận này. Deadline 36 giờ chưa bắt đầu.",
+      "Đã gửi lời mời trong ứng dụng. Người nhận có 36 giờ để phản hồi; email ngoài hệ thống chưa được gửi.",
     ),
   ).toBeVisible();
 });
