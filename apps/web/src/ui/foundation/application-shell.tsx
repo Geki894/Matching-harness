@@ -45,12 +45,20 @@ const authRoutes = new Set([
 export function ApplicationShell({
   children,
   ordinaryRole,
+  ordinaryUser,
 }: {
   children: ReactNode;
   ordinaryRole?: string;
+  ordinaryUser?: { email: string; displayName: string; role?: string };
 }) {
   const pathname = usePathname();
   const isAdminContext = pathname.startsWith("/quan-tri");
+  const initials = ordinaryUser?.displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(-2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
   if (authRoutes.has(pathname)) return <>{children}</>;
 
   return (
@@ -70,13 +78,17 @@ export function ApplicationShell({
           href={isAdminContext ? "/quan-tri" : "/ho-so"}
         >
           <span className="application-profile__avatar" aria-hidden="true">
-            {isAdminContext ? "AD" : "NA"}
+            {isAdminContext ? "AD" : initials || "MB"}
           </span>
           <span className="application-profile__identity">
             <strong>
-              {isAdminContext ? "Quản trị viên" : "Nguyễn Hải An"}
+              {isAdminContext
+                ? "Quản trị viên"
+                : (ordinaryUser?.displayName ?? "Tài khoản")}
             </strong>
-            <small>{isAdminContext ? "Phiên Admin" : "Tài khoản demo"}</small>
+            <small>
+              {isAdminContext ? "Phiên Admin" : (ordinaryUser?.email ?? "")}
+            </small>
           </span>
           <UserRound size={17} aria-hidden="true" />
         </Link>

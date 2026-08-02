@@ -1,9 +1,38 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { readCurrentAccountSummary } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
+
+const roleLabel = (role: string | undefined) =>
+  role === "GROUP_LEADER"
+    ? "Trưởng nhóm"
+    : role === "INVESTOR"
+      ? "Nhà đầu tư"
+      : role === "MENTOR"
+        ? "Mentor"
+        : "Tài khoản";
 
 export default async function HoSoPage() {
   const token = (await cookies()).get("mentor_booking_session")?.value;
   if (!token) redirect("/dang-nhap");
+  const account: {
+    outcome: string;
+    email?: string;
+    role?: string;
+    displayName?: string;
+  } = await readCurrentAccountSummary(token).catch(() => ({
+    outcome: "FORBIDDEN",
+  }));
+  const email = account.email;
+  if (account.outcome !== "AUTHORIZED" || !email) {
+    redirect("/dang-nhap");
+  }
+  const displayName = account.displayName ?? email;
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(-2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
 
   return (
     <main className="auth-shell profile-page-shell">
@@ -14,22 +43,22 @@ export default async function HoSoPage() {
         <p className="section-kicker">HỒ SƠ CỦA TÔI</p>
         <div className="profile-hero">
           <div className="profile-hero__avatar" aria-hidden="true">
-            NA
+            {initials || "MB"}
           </div>
           <div>
-            <h1 id="profile-title">Nguyễn Hải An</h1>
-            <p className="profile-hero__role">Trưởng nhóm · Tài khoản demo</p>
+            <h1 id="profile-title">{displayName}</h1>
+            <p className="profile-hero__role">{roleLabel(account.role)}</p>
           </div>
         </div>
 
         <div className="profile-details" aria-label="Thông tin tài khoản">
           <div>
             <span>Email đăng ký</span>
-            <strong>leader.demo@mentor-booking.test</strong>
+            <strong>{email}</strong>
           </div>
           <div>
             <span>Vai trò</span>
-            <strong>Trưởng nhóm</strong>
+            <strong>{roleLabel(account.role)}</strong>
           </div>
           <div>
             <span>Trạng thái tài khoản</span>

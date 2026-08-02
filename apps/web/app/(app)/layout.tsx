@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import "../(public)/globals.css";
 import { ApplicationShell } from "../../src/ui/foundation/application-shell";
-import { resolveCourseSession } from "../../src/modules/identity/infrastructure/s01_3/otp-adapter";
+import { readCurrentAccountSummary } from "../../src/modules/identity/infrastructure/s01_3/otp-adapter";
 
 export const metadata: Metadata = {
   title: "Mentor Booking | Không gian làm việc",
@@ -16,8 +16,15 @@ export default async function ApplicationLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   const token = (await cookies()).get("mentor_booking_session")?.value;
-  const ordinarySession: { outcome: string; role?: string } = token
-    ? await resolveCourseSession(token).catch(() => ({ outcome: "FORBIDDEN" }))
+  const ordinarySession: {
+    outcome: string;
+    role?: string;
+    email?: string;
+    displayName?: string;
+  } = token
+    ? await readCurrentAccountSummary(token).catch(() => ({
+        outcome: "FORBIDDEN",
+      }))
     : { outcome: "FORBIDDEN" };
   return (
     <html lang="vi" suppressHydrationWarning>
@@ -39,6 +46,16 @@ export default async function ApplicationLayout({
           ordinaryRole={
             ordinarySession.outcome === "AUTHORIZED"
               ? ordinarySession.role
+              : undefined
+          }
+          ordinaryUser={
+            ordinarySession.outcome === "AUTHORIZED" && ordinarySession.email
+              ? {
+                  email: ordinarySession.email,
+                  displayName:
+                    ordinarySession.displayName ?? ordinarySession.email,
+                  role: ordinarySession.role,
+                }
               : undefined
           }
         >

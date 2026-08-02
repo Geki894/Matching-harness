@@ -250,16 +250,25 @@ export async function createProfessionalDraft(
       message: "Phiên xác minh đã hết hạn. Hãy nhận OTP mới.",
     };
   }
-  const result = onboardingToken
-    ? await createProfessionalDraftFromOnboardingSession({
-        token: onboardingToken,
-        profileType: profileType as "MENTOR" | "INVESTOR",
-      })
-    : await createProfessionalDraftFromProof({
-        proofId,
-        proof,
-        profileType: profileType as "MENTOR" | "INVESTOR",
-      });
+  let result: { outcome: string; profileId?: string };
+  try {
+    result = onboardingToken
+      ? await createProfessionalDraftFromOnboardingSession({
+          token: onboardingToken,
+          profileType: profileType as "MENTOR" | "INVESTOR",
+        })
+      : await createProfessionalDraftFromProof({
+          proofId,
+          proof,
+          profileType: profileType as "MENTOR" | "INVESTOR",
+        });
+  } catch {
+    return {
+      status: "error",
+      message:
+        "Không thể tạo hồ sơ chuyên môn lúc này. Hãy thử lại sau hoặc liên hệ Admin.",
+    };
+  }
   if (result.outcome === "DRAFT_CREATED") {
     const draft = onboardingToken
       ? await readProfessionalDraftFromOnboardingSession(onboardingToken)
