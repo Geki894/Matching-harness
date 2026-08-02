@@ -260,6 +260,23 @@ export async function readProfileConfirmedMeetings(sessionToken: string) {
   });
 }
 
+export async function readMeetingHistory(sessionToken: string) {
+  return rpc<{
+    outcome: string;
+    meetings?: Array<{
+      meetingId: string;
+      projectTitle: string;
+      counterpartyName: string;
+      startsAt: string;
+      mode: string;
+      status: string;
+      cancellationReason?: string | null;
+    }>;
+  }>("read_meeting_history_for_session", {
+    p_token_hash: hash(sessionToken),
+  });
+}
+
 export async function confirmRoomMeeting(input: {
   sessionToken: string;
   invitationId: string;

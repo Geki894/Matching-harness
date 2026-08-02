@@ -5,6 +5,7 @@ import { resolveCourseSession } from "../../../src/modules/identity/infrastructu
 import {
   readGroupRoomConfirmations,
   readMeetingDeliveryLedger,
+  readMeetingHistory,
   readProfileConfirmedMeetings,
 } from "../../../src/modules/matching/infrastructure/s02_2/request-draft-adapter";
 import {
@@ -30,6 +31,14 @@ const onlineNotice: Record<string, string> = {
     "Không thể bắt đầu cấp cuộc họp trực tuyến với trạng thái hiện tại. Hãy tải lại danh sách cuộc gặp hoặc chọn lại phương án phù hợp.",
 };
 
+const historyStatusLabel: Record<string, string> = {
+  CANCELLED: "Đã hủy",
+  COMPLETED: "Đã hoàn thành",
+  NO_SHOW: "Có bên vắng mặt",
+  AWAITING_FEEDBACK: "Chờ đánh giá",
+  DISPUTED: "Đang chờ làm rõ",
+};
+
 export default async function CuocHopPage({
   searchParams,
 }: {
@@ -47,15 +56,17 @@ export default async function CuocHopPage({
     redirect("/dang-nhap");
   }
 
-  const [data, delivery] = await Promise.all([
+  const [data, delivery, historyData] = await Promise.all([
     isGroup
       ? readGroupRoomConfirmations(token)
       : readProfileConfirmedMeetings(token),
     readMeetingDeliveryLedger(token),
+    readMeetingHistory(token),
   ]);
   const pending = ("meetings" in data ? data.meetings : []) as any[];
   const confirmed = (data.confirmedMeetings ?? []) as any[];
   const rooms = ("rooms" in data ? data.rooms : []) as any[];
+  const history = historyData.meetings ?? [];
 
   return (
     <main className="auth-shell">
@@ -229,6 +240,42 @@ export default async function CuocHopPage({
             </article>
           ))
         )}
+
+        <section className="meeting-history" aria-labelledby="meeting-history-title">
+          <div className="meeting-history__heading">
+            <div>
+              <p className="section-kicker">LỊCH SỬ</p>
+              <h2 id="meeting-history-title">Lịch sử cuộc gặp</h2>
+            </div>
+            <span>{history.length} cuộc gặp gần nhất</span>
+          </div>
+          {!history.length ? (
+            <p className="form-hint">Chưa có cuộc gặp nào trong lịch sử.</p>
+          ) : (
+            <div className="meeting-history__list">
+              {history.map((item) => (
+                <article key={item.meetingId} className="meeting-history__item">
+                  <div>
+                    <h3>{item.projectTitle}</h3>
+                    <p>
+                      {isGroup ? "Đồng hành cùng" : "Nhóm"}: {item.counterpartyName}
+                      {" · "}{formatDate(item.startsAt)}
+                    </p>
+                  </div>
+                  <div className="meeting-history__meta">
+                    <span className={`meeting-history__status is-${item.status.toLowerCase()}`}>
+                      {historyStatusLabel[item.status] ?? item.status}
+                    </span>
+                    <span>{item.mode === "TRUC_TUYEN" ? "Trực tuyến" : "Trực tiếp"}</span>
+                  </div>
+                  {item.cancellationReason ? (
+                    <p className="meeting-history__reason">Lý do hủy: {item.cancellationReason}</p>
+                  ) : null}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
       </section>
     </main>
   );

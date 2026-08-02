@@ -1521,6 +1521,93 @@ a {
   margin-top: 20px;
 }
 
+.meeting-history {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.meeting-history__heading,
+.meeting-history__item,
+.meeting-history__meta {
+  display: flex;
+  gap: 16px;
+}
+
+.meeting-history__heading,
+.meeting-history__item {
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.meeting-history__heading .section-kicker {
+  margin-bottom: 6px;
+}
+
+.meeting-history__heading h2 {
+  margin: 0;
+}
+
+.meeting-history__heading > span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.meeting-history__list {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.meeting-history__item {
+  flex-wrap: wrap;
+  padding: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.meeting-history__item h3,
+.meeting-history__item p {
+  margin: 0;
+}
+
+.meeting-history__item p {
+  margin-top: 6px;
+  color: #64748b;
+}
+
+.meeting-history__meta {
+  align-items: center;
+  color: #475569;
+  font-size: 14px;
+}
+
+.meeting-history__status {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  font-weight: 700;
+}
+
+.meeting-history__status.is-completed { background: #dcfce7; color: #166534; }
+.meeting-history__status.is-cancelled { background: #fee2e2; color: #b91c1c; }
+.meeting-history__status.is-no_show,
+.meeting-history__status.is-disputed { background: #fef3c7; color: #92400e; }
+
+.meeting-history__reason {
+  width: 100%;
+  color: #b45309 !important;
+}
+
+@media (max-width: 640px) {
+  .meeting-history__heading,
+  .meeting-history__item {
+    flex-direction: column;
+  }
+}
+
 .counter-response-panel {
   max-width: 1120px;
   margin: 28px auto 0;
