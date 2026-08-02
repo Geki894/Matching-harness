@@ -100,7 +100,7 @@ export async function confirmOnlineMeetingAction(formData: FormData) {
 
 export async function cancelRoomAction(formData: FormData) {
   const token = (await cookies()).get("mentor_booking_session")?.value;
-  if (!token) return;
+  if (!token) redirect("/dang-nhap");
   const meetingId = String(formData.get("meetingId"));
   const projection = await readCalendarProjectionForSession(token, meetingId);
   const cancelled = await cancelRoomMeeting({
@@ -119,4 +119,12 @@ export async function cancelRoomAction(formData: FormData) {
     }
   }
   revalidatePath("/cuoc-hop");
+  const cancellation =
+    cancelled === "CANCELLED"
+      ? "cancelled"
+      : cancelled === "LATE_CANCELLATION_REQUESTED" ||
+          cancelled === "LATE_CANCELLATION_REQUIRED"
+        ? "pending-approval"
+        : "unavailable";
+  redirect(`/cuoc-hop?cancellation=${cancellation}`);
 }

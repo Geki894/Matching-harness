@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { FlashToast } from "../../../src/ui/foundation/flash-toast";
 import { resolveCourseSession } from "../../../src/modules/identity/infrastructure/s01_3/otp-adapter";
 import {
   readGroupRoomConfirmations,
@@ -32,9 +33,9 @@ const onlineNotice: Record<string, string> = {
 export default async function CuocHopPage({
   searchParams,
 }: {
-  searchParams: Promise<{ online?: string }>;
+  searchParams: Promise<{ online?: string; cancellation?: string }>;
 }) {
-  const { online } = await searchParams;
+  const { online, cancellation } = await searchParams;
   const token = (await cookies()).get("mentor_booking_session")?.value;
   if (!token) redirect("/dang-nhap");
 
@@ -62,16 +63,33 @@ export default async function CuocHopPage({
         <p className="section-kicker">
           {isGroup ? "XÁC NHẬN CUỘC GẶP" : "LỊCH GẶP"}
         </p>
-        <h1>{isGroup ? "Cuộc gặp đã được chấp nhận" : "Cuộc gặp của bạn"}</h1>
+        <h1>{isGroup ? "Quản lý cuộc gặp" : "Cuộc gặp của bạn"}</h1>
         {online && onlineNotice[online] ? (
           <p role="status">{onlineNotice[online]}</p>
+        ) : null}
+        {cancellation === "cancelled" ? (
+          <FlashToast message="Đã hủy cuộc gặp và giải phóng lịch/phòng liên quan." />
+        ) : null}
+        {cancellation === "pending-approval" ? (
+          <FlashToast
+            tone="error"
+            message="Cuộc gặp còn dưới 12 giờ. Yêu cầu hủy đã được gửi để Admin xem xét."
+          />
+        ) : null}
+        {cancellation === "unavailable" ? (
+          <FlashToast
+            tone="error"
+            message="Chưa thể hủy vì cuộc gặp đã bắt đầu, đã được xử lý hoặc vừa thay đổi."
+          />
         ) : null}
 
         {isGroup &&
           (!pending.length ? (
-            <p>Chưa có cuộc gặp nào chờ cấp phòng hoặc tạo Google Meet.</p>
+            <p>Chưa có cuộc gặp nào cần chọn phòng hoặc tạo Google Meet.</p>
           ) : (
-            pending.map((item) => (
+            <>
+              <h2>Cần chuẩn bị cuộc gặp</h2>
+              {pending.map((item) => (
               <article key={item.invitationId} className="matching-summary">
                 <h2>{item.projectTitle}</h2>
                 <p>Đồng hành cùng: {item.candidateName}</p>
@@ -143,7 +161,8 @@ export default async function CuocHopPage({
                   </form>
                 )}
               </article>
-            ))
+              ))}
+            </>
           ))}
 
         <h2>Cuộc gặp đã xác nhận</h2>

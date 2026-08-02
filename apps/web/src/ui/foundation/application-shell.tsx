@@ -95,7 +95,7 @@ export function ApplicationShell({
             <p className="application-sidebar__label">Không gian làm việc</p>
             {navigation
               .filter(({ href }) => {
-                if (ordinaryRole === "GROUP_LEADER") return true;
+                if (ordinaryRole === "GROUP_LEADER") return href !== "/loi-moi";
                 return href !== "/cong-viec" && href !== "/nhom";
               })
               .map(({ href, label, icon: Icon }) => (
